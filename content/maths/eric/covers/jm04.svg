@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6f8f"/>
+      <stop offset="1" stop-color="#1c3f55"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g)"/>
+  <text x="72" y="106" font-size="24" font-weight="700" letter-spacing="4" fill="#ffffff" opacity=".72">SOLUTIONS · JM04</text>
+  <text x="72" y="176" font-size="44" font-weight="800" fill="#ffffff">Approximation</text>
+  <text x="72" y="228" font-size="44" font-weight="800" fill="#ffffff">and Estimation</text>
+  <text x="72" y="278" font-size="22" fill="#ffffff" opacity=".8">Step solutions and interactive graphics</text>
+  <text x="72" y="380" font-size="64" fill="#ffffff" opacity=".9">≈</text>
+  <g opacity=".14" fill="#ffffff">
+    <circle cx="620" cy="340" r="140"/>
+    <circle cx="490" cy="190" r="72"/>
+  </g>
+  <text x="72" y="460" font-size="19" fill="#ffffff" opacity=".62">UniPlus KOC · Eric · S1 JM04</text>
+</svg>
