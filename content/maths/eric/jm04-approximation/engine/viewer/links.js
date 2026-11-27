@@ -476,15 +476,27 @@ function drawLegend(svg, tags) {
     t.el.style.left = `${t.x}px`;
     t.el.style.top = `${t.top}px`;
     const y0 = t.host.y + t.host.h;
-    // A blue tag below the working leaves from the right edge of its text,
-    // runs left along the bottom, then drops onto the tag: the previous
-    // corner turned another quarter-turn anticlockwise.
+    // A blue tag hangs from a 7: the bar continues the underline out to the
+    // right, then the stem drops onto the tag.
     if (t.link.color === "blue") {
-      const xR = t.anchor.x + t.anchor.w;
-      const xDrop = t.x + t.w / 2;
-      const yTop = t.top - 1;
-      const d = Math.abs(y0 - yTop) < 4 ? `M${xR} ${y0} H${xDrop}` : `M${xR} ${y0} H${xDrop} V${yTop}`;
-      leader(svg, t.link.color, d, xR, y0);
+      const marks = [...svg.querySelectorAll(`g[data-link="${t.link.key}"] line`)];
+      const mark = marks.reduce((best, el) => {
+        const y = parseFloat(el.getAttribute("y1"));
+        return !best || y > best.y ? { y, x: parseFloat(el.getAttribute("x2")) } : best;
+      }, null);
+      const xStart = mark ? mark.x : t.anchor.x + t.anchor.w;
+      const yBar = mark ? mark.y : t.anchor.y + t.anchor.h;
+      const xStem = xStart + 44;
+      let x = xStem - t.w + 18;
+      for (const o of tags) {
+        if (o === t || Math.abs(o.top - t.top) > t.h) continue;
+        if (x < o.x + o.w + 8) x = o.x + o.w + 8;
+      }
+      t.x = x;
+      t.el.style.left = `${t.x}px`;
+      const xJoin = Math.max(xStem, t.x + 18);
+      const d = `M${xStart} ${yBar} H${xJoin} V${t.top - 1}`;
+      leader(svg, t.link.color, d, xJoin, yBar);
       continue;
     }
     const x0 = t.anchor.x + t.anchor.w / 2;
