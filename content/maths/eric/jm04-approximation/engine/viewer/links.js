@@ -476,13 +476,14 @@ function drawLegend(svg, tags) {
     t.el.style.left = `${t.x}px`;
     t.el.style.top = `${t.top}px`;
     const y0 = t.host.y + t.host.h;
-    // A blue tag below the working leaves from the right edge of its text and
-    // turns into the tag: an inverted L, so it does not drop through the line.
+    // A blue tag below the working leaves from the right edge of its text,
+    // runs left along the bottom, then drops onto the tag: the previous
+    // corner turned another quarter-turn anticlockwise.
     if (t.link.color === "blue") {
       const xR = t.anchor.x + t.anchor.w;
-      const yMid = t.top + t.h / 2;
-      const xTag = t.x + t.w;
-      const d = Math.abs(xR - xTag) < 4 ? `M${xR} ${y0} V${yMid}` : `M${xR} ${y0} V${yMid} H${xTag}`;
+      const xDrop = t.x + t.w / 2;
+      const yTop = t.top - 1;
+      const d = Math.abs(y0 - yTop) < 4 ? `M${xR} ${y0} H${xDrop}` : `M${xR} ${y0} H${xDrop} V${yTop}`;
       leader(svg, t.link.color, d, xR, y0);
       continue;
     }
