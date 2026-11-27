@@ -470,22 +470,35 @@ function layoutLegend(tags, left, right, bottom, limit) {
   return Math.max(...order.map((t) => t.top + t.h)) <= limit;
 }
 
+/** Right end of the lowest underline for a link, plus the text top above it. */
+function underlineEnd(svg, key) {
+  let best = null;
+  for (const line of svg.querySelectorAll(`g[data-link="${key}"] line`)) {
+    const y = parseFloat(line.getAttribute("y1"));
+    if (best && y <= best.y) continue;
+    const hit = line.parentElement?.querySelector(".lk-hit");
+    best = {
+      y,
+      x: parseFloat(line.getAttribute("x2")),
+      x1: parseFloat(line.getAttribute("x1")),
+      top: hit ? parseFloat(hit.getAttribute("y")) : y,
+    };
+  }
+  return best;
+}
+
 /** Each legend tag hangs from its box's bottom edge. */
 function drawLegend(svg, tags) {
   for (const t of tags) {
     t.el.style.left = `${t.x}px`;
     t.el.style.top = `${t.top}px`;
     const y0 = t.host.y + t.host.h;
-    // A blue tag hangs from a 7: the bar continues the underline out to the
-    // right, then the stem drops onto the tag.
+    const ruled = underlineEnd(svg, t.link.key);
+    // A blue tag hangs from a 7. The dot is the start, halfway up the text,
+    // and the bar runs right before the stem drops onto the tag.
     if (t.link.color === "blue") {
-      const marks = [...svg.querySelectorAll(`g[data-link="${t.link.key}"] line`)];
-      const mark = marks.reduce((best, el) => {
-        const y = parseFloat(el.getAttribute("y1"));
-        return !best || y > best.y ? { y, x: parseFloat(el.getAttribute("x2")) } : best;
-      }, null);
-      const xStart = mark ? mark.x : t.anchor.x + t.anchor.w;
-      const yBar = mark ? mark.y : t.anchor.y + t.anchor.h;
+      const xStart = ruled ? ruled.x : t.anchor.x + t.anchor.w;
+      const yStart = ruled ? (ruled.top + ruled.y) / 2 : t.anchor.y + t.anchor.h / 2;
       const xStem = xStart + 44;
       let x = xStem - t.w + 18;
       for (const o of tags) {
@@ -495,8 +508,17 @@ function drawLegend(svg, tags) {
       t.x = x;
       t.el.style.left = `${t.x}px`;
       const xJoin = Math.max(xStem, t.x + 18);
-      const d = `M${xStart} ${yBar} H${xJoin} V${t.top - 1}`;
-      leader(svg, t.link.color, d, xJoin, yBar);
+      const d = `M${xStart} ${yStart} H${xJoin} V${t.top - 1}`;
+      leader(svg, t.link.color, d, xStart, yStart);
+      continue;
+    }
+    // A green tag drops straight down from the middle of its underline.
+    if (t.link.color === "green") {
+      const x0 = ruled ? (ruled.x1 + ruled.x) / 2 : t.anchor.x + t.anchor.w / 2;
+      const yG = ruled ? ruled.y : y0;
+      t.x = x0 - t.w / 2;
+      t.el.style.left = `${t.x}px`;
+      leader(svg, t.link.color, `M${x0} ${yG} V${t.top - 1}`, x0, yG);
       continue;
     }
     const x0 = t.anchor.x + t.anchor.w / 2;
