@@ -1,6 +1,19 @@
 /* James · Chem KOC lead — submissions. */
 KOC.works('chem', 'james', [
   {
+    id: 'metal4-metal-corrosion',
+    title: 'Metal4_Metal corrosion_(notes)',
+    original: 'Rusting',
+    type: 'interactive',
+    subject: 'Chem',
+    chapter: 'S4 Metal corrosion Metal4',
+    submitted: '2026-12-02',
+    tags: ['Interactive', 'S4', 'Metal corrosion'],
+    elements: ['wood'],
+    src: 'content/chem/james/metal-corrosion/Metal4_Metal%20corrosion_(notes).html?v=20261202a',
+    notes: 'Rusting conditions and rate, the rust indicator, and prevention methods. EN/中, light and night.'
+  },
+  {
     id: 'metal2-reaction-with-oxygen',
     title: 'Metal2_Reaction with oxygen_(notes)',
     original: 'Reaction with oxygen',

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rusting · Metal corrosion</title>
+<style>
+  :root {
+    --sans: "Avenir Next", "PingFang HK", "Helvetica Neue", sans-serif;
+    --serif: "Iowan Old Style", Palatino, "Palatino Linotype", "Songti TC", serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    font-family: var(--sans);
+    color: #f6f1e8;
+    background:
+      radial-gradient(880px 380px at 80% -8%, rgba(176, 84, 42, 0.32), transparent 58%),
+      radial-gradient(640px 360px at 0% 110%, rgba(18, 92, 64, 0.22), transparent 52%),
+      #12100e;
+  }
+  button, input { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .page {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px 10px;
+    overflow: hidden;
+  }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .kicker { margin: 0 0 4px; color: #f0c7a4; font-size: 15px; }
+  .lang { display: flex; gap: 6px; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .tab, .lang button, .toggles button, .metals button, .seg button, .method-col button {
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid #5c4d40;
+    background: transparent;
+    font-size: 18px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .lang { align-items: center; }
+  .lang button { min-width: 64px; padding: 0 12px; }
+  .lang-btn { display: inline-flex; align-items: center; gap: 7px; min-width: 0; padding: 0 14px; }
+  .lang-btn .cur { color: #e07a3a; font-weight: 700; }
+  .lang-btn .dim { opacity: 0.5; }
+  .num {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1.5px solid currentColor; font-size: 14px;
+  }
+  button.on {
+    background: #e07a3a;
+    border-color: #e07a3a;
+    color: #1a100c;
+    font-weight: 700;
+  }
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+  .lead { margin: 0; font-size: 17px; line-height: 1.3; color: #f3e6d6; }
+  .scene { flex: 1; min-height: 0; }
+  .preview-stage { gap: 4px; }
+  .preview-stage .lead { font-size: 16px; }
+  .preview-stage .glass { width: 44px; height: 56px; }
+  .preview-stage .nailv { height: 20px; bottom: 7px; }
+  .preview-stage .tube { padding: 2px 8px 2px; gap: 3px; height: 86px; }
+  .preview-stage .tube-name {
+    font-size: 14px;
+    line-height: 1.2;
+    height: 2.4em;
+    text-align: center;
+  }
+  .preview-stage .readout { height: 148px; overflow: hidden; }
+  .cycle { margin: 2px 0 0; min-height: 1.3em; font-size: 16px; line-height: 1.3; }
+  .scene svg, .dish-wrap svg { width: 100%; height: 100%; display: block; }
+  .tubes { display: flex; justify-content: center; gap: 22px; }
+  .tube {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: transparent; color: inherit; font: inherit;
+    border: 2px solid transparent; border-radius: 16px; padding: 4px 12px 6px;
+  }
+  .tube.on { border-color: #e07a3a; background: rgba(224, 122, 58, 0.1); color: #f6f1e8; }
+  .glass {
+    width: 52px; height: 74px; position: relative; overflow: hidden;
+    border: 3px solid #e6dfd4; border-top-color: transparent;
+    border-radius: 0 0 30px 30px;
+    background: rgba(255,255,255,0.03);
+  }
+  .wool { position: absolute; left: 5px; right: 5px; top: 8px; height: 8px; background: #efe8dc; border-radius: 2px; }
+  .drying {
+    position: absolute; left: 8px; right: 8px; top: 20px; height: 14px;
+    background: repeating-linear-gradient(90deg, #c4b7a2 0 4px, transparent 4px 7px);
+  }
+  .nailv {
+    position: absolute; width: 6px; height: 26px; left: 21px; bottom: 10px;
+    background: linear-gradient(#f4f7f8, #9aa6ae); border-radius: 1px;
+  }
+  .nailv.rusty { background: linear-gradient(#d7dee3, #c4512a 55%, #7a2c12); }
+  .waterfill { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: #1a5c98; }
+  .oilband { position: absolute; left: 0; right: 0; bottom: 64%; height: 5px; background: #e0b03a; }
+  .tube-name { font-size: 16px; }
+  .readout { min-height: 0; }
+  .status { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1; }
+  .status.none { color: #d5dbe3; }
+  .status.slow { color: #f0c09a; }
+  .status.faster { color: #ff8d4a; }
+  .status.rapid { color: #ff6a2a; }
+  .status.protected { color: #b7e0b4; }
+  .detail { margin: 4px 0 0; font-size: 18px; line-height: 1.3; max-width: 90ch; }
+  .eqs { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--serif); font-size: 20px; }
+  .eqs span:empty { display: none; }
+  .bar {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 10px 8px;
+    border-radius: 16px;
+    background: #1c1814;
+    border: 1px solid rgba(240, 199, 164, 0.16);
+  }
+  .toggles, .metals, .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .toggles button, .metals button, .seg button { padding: 0 14px; }
+  .metals button.on { background: var(--mc, #e07a3a); border-color: var(--mc, #e07a3a); color: #1a100c; }
+  button.run {
+    margin-left: auto;
+    background: #f6f1e8;
+    color: #1a100c;
+    border-color: #f6f1e8;
+    font-weight: 700;
+  }
+  .temp, .metal-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 18px; }
+  .temp input { flex: 1; min-width: 160px; accent-color: #e07a3a; }
+  .hint, .note { margin: 0; font-size: 18px; line-height: 1.35; color: #f3e6d6; }
+  .split, .prevent { flex: 1; min-height: 0; }
+  .split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr); gap: 12px; }
+  .dish-wrap { min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .dish-wrap svg { flex: 1; min-height: 220px; cursor: crosshair; }
+  .side, .diagram-card, .facts, .method-col {
+    min-height: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(240, 199, 164, 0.16);
+    background: rgba(255, 248, 236, 0.03);
+  }
+  .side, .facts { overflow: auto; padding: 12px 14px 14px; }
+  .side h2, .facts h2 {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 600;
+  }
+  .comp, .step {
+    display: flex; gap: 10px; align-items: flex-start;
+    margin: 0 0 6px; padding: 7px 8px; border-radius: 10px;
+    font-size: 17px; line-height: 1.35;
+  }
+  .step { display: block; opacity: 0.78; }
+  .step .kicker { display: block; color: #f0c7a4; font-size: 14px; margin: 0; }
+  .step .formula { display: block; font-family: var(--serif); font-size: 22px; margin-top: 2px; }
+  .step.hot { opacity: 1; background: rgba(255,255,255,0.04); }
+  #sFe.hot { box-shadow: inset 3px 0 0 #3d6bff; }
+  #sOh.hot { box-shadow: inset 3px 0 0 #ff4d88; }
+  #s2.hot, #s3.hot, #s4.hot { box-shadow: inset 3px 0 0 #e07a3a; }
+  .comp.hot { background: rgba(255,255,255,0.05); }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; margin-top: 3px; }
+  .swatch.b { background: #3d6bff; }
+  .swatch.p { background: #ff4d88; }
+  .swatch.n { background: #d5dbe3; }
+  .overall {
+    margin: 10px 0 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .prevent { display: grid; grid-template-columns: 236px minmax(0, 1.25fr) minmax(260px, 0.9fr); gap: 12px; }
+  .method-col { overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .method-col button { text-align: left; padding: 0 10px; font-size: 16px; }
+  .diagram-card { display: flex; flex-direction: column; padding: 8px; }
+  .diagram { width: 100%; height: auto; flex: 1; }
+  .diagram text { fill: #f6f1e8; font-family: var(--sans); font-size: 22px; }
+  .diagram .onmetal { fill: #1a120e; font-size: 22px; }
+  .diagram .ondark { fill: #f6f1e8; }
+  .seg { justify-content: center; padding-bottom: 4px; }
+  .facts h3 { margin: 12px 0 4px; font-size: 14px; color: #f0c7a4; font-weight: 650; }
+  .facts p, .facts li { font-size: 20px; line-height: 1.35; }
+  .facts ul { margin: 0; padding-left: 1.15em; }
+  .facts .pair { margin: 8px 0 0; font-size: 18px; line-height: 1.35; }
+  .facts > button {
+    min-height: 36px;
+    margin-top: 8px;
+    padding: 0 10px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: 1px solid #5c4d40;
+    background: transparent;
+  }
+  .facts .fact.hot { background: rgba(224, 122, 58, 0.16); border-radius: 12px; padding: 6px 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span {
+    border: 1px solid #6a5848;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 16px;
+  }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="light"] body {
+    color: #1c140f;
+    background:
+      radial-gradient(880px 380px at 80% -8%, rgba(224, 122, 58, 0.16), transparent 58%),
+      #f7f1e8;
+  }
+  html[data-theme="light"] .kicker,
+  html[data-theme="light"] .step .kicker,
+  html[data-theme="light"] .facts h3 { color: #9a4e24; }
+  html[data-theme="light"] .lead,
+  html[data-theme="light"] .hint,
+  html[data-theme="light"] .note,
+  html[data-theme="light"] .detail { color: #3a2c22; }
+  html[data-theme="light"] .tab,
+  html[data-theme="light"] .lang button,
+  html[data-theme="light"] .toggles button,
+  html[data-theme="light"] .metals button,
+  html[data-theme="light"] .seg button,
+  html[data-theme="light"] .method-col button,
+  html[data-theme="light"] .facts > button {
+    border-color: #cbbba8;
+    background: #fffaf4;
+  }
+  html[data-theme="light"] button.on {
+    background: #e07a3a;
+    border-color: #e07a3a;
+    color: #1a100c;
+  }
+  html[data-theme="light"] .metals button.on {
+    background: var(--mc, #e07a3a);
+    border-color: var(--mc, #e07a3a);
+    color: #1a100c;
+  }
+  html[data-theme="light"] .bar,
+  html[data-theme="light"] .side,
+  html[data-theme="light"] .facts,
+  html[data-theme="light"] .method-col {
+    background: #fffaf4;
+    border-color: #e4d4c4;
+  }
+  html[data-theme="light"] .step.hot,
+  html[data-theme="light"] .comp.hot,
+  html[data-theme="light"] .facts .fact.hot { background: rgba(224, 122, 58, 0.14); }
+  html[data-theme="light"] .chips span,
+  html[data-theme="light"] .glass { border-color: #c4b2a2; }
+  html[data-theme="light"] button.run {
+    background: #1c140f;
+    color: #f6f1e8;
+    border-color: #1c140f;
+  }
+  html[data-theme="light"] .status.none { color: #5c6570; }
+  html[data-theme="light"] .status.slow { color: #b85a28; }
+  html[data-theme="light"] .status.faster { color: #d35400; }
+  html[data-theme="light"] .status.rapid { color: #c0392b; }
+  html[data-theme="light"] .status.protected { color: #2e7d4f; }
+  html[data-theme="light"] .diagram text { fill: #1c140f; }
+  html[data-theme="light"] .diagram .onmetal { fill: #1a120e; }
+  html[data-theme="light"] .diagram .ondark { fill: #f6f1e8; }
+  @media (max-width: 980px) {
+    .split, .prevent { grid-template-columns: 1fr; overflow: auto; }
+    h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const state = {
+  lang: "en",
+  theme: "light",
+  part: 1,
+  water: true,
+  oxygen: true,
+  salt: false,
+  acid: false,
+  lead: false,
+  temp: 25,
+  contact: "none",
+  focus: "base",
+  kind: "scratch",
+  pos: 0.32,
+  indT: 0,
+  method: "paint",
+  damaged: false
+};
+
+const MORE = new Set(["Zn", "Mg"]);
+const LESS = new Set(["Sn", "Pb", "Cu", "Ag"]);
+const METAL_COLOR = {
+  Sn: "#d9d4c6",
+  Pb: "#9aa0a6",
+  Cu: "#c4784a",
+  Ag: "#eceee8",
+  Zn: "#b7c4ce",
+  Mg: "#efe6d6"
+};
+const SHAFT_X = 116;
+const SHAFT_W = 650;
+const NAIL_Y = 170;
+const JOIN = 0.58;
+
+let shown = 0;
+let rafId = 0;
+let ticking = false;
+let last = 0;
+let flakes = [];
+let indPlaying = false;
+
+const tr = (en, zh) => (state.lang === "zh" ? zh : en);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const el = (id) => document.getElementById(id);
+
+function metalName(sym) {
+  const names = {
+    Sn: ["tin", "錫"],
+    Pb: ["lead", "鉛"],
+    Cu: ["copper", "銅"],
+    Ag: ["silver", "銀"],
+    Zn: ["zinc", "鋅"],
+    Mg: ["magnesium", "鎂"]
+  };
+  return tr(names[sym][0], names[sym][1]);
+}
+
+function metalButton(sym) {
+  if (sym === "none") return tr("None", "無");
+  return state.lang === "zh" ? `${metalName(sym)} ${sym}` : sym;
+}
+
+function standingFocus() {
+  if (LESS.has(state.contact)) return "less";
+  if (state.temp > 25) return "temp";
+  if (state.lead) return "lead";
+  if (state.acid) return "acid";
+  if (state.salt) return "salt";
+  return "base";
+}
+
+function detailKey() {
+  if (!state.water && !state.oxygen) return "both";
+  if (!state.water) return "dry";
+  if (!state.oxygen) return "noox";
+  if (MORE.has(state.contact)) return "safe";
+  return state.focus;
+}
+
+function detailText() {
+  const m = state.contact === "none" ? "" : metalName(state.contact);
+  switch (detailKey()) {
+    case "both":
+      return tr("Water and oxygen are both missing. The iron does not rust.", "水和氧都沒有。鐵不生鏽。");
+    case "dry":
+      return tr("Water is absent. Anhydrous calcium chloride removes it. The iron does not rust.", "沒有水。無水氯化鈣把水除去。鐵不生鏽。");
+    case "noox":
+      return tr("Oxygen is absent. The water was boiled, and the oil layer stops oxygen dissolving again. The iron does not rust.", "沒有氧。水經沸騰，油層阻止氧再溶入。鐵不生鏽。");
+    case "safe":
+      return tr(
+        `${cap(m)} is more reactive than iron and loses electrons more readily. The iron does not rust. Magnesium and zinc protect iron in this way.`,
+        `${m}比鐵活潑，更容易失去電子。鐵不生鏽。鎂和鋅都是這樣保護鐵。`
+      );
+    case "less":
+      return tr(
+        `${cap(m)} is less reactive than iron, so iron in contact with it loses electrons more readily. Tin, lead, copper and silver do this.`,
+        `${m}的活性比鐵低，與它接觸的鐵更容易失去電子。錫、鉛、銅和銀都是這樣。`
+      );
+    case "salt":
+      return tr("Salt supplies mobile ions. Charge flows more easily, so ions form faster.", "鹽提供可移動離子。電荷更易流動，離子形成較快。");
+    case "acid":
+      return tr("Acid supplies mobile ions, so charge flows more easily. It also reacts: Fe + 2H⁺ → Fe²⁺ + H₂.", "酸提供可移動離子，電荷更易流動。酸也會反應：Fe + 2H⁺ → Fe²⁺ + H₂。");
+    case "lead":
+      return tr("Lead(II) ions displace iron. They also supply mobile ions. Copper(II) ions do the same.", "鉛(II)離子與鐵發生置換，並提供可移動離子。銅(II)離子也一樣。");
+    case "temp":
+      return tr("A higher temperature gives a faster reaction.", "溫度愈高，反應愈快。");
+    default:
+      return tr("Water and oxygen are both present. Distilled water still contains dissolved oxygen, so rusting is slow.", "水和氧都在。蒸餾水裡仍溶有氧，所以生鏽較慢。");
+  }
+}
+
+function part1Model() {
+  const more = MORE.has(state.contact);
+  const less = LESS.has(state.contact);
+  let extras = 0;
+  if (state.salt) extras += 1;
+  if (state.acid) extras += 1;
+  if (state.lead) extras += 1;
+  if (state.temp > 25) extras += 1;
+  if (less) extras += 1;
+  const open = state.water && state.oxygen && !more;
+  let status = "slow";
+  if (!state.water || !state.oxygen) status = "none";
+  else if (more) status = "protected";
+  else if (extras === 0) status = "slow";
+  else if (extras === 1) status = "faster";
+  else status = "rapid";
+  const target = !open ? 0 : extras === 0 ? 0.3 : extras === 1 ? 0.74 : 1;
+  return { status, target, less };
+}
+
+function statusText(status) {
+  if (status === "none") return tr("No rusting", "不生鏽");
+  if (status === "slow") return tr("Slow", "慢");
+  if (status === "faster") return tr("Faster", "較快");
+  if (status === "rapid") return tr("Rapid", "快");
+  return tr("Protected", "受保護");
+}
+
+const METHODS = [
+  {
+    id: "paint",
+    name: ["Painting", "塗漆"],
+    how: ["A coat of paint keeps air and water off the iron.", "漆層把空氣和水隔在鐵之外。"],
+    adv: [["Cheap", "成本低"]],
+    dis: [["Scratched paint leaves the iron bare.", "漆被刮去後，鐵會外露。"]],
+    ex: [["Bridges", "橋樑"], ["Ships", "船隻"], ["Fences", "圍欄"], ["Car bodies", "車身"]],
+    damage: "rust",
+    coat: "#e07a3a",
+    coatName: ["Paint", "漆"],
+    callout: ["Iron left bare", "鐵外露"]
+  },
+  {
+    id: "plastic",
+    name: ["Plastic coating", "塑膠塗層"],
+    how: ["A plastic coat keeps air and water off the iron.", "塑膠層把空氣和水隔在鐵之外。"],
+    adv: [["Lasts a long time", "耐用"], ["Looks good", "外觀好"]],
+    dis: [["Costs more than painting.", "比塗漆貴。"]],
+    ex: [["Coat hangers", "衣架"], ["Paper clips", "萬字夾"]],
+    damage: null,
+    coat: "#2f95c0",
+    coatName: ["Plastic", "塑膠"]
+  },
+  {
+    id: "grease",
+    name: ["Greasing", "塗油脂"],
+    how: ["Grease keeps air and water off the iron.", "油脂把空氣和水隔在鐵之外。"],
+    adv: [["Stays on the metal", "不易脫落"], ["Lubricates", "有潤滑作用"]],
+    dis: [["It has to be put on again.", "需要重複塗上。"], ["Dirt sticks to the grease.", "污物會黏在油脂上。"]],
+    ex: [["Moving parts of machines", "機器的活動部件"], ["Woodworking tools", "木工工具"]],
+    damage: null,
+    coat: "#e3bf45",
+    coatName: ["Grease", "油脂"]
+  },
+  {
+    id: "galvanize",
+    name: ["Galvanizing", "鍍鋅"],
+    how: ["A zinc coat keeps air and water off the iron.", "鋅層把空氣和水隔在鐵之外。"],
+    adv: [["If the zinc is scratched, the iron is still protected.", "鋅層刮損後，鐵仍受保護。"]],
+    dis: [["Zinc ions are toxic.", "鋅離子有毒。"]],
+    ex: [["Construction", "建築"], ["Buckets", "水桶"]],
+    damage: "sacrifice",
+    coat: "#7f93a3",
+    coatName: ["Zinc", "鋅"],
+    callout: ["Iron stays bright", "鐵仍然光亮"]
+  },
+  {
+    id: "tin",
+    name: ["Tin-plating", "鍍錫"],
+    how: ["A tin coat keeps air and water off the iron.", "錫層把空氣和水隔在鐵之外。"],
+    adv: [["Tin resists corrosion.", "錫耐腐蝕。"], ["Tin is not toxic.", "錫無毒。"]],
+    dis: [["If the tin is scratched, the iron rusts faster. Tin is less reactive than iron.", "錫層刮損後，鐵生鏽更快。錫的活性比鐵低。"]],
+    ex: [["Food cans", "食品罐"]],
+    damage: "rust",
+    coat: "#f4f1ea",
+    coatName: ["Tin", "錫"],
+    callout: ["Rusts faster here", "這裡生鏽更快"]
+  },
+  {
+    id: "electro",
+    name: ["Electroplating", "電鍍"],
+    how: ["A plated metal layer keeps air and water off the iron.", "鍍上的金屬層把空氣和水隔在鐵之外。"],
+    adv: [["Looks good", "外觀好"]],
+    dis: [["Expensive", "昂貴"]],
+    ex: [["Water taps", "水龍頭"], ["Car bumpers", "汽車保險槓"]]
+  },
+  {
+    id: "cathodic",
+    name: ["Cathodic protection", "陰極保護"],
+    how: ["The iron is joined to the negative terminal of a power supply. Electrons are supplied, so the iron does not lose electrons.", "鐵件接在電源負極。電源向鐵供給電子，鐵便不會失去電子。"],
+    adv: [["Convenient", "方便"]],
+    dis: [["It does not suit many objects.", "不適用於許多物件。"]],
+    ex: [["Car bodies", "車身"], ["Underground water pipes", "地下水管"], ["Storage tanks", "貯槽"], ["Steel pier legs", "碼頭鋼樁"]]
+  },
+  {
+    id: "sacrificial",
+    name: ["Sacrificial protection", "犧牲性保護"],
+    how: ["The iron is joined to a more reactive metal. That metal loses electrons more readily than iron.", "鐵件連接一種更活潑的金屬。該金屬比鐵更容易失去電子。"],
+    adv: [["Effective", "有效"]],
+    dis: [["The reactive metal has to be replaced.", "被犧牲的金屬需要更換。"]],
+    ex: [["Galvanized iron", "鍍鋅鐵"], ["Pipelines joined to magnesium", "接上鎂的管道"]]
+  },
+  {
+    id: "alloy",
+    name: ["Alloying", "製成合金"],
+    how: ["Iron is mixed uniformly with other elements, such as carbon, chromium, and manganese. A Cr₂O₃ layer keeps oxygen and water out.", "鐵與碳、鉻、錳等元素均勻混合。Cr₂O₃ 層不讓氧和水通過。"],
+    adv: [["Looks good", "外觀好"], ["Effective", "有效"]],
+    dis: [["Expensive", "昂貴"]],
+    ex: [["Cookware", "廚具"], ["Cutlery", "餐具"]]
+  }
+];
+
+function pair(item) {
+  return tr(item[0], item[1]);
+}
+
+function header() {
+  return `
+    <header>
+      <div>
+        <p class="kicker">${tr("Metal corrosion", "金屬腐蝕")}</p>
+        <h1>${tr("Rusting", "生鏽")}</h1>
+      </div>
+      <div class="lang">
+        <button type="button" class="lang-btn" data-act="lang" aria-label="${tr("Language", "語言")}">
+          <span class="${state.lang === "en" ? "cur" : "dim"}">EN</span>
+          <span class="dim">/</span>
+          <span class="${state.lang === "zh" ? "cur" : "dim"}">中文</span>
+        </button>
+        <button type="button" data-act="theme">${state.theme === "light" ? tr("Light", "日間") : tr("Night", "夜間")}</button>
+      </div>
+    </header>
+    <nav class="tabs">
+      <button type="button" class="tab${state.part === 1 ? " on" : ""}" data-act="part" data-part="1"><span class="num">1</span>${tr("Conditions and rate", "條件與速率")}</button>
+      <button type="button" class="tab${state.part === 2 ? " on" : ""}" data-act="part" data-part="2"><span class="num">2</span>${tr("Rust indicator", "鏽蝕指示劑")}</button>
+      <button type="button" class="tab${state.part === 3 ? " on" : ""}" data-act="part" data-part="3"><span class="num">3</span>${tr("Prevention", "防止生鏽")}</button>
+    </nav>`;
+}
+
+function part1() {
+  const metals = ["none", "Sn", "Pb", "Cu", "Ag", "Zn", "Mg"].map((sym) => {
+    const on = state.contact === sym ? " on" : "";
+    const mc = METAL_COLOR[sym] ? ` style="--mc:${METAL_COLOR[sym]}"` : "";
+    return `<button type="button" class="${on.trim()}" data-act="metal" data-metal="${sym}"${mc}>${metalButton(sym)}</button>`;
+  }).join("");
+  return `
+    <div class="stage preview-stage">
+      <p class="lead">${tr("Corrosion is the gradual damage to a metal when it reacts with air, water, or other substances. Rusting is the corrosion of iron only.", "腐蝕是金屬與周圍的空氣、水或其他物質反應而逐漸損壞。生鏽只指鐵的腐蝕。")}</p>
+      <div class="scene">
+        <svg id="scene" viewBox="0 0 900 268">
+          <defs>
+            <linearGradient id="ironGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f5f8fa"/>
+              <stop offset="42%" stop-color="#c5ced6"/>
+              <stop offset="100%" stop-color="#8e989f"/>
+            </linearGradient>
+            <clipPath id="frameClip">
+              <rect x="10" y="6" width="880" height="256" rx="18"/>
+            </clipPath>
+            <clipPath id="nailClip">
+              <rect x="64" y="112" width="56" height="108" rx="6"/>
+              <rect x="116" y="136" width="650" height="68" rx="6"/>
+              <polygon points="766,136 848,170 766,204"/>
+            </clipPath>
+          </defs>
+          <rect x="10" y="6" width="880" height="256" rx="18" fill="#1a1613" stroke="#4a3d32"/>
+          <g clip-path="url(#frameClip)">
+            <g id="waterBody">
+              <rect x="10" y="168" width="880" height="94" fill="#164e86"/>
+              <rect x="10" y="168" width="880" height="10" fill="#2f74b8"/>
+            </g>
+            <text id="waterLabel" x="220" y="246" fill="#d7ecff" font-size="34" font-family="Palatino, serif">H₂O</text>
+            <g id="oilBand">
+              <rect x="10" y="152" width="880" height="18" fill="#d6a423"/>
+            </g>
+            <text id="oilLabel" x="48" y="146" fill="#f6dc8a" font-size="22"></text>
+            <g id="oxygenMarks" fill="#d7f4ff" font-size="36" font-family="Palatino, serif">
+              <text x="80" y="58">O₂</text>
+              <text x="400" y="84">O₂</text>
+              <text x="720" y="56">O₂</text>
+            </g>
+            <text id="dryLabel" x="48" y="90" fill="#f6f1e8" font-size="28"></text>
+            <rect x="64" y="112" width="56" height="108" rx="6" fill="url(#ironGrad)"/>
+            <rect x="116" y="136" width="650" height="68" rx="6" fill="url(#ironGrad)"/>
+            <rect x="116" y="136" width="650" height="18" fill="#ffffff" opacity="0.2"/>
+            <polygon points="766,136 848,170 766,204" fill="#b7c0c8"/>
+            <text x="74" y="176" fill="#1a120e" font-size="22" font-family="Palatino, serif">Fe</text>
+            <g clip-path="url(#nailClip)">
+              <rect id="rustWash" x="116" y="136" width="650" height="68" fill="#e07a32" opacity="0"/>
+            </g>
+            <g id="rustOuter">
+              <rect id="rustBand" x="132" y="150" width="620" height="8" rx="16" fill="#b8431e" opacity="0"/>
+              <ellipse id="rustBulge" cx="493" cy="170" rx="10" ry="8" fill="#8a3014" opacity="0"/>
+              <g id="flakes"></g>
+            </g>
+            <g id="plate">
+              <rect id="plateBody" x="458" y="100" width="70" height="86" rx="6"/>
+              <g id="pits">
+                <circle cx="478" cy="122" r="5" fill="#5a4638"/>
+                <circle cx="502" cy="142" r="4.5" fill="#5a4638"/>
+                <circle cx="486" cy="160" r="4" fill="#5a4638"/>
+              </g>
+            </g>
+            <text id="plateLabel" x="493" y="92" text-anchor="middle" fill="#f6f1e8" font-size="20"></text>
+          </g>
+        </svg>
+      </div>
+      <div class="tubes">
+        <button type="button" class="tube" data-act="tube" data-tube="1">
+          <span class="glass"><span class="wool"></span><span class="drying"></span><span class="nailv"></span></span>
+          <span class="tube-name">${tr("No water", "沒有水")}</span>
+        </button>
+        <button type="button" class="tube" data-act="tube" data-tube="2">
+          <span class="glass"><span class="waterfill"></span><span class="oilband"></span><span class="nailv"></span></span>
+          <span class="tube-name">${tr("No oxygen", "沒有氧")}</span>
+        </button>
+        <button type="button" class="tube" data-act="tube" data-tube="3">
+          <span class="glass"><span class="waterfill"></span><span class="nailv rusty"></span></span>
+          <span class="tube-name">${tr("Water and oxygen", "水和氧")}</span>
+        </button>
+      </div>
+      <div class="readout">
+        <p class="status" id="status"></p>
+        <p class="detail" id="detail"></p>
+        <p class="cycle" id="cycle"></p>
+        <p class="eqs"><span id="eqOverall"></span><span id="eqAcid"></span><span id="eqLead"></span></p>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="toggles">
+        <button type="button" data-act="toggle" data-key="water">${tr("Water", "水")}</button>
+        <button type="button" data-act="toggle" data-key="oxygen">${tr("Oxygen", "氧")}</button>
+        <button type="button" data-act="toggle" data-key="salt">${tr("Salt", "鹽")}</button>
+        <button type="button" data-act="toggle" data-key="acid">${tr("Acid", "酸")}</button>
+        <button type="button" data-act="toggle" data-key="lead">${tr("Pb²⁺ ions", "Pb²⁺ 離子")}</button>
+        <button type="button" class="run" data-act="run">${tr("Run", "播放")}</button>
+      </div>
+      <div class="temp">
+        <span>${tr("Temperature", "溫度")}</span>
+        <span>${tr("Room", "室溫")}</span>
+        <input id="temp" type="range" min="25" max="80" step="5" value="${state.temp}" aria-label="${tr("Temperature", "溫度")}">
+        <span id="tempRead"></span>
+        <span>${tr("High", "高溫")}</span>
+      </div>
+      <div class="metal-row">
+        <span>${tr("Metal in contact", "接觸的金屬")}</span>
+        <div class="metals">${metals}</div>
+      </div>
+    </div>`;
+}
+
+function part2() {
+  const kindBtn = (id, en, zh) => `<button type="button" data-act="kind" data-kind="${id}" class="${state.kind === id ? "on" : ""}">${tr(en, zh)}</button>`;
+  return `
+    <div class="stage">
+      <div class="split">
+        <div class="dish-wrap">
+          <svg id="dish" viewBox="0 0 800 420">
+            <defs>
+              <radialGradient id="gelFill" cx="48%" cy="42%" r="68%">
+                <stop offset="0%" stop-color="#3dce84"/>
+                <stop offset="100%" stop-color="#0c7a40"/>
+              </radialGradient>
+              <linearGradient id="nailMetal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7fafb"/>
+                <stop offset="50%" stop-color="#d5dde3"/>
+                <stop offset="100%" stop-color="#8d98a0"/>
+              </linearGradient>
+              <clipPath id="gelClip">
+                <ellipse cx="400" cy="210" rx="326" ry="136"/>
+              </clipPath>
+            </defs>
+            <ellipse cx="408" cy="228" rx="336" ry="124" fill="rgba(0,0,0,0.35)"/>
+            <ellipse cx="400" cy="210" rx="348" ry="156" fill="#efeae2"/>
+            <ellipse cx="400" cy="210" rx="326" ry="136" fill="url(#gelFill)"/>
+            <g clip-path="url(#gelClip)">
+              <circle id="blue" cx="300" cy="210" r="16" fill="#2454e6" opacity="0"/>
+              <g id="pinks">
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+                <circle cx="0" cy="0" r="10" fill="#ff3d86" opacity="0"/>
+              </g>
+            </g>
+            <path id="nail" d="M170 210 L620 210" fill="none" stroke="#e7eef2" stroke-width="26" stroke-linecap="round"/>
+            <rect id="head" x="136" y="184" width="28" height="52" rx="4" fill="url(#nailMetal)"/>
+            <polygon id="tip" points="620,198 664,210 620,222" fill="#c5ced6"/>
+            <line id="tick" x1="300" y1="192" x2="300" y2="228" stroke="#fffaf4" stroke-width="3" stroke-linecap="round"/>
+            <text id="markLabel" x="300" y="168" text-anchor="middle" fill="#173024" font-size="16" font-family="Avenir Next, PingFang HK, sans-serif"></text>
+            <text id="blueLabel" x="300" y="150" text-anchor="middle" fill="#e8eeff" font-size="18" font-family="Palatino, serif" opacity="0">${tr("Anode  Fe²⁺", "陽極  Fe²⁺")}</text>
+            <text id="pinkLabel" x="500" y="260" text-anchor="middle" fill="#ffe4f0" font-size="18" font-family="Palatino, serif" opacity="0">${tr("Cathode  OH⁻", "陰極  OH⁻")}</text>
+            <path d="M150 132 Q400 78 650 132" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/>
+          </svg>
+          <p class="note">${tr("A scratched, bent, or sharp site rusts more readily. The gel lets ions move, but the colour stays near that site.", "刮損、彎曲或尖銳的位置較易生鏽。凝膠讓離子移動，但顏色留在該處附近。")}</p>
+        </div>
+        <aside class="side">
+          <h2>${tr("Rust indicator", "鏽蝕指示劑")}</h2>
+          <p class="comp" id="compK"><span class="swatch b"></span><span>${tr("Potassium hexacyanoferrate(III), K₃Fe(CN)₆, turns blue with Fe²⁺.", "六氰合鐵(III)酸鉀 K₃Fe(CN)₆ 遇 Fe²⁺ 呈藍色。")}</span></p>
+          <p class="comp" id="compP"><span class="swatch p"></span><span>${tr("Phenolphthalein turns pink with OH⁻.", "酚酞遇 OH⁻ 呈粉紅色。")}</span></p>
+          <p class="comp"><span class="swatch n"></span><span>${tr("Sodium chloride is added to speed up rusting.", "加入氯化鈉，加快生鏽。")}</span></p>
+          <p class="step" id="sFe"><span class="kicker">${tr("Anode, at the damaged site", "陽極，在受損處")}</span><span class="formula">Fe → Fe²⁺ + 2e⁻</span></p>
+          <p class="step" id="sOh"><span class="kicker">${tr("Cathode, on the rest of the nail", "陰極，在釘的其餘位置")}</span><span class="formula">O₂ + 2H₂O + 4e⁻ → 4OH⁻</span></p>
+          <p class="step" id="s2"><span class="kicker">${tr("If the ions meet", "若離子相遇")}</span><span class="formula">Fe²⁺ + 2OH⁻ → Fe(OH)₂</span></p>
+          <p class="step" id="s3"><span class="kicker">${tr("Then", "接著")}</span><span class="formula">4Fe(OH)₂ + O₂ + 2H₂O → 4Fe(OH)₃</span></p>
+          <p class="step" id="s4"><span class="kicker">${tr("Rust, a reddish brown solid", "鏽，紅棕色固體")}</span><span class="formula">${tr("Fe(OH)₃ → hydrated iron(III) oxide, Fe₂O₃·nH₂O", "Fe(OH)₃ → 水合氧化鐵(III)，Fe₂O₃·nH₂O")}</span></p>
+          <p class="overall">4Fe + 3O₂ + 2nH₂O → 2Fe₂O₃·nH₂O</p>
+        </aside>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="toggles">
+        ${kindBtn("scratch", "Scratch", "刮痕")}
+        ${kindBtn("bend", "Bend", "彎曲")}
+        ${kindBtn("sharp", "Sharp tip", "尖端")}
+        <button type="button" class="run" data-act="play">${tr("Play", "播放")}</button>
+        <button type="button" data-act="reset-ind">${tr("Reset", "重設")}</button>
+      </div>
+      <p class="hint">${hintText()}</p>
+    </div>`;
+}
+
+function hintText() {
+  if (state.kind === "sharp") return tr("The sharp tip is marked. Press play.", "已標示尖端。按播放。");
+  if (state.kind === "bend") return tr("Click the nail to place the bend, then press play.", "點鐵釘放置彎曲處，再按播放。");
+  return tr("Click the nail to place the scratch, then press play.", "點鐵釘放置刮痕，再按播放。");
+}
+
+const SCRATCH = "M286 124 C300 140 308 158 322 176 C334 192 352 186 366 168 C376 154 370 136 354 128 C330 118 304 116 286 124 Z";
+
+function diagramWrap(body) {
+  return `<svg class="diagram" viewBox="0 0 640 320"><defs>
+    <linearGradient id="steelFace" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f5f7"/><stop offset="42%" stop-color="#c5ced4"/><stop offset="100%" stop-color="#858f97"/>
+    </linearGradient>
+    <linearGradient id="steelTop" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#d5dee4"/><stop offset="100%" stop-color="#f8fbfc"/>
+    </linearGradient>
+    <linearGradient id="steelEnd" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b7c1c8"/><stop offset="100%" stop-color="#6e787f"/>
+    </linearGradient>
+    <linearGradient id="enamel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c86a55"/><stop offset="38%" stop-color="#8d3c2c"/><stop offset="100%" stop-color="#5c2418"/>
+    </linearGradient>
+    <linearGradient id="plasticG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fd0e4"/><stop offset="45%" stop-color="#2f86a8"/><stop offset="100%" stop-color="#1a5870"/>
+    </linearGradient>
+    <linearGradient id="zincG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e4eaee"/><stop offset="50%" stop-color="#b7c2c9"/><stop offset="100%" stop-color="#8d99a1"/>
+    </linearGradient>
+    <linearGradient id="tinG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbfaf7"/><stop offset="40%" stop-color="#d9d3c9"/><stop offset="100%" stop-color="#aea79d"/>
+    </linearGradient>
+    <linearGradient id="chromeG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="22%" stop-color="#d5dde3"/><stop offset="48%" stop-color="#8e99a1"/><stop offset="70%" stop-color="#eef2f5"/><stop offset="100%" stop-color="#6c767d"/>
+    </linearGradient>
+    <linearGradient id="mgG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f3eee4"/><stop offset="100%" stop-color="#c3b7a4"/>
+    </linearGradient>
+    <mask id="gap" maskUnits="userSpaceOnUse">
+      <rect width="640" height="320" fill="white"/><path d="${SCRATCH}" fill="black"/>
+    </mask>
+    <clipPath id="gapClip"><path d="${SCRATCH}"/></clipPath>
+  </defs>${body}</svg>`;
+}
+
+function steelBar() {
+  return `<ellipse cx="330" cy="232" rx="210" ry="9" fill="#000" opacity="0.16"/>
+    <polygon points="108,156 128,140 548,140 528,156" fill="url(#steelTop)"/>
+    <polygon points="528,156 548,140 548,198 528,214" fill="url(#steelEnd)"/>
+    <rect x="108" y="156" width="420" height="58" fill="url(#steelFace)"/>
+    <rect x="108" y="156" width="420" height="5" fill="#fff" opacity="0.35"/>
+    <text class="onmetal" x="536" y="182" font-size="14">Fe</text>`;
+}
+
+function rustInScratch() {
+  return `<g clip-path="url(#gapClip)">
+    <ellipse cx="328" cy="158" rx="22" ry="10" fill="#6a2c14"/>
+    <ellipse cx="314" cy="166" rx="16" ry="8" fill="#a34822"/>
+    <ellipse cx="340" cy="168" rx="14" ry="7" fill="#7a3016"/>
+    <ellipse cx="326" cy="174" rx="18" ry="6" fill="#c46232" opacity="0.85"/>
+    <ellipse cx="334" cy="160" rx="6" ry="3" fill="#4a1c0e"/>
+  </g>`;
+}
+
+function coatSkin(m, damaged) {
+  const mask = damaged ? ` mask="url(#gap)"` : "";
+  const film = {
+    paint: "url(#enamel)",
+    plastic: "url(#plasticG)",
+    galvanize: "url(#zincG)",
+    tin: "url(#tinG)"
+  }[m.id];
+  if (m.id === "grease") {
+    return `<g${mask}>
+      <polygon points="108,156 128,140 548,140 528,156" fill="#c6a15a" opacity="0.55"/>
+      <rect x="108" y="156" width="420" height="58" fill="#b8924a" opacity="0.38"/>
+      <path d="M130 164 Q220 158 320 166 T500 162" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2"/>
+    </g>`;
+  }
+  const spangle = m.id === "galvanize"
+    ? `<g${mask} opacity="0.35">
+        <polygon points="160,150 210,144 240,158 190,166" fill="#f4f7f8"/>
+        <polygon points="280,146 340,142 360,160 300,164" fill="#9aa6ae"/>
+        <polygon points="400,148 460,144 470,162 410,166" fill="#e7ecef"/>
+      </g>`
+    : "";
+  return `<g${mask}>
+    <polygon points="104,156 124,136 552,136 532,156" fill="${film}" opacity="0.95"/>
+    <rect x="104" y="152" width="428" height="66" fill="${film}"/>
+    <rect x="118" y="158" width="390" height="4" fill="#fff" opacity="${m.id === "tin" ? 0.55 : 0.22}"/>
+  </g>${spangle}`;
+}
+
+function coatDiagram(m) {
+  const damaged = !!(m.damage && state.damaged);
+  const rust = damaged && m.damage === "rust";
+  const pits = damaged && m.damage === "sacrifice"
+    ? `<ellipse cx="292" cy="146" rx="7" ry="4" fill="#8d8274"/><ellipse cx="368" cy="150" rx="6" ry="3.5" fill="#6f675c"/><ellipse cx="304" cy="168" rx="4" ry="2.5" fill="#a3988b"/>`
+    : "";
+  const callout = damaged && m.callout ? `<text x="320" y="286" text-anchor="middle" font-size="18">${pair(m.callout)}</text>` : "";
+  return diagramWrap(`
+    ${steelBar()}
+    ${rust ? rustInScratch() : ""}
+    ${coatSkin(m, damaged)}
+    ${pits}
+    <text x="108" y="258" font-size="18">${pair(m.coatName)}</text>
+    ${callout}
+  `);
+}
+
+function electroDiagram() {
+  return diagramWrap(`
+    ${steelBar()}
+    <polygon points="104,156 124,136 552,136 532,156" fill="url(#chromeG)"/>
+    <rect x="104" y="152" width="428" height="66" fill="url(#chromeG)"/>
+    <polygon points="150,160 210,154 226,168 164,174" fill="#fff" opacity="0.72"/>
+    <text x="108" y="258" font-size="18">${tr("Plated layer", "鍍層")}</text>
+  `);
+}
+
+function cathodicDiagram() {
+  return diagramWrap(`
+    ${steelBar()}
+    <rect x="36" y="150" width="58" height="72" rx="3" fill="#3a4046"/>
+    <rect x="42" y="156" width="46" height="28" fill="#2a3036"/>
+    <circle cx="54" cy="208" r="5" fill="#c4554a"/>
+    <circle cx="76" cy="208" r="5" fill="#1c1c1c"/>
+    <path d="M76 208 C76 250 150 246 168 214" fill="none" stroke="#b87333" stroke-width="3.5"/>
+    <text class="ondark" x="54" y="174" text-anchor="middle" font-size="11">+</text>
+    <text class="ondark" x="76" y="174" text-anchor="middle" font-size="12">−</text>
+    <text x="210" y="78" font-size="18">${tr("Electrons are supplied to the iron", "電子供給鐵")}</text>
+    <text x="118" y="242" font-size="16">e⁻</text>
+  `);
+}
+
+function sacrificialDiagram() {
+  return diagramWrap(`
+    <ellipse cx="250" cy="236" rx="230" ry="9" fill="#000" opacity="0.16"/>
+    <polygon points="300,168 316,154 560,154 544,168" fill="url(#steelTop)"/>
+    <rect x="300" y="168" width="244" height="52" fill="url(#steelFace)"/>
+    <rect x="300" y="168" width="244" height="4" fill="#fff" opacity="0.3"/>
+    <text class="onmetal" x="320" y="200" font-size="16">Fe</text>
+    <rect x="48" y="150" width="132" height="78" fill="url(#mgG)"/>
+    <path d="M70 168 C90 176 100 160 120 170 C136 178 150 162 166 172" fill="none" stroke="#8a7b68" stroke-width="3"/>
+    <ellipse cx="78" cy="196" rx="10" ry="5" fill="#9a8b76"/>
+    <ellipse cx="118" cy="188" rx="8" ry="4" fill="#6e6254"/>
+    <ellipse cx="146" cy="204" rx="7" ry="3" fill="#b3a48f"/>
+    <text class="onmetal" x="90" y="176" font-size="16">Mg</text>
+    <path d="M180 168 C210 120 280 112 320 154" fill="none" stroke="#b87333" stroke-width="3.5"/>
+    <text x="48" y="268" font-size="18">${tr("Magnesium loses electrons", "鎂失去電子")}</text>
+    <text x="230" y="108" font-size="16">e⁻</text>
+  `);
+}
+
+function alloyDiagram() {
+  return diagramWrap(`
+    ${steelBar()}
+    <polygon points="108,156 128,140 548,140 528,156" fill="none" stroke="#8b9878" stroke-width="2.5"/>
+    <rect x="108" y="156" width="420" height="58" fill="none" stroke="#8b9878" stroke-width="2.5"/>
+    <text x="108" y="258" font-size="18">Cr₂O₃</text>
+    <text x="200" y="258" font-size="18">${tr("Oxygen and water do not pass", "氧和水不能通過")}</text>
+  `);
+}
+
+function diagramFor(m) {
+  if (m.coat) return coatDiagram(m);
+  if (m.id === "electro") return electroDiagram();
+  if (m.id === "cathodic") return cathodicDiagram();
+  if (m.id === "sacrificial") return sacrificialDiagram();
+  return alloyDiagram();
+}
+
+function pairNote(m) {
+  if (m.id === "galvanize") {
+    return `<p class="pair">${tr("Scratched zinc still protects the iron. This is sacrificial protection. Scratched tin does the opposite, because tin is less reactive than iron.", "刮損的鋅仍保護鐵。這是犧牲性保護。刮損的錫則相反，因為錫的活性比鐵低。")}</p><button type="button" data-act="pair" data-method="tin">${tr("Show scratched tin", "顯示刮損的錫")}</button>`;
+  }
+  if (m.id === "tin") {
+    return `<p class="pair">${tr("Scratched tin makes the iron rust faster, because tin is less reactive. Scratched zinc still protects the iron. That is sacrificial protection.", "刮損的錫令鐵生鏽更快，因為錫活性較低。刮損的鋅仍保護鐵。這是犧牲性保護。")}</p><button type="button" data-act="pair" data-method="galvanize">${tr("Show scratched zinc", "顯示刮損的鋅")}</button>`;
+  }
+  return "";
+}
+
+function part3() {
+  const m = METHODS.find((item) => item.id === state.method);
+  const buttons = METHODS.map((item) => `<button type="button" class="${item.id === state.method ? "on" : ""}" data-act="method" data-method="${item.id}">${pair(item.name)}</button>`).join("");
+  const lis = (arr) => `<ul>${arr.map((item) => `<li>${pair(item)}</li>`).join("")}</ul>`;
+  const chips = m.ex.map((item) => `<span>${pair(item)}</span>`).join("");
+  const hotAdv = m.damage === "sacrifice" && state.damaged ? " hot" : "";
+  const hotDis = m.damage === "rust" && state.damaged ? " hot" : "";
+  const seg = m.damage ? `
+    <div class="seg">
+      <button type="button" data-act="damage" data-on="0" class="${state.damaged ? "" : "on"}">${tr("Intact", "完整")}</button>
+      <button type="button" data-act="damage" data-on="1" class="${state.damaged ? "on" : ""}">${tr("Damaged", "破損")}</button>
+    </div>` : "";
+  return `
+    <div class="stage">
+      <div class="prevent">
+        <div class="method-col">${buttons}</div>
+        <div class="diagram-card">${diagramFor(m)}${seg}</div>
+        <div class="facts">
+          <h2>${pair(m.name)}</h2>
+          <h3>${tr("How it works", "原理")}</h3>
+          <p>${pair(m.how)}</p>
+          ${pairNote(m)}
+          <div class="fact${hotAdv}"><h3>${tr("Advantage", "優點")}</h3>${lis(m.adv)}</div>
+          <div class="fact${hotDis}"><h3>${tr("Disadvantage", "缺點")}</h3>${lis(m.dis)}</div>
+          <h3>${tr("Examples", "例子")}</h3>
+          <div class="chips">${chips}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function page() {
+  const main = state.part === 1 ? part1() : state.part === 2 ? part2() : part3();
+  return `<div class="page">${header()}${main}</div>`;
+}
+
+function buildFlakes() {
+  const g = el("flakes");
+  flakes = [];
+  const colors = ["#f0943e", "#e06a28", "#c44718", "#8f3012", "#6a2410"];
+  for (let i = 0; i < 36; i += 1) {
+    const along = ((i * 17) % 36 + 0.4) / 36;
+    const side = i % 2 === 0 ? 1 : -1;
+    const loose = i % 7 === 0;
+    const node = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+    const x = SHAFT_X + along * SHAFT_W;
+    const y0 = NAIL_Y + side * (10 + (i % 4) * 3);
+    node.setAttribute("fill", colors[i % colors.length]);
+    node.setAttribute("opacity", "0");
+    g.appendChild(node);
+    flakes.push({
+      along,
+      side,
+      loose,
+      x,
+      y0,
+      rx: loose ? 12 + (i % 3) * 3 : 18 + (i % 5) * 4.5,
+      ry: loose ? 8 : 11 + (i % 3) * 3,
+      delay: loose ? 0.48 + (i % 3) * 0.08 : (i % 6) * 0.07,
+      el: node
+    });
+  }
+}
+
+function paintPart1(amount) {
+  const wash = el("rustWash");
+  const band = el("rustBand");
+  if (!wash || !band) return;
+  const less = LESS.has(state.contact);
+  const a = clamp(amount, 0, 1);
+  wash.setAttribute("fill", a > 0.8 ? "#6e240e" : "#e07a32");
+  wash.setAttribute("opacity", String(a < 0.03 ? 0 : Math.min(0.96, 0.06 + a * a * 0.9)));
+  const raised = Math.max(0, a - 0.4);
+  const h = raised * 120;
+  band.setAttribute("y", String(NAIL_Y - h / 2));
+  band.setAttribute("height", String(Math.max(h, 0.1)));
+  band.setAttribute("opacity", String(Math.min(0.72, raised * 0.95)));
+  const bulge = el("rustBulge");
+  if (bulge) {
+    if (less && a > 0.08) {
+      const s = 1.3 + a * 3.1;
+      bulge.setAttribute("rx", String(18 * s));
+      bulge.setAttribute("ry", String(13 * s));
+      bulge.setAttribute("opacity", "0.95");
+    } else {
+      bulge.setAttribute("opacity", "0");
+    }
+  }
+  flakes.forEach((f) => {
+    let local = a;
+    if (less) {
+      const near = Math.max(0, 1 - Math.abs(f.along - JOIN) / 0.16);
+      local = clamp(a * 0.62 + near * 0.7, 0, 1);
+    }
+    const show = clamp((local - f.delay) / 0.12, 0, 1);
+    const grow = show * (0.18 + local * local * 1.7);
+    const lift = f.loose ? Math.max(0, local - 0.72) * 78 : 0;
+    f.el.setAttribute("cx", String(f.x + lift * 0.45));
+    f.el.setAttribute("cy", String(f.y0 + f.side * lift));
+    f.el.setAttribute("rx", String(f.rx * grow));
+    f.el.setAttribute("ry", String(f.ry * grow));
+    f.el.setAttribute("opacity", String(show * (0.78 + local * 0.22)));
+  });
+}
+
+function updatePart1Chrome() {
+  const model = part1Model();
+  const status = el("status");
+  if (!status) return;
+  status.textContent = statusText(model.status);
+  status.className = `status ${model.status}`;
+  el("detail").textContent = detailText();
+  const rusting = model.target > 0;
+  const cycle = el("cycle");
+  if (cycle) {
+    cycle.textContent = model.status === "rapid"
+      ? tr("The rust is loose and flakes off. Fresh iron meets air and water, so rusting continues.", "鏽鬆散並剝落。新的鐵再接觸空氣和水，生鏽繼續。")
+      : "";
+  }
+  el("eqOverall").textContent = rusting ? tr("Rust  4Fe + 3O₂ + 2nH₂O → 2Fe₂O₃·nH₂O", "鏽  4Fe + 3O₂ + 2nH₂O → 2Fe₂O₃·nH₂O") : "";
+  const acidHere = rusting && state.acid;
+  el("eqAcid").textContent = !acidHere ? "" : detailKey() === "acid"
+    ? "Fe + 2H⁺ → Fe²⁺ + H₂"
+    : tr("Acid supplies mobile ions, and Fe + 2H⁺ → Fe²⁺ + H₂.", "酸提供可移動離子，並且 Fe + 2H⁺ → Fe²⁺ + H₂。");
+  el("eqLead").textContent = rusting && state.lead ? "Fe + 2Pb²⁺ → Fe²⁺ + Pb" : "";
+  document.querySelectorAll("[data-key]").forEach((btn) => {
+    btn.classList.toggle("on", !!state[btn.dataset.key]);
+  });
+  document.querySelectorAll("[data-metal]").forEach((btn) => {
+    btn.classList.toggle("on", btn.dataset.metal === state.contact);
+  });
+  const match = !state.water && !state.oxygen ? 0 : !state.water ? 1 : !state.oxygen ? 2 : 3;
+  document.querySelectorAll("[data-tube]").forEach((btn) => {
+    btn.classList.toggle("on", Number(btn.dataset.tube) === match);
+  });
+  const tempRead = el("tempRead");
+  if (tempRead) tempRead.textContent = `${state.temp}°C`;
+  el("waterBody").style.display = state.water ? "" : "none";
+  el("waterLabel").style.display = state.water ? "" : "none";
+  const oil = state.water && !state.oxygen;
+  el("oilBand").style.display = oil ? "" : "none";
+  el("oilLabel").style.display = oil ? "" : "none";
+  el("oilLabel").textContent = tr("oil", "油");
+  el("oxygenMarks").style.display = state.oxygen ? "" : "none";
+  el("dryLabel").style.display = state.water ? "none" : "";
+  el("dryLabel").textContent = tr("dry", "乾燥");
+  const plateOn = state.contact !== "none";
+  el("plate").style.display = plateOn ? "" : "none";
+  el("plateLabel").style.display = plateOn ? "" : "none";
+  if (plateOn) {
+    el("plateBody").setAttribute("fill", METAL_COLOR[state.contact]);
+    el("plateLabel").textContent = metalButton(state.contact);
+    el("pits").style.display = MORE.has(state.contact) ? "" : "none";
+  }
+}
+
+function ensureTick() {
+  if (state.part !== 1) return;
+  if (ticking) return;
+  ticking = true;
+  last = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+
+function loop(now) {
+  if (state.part !== 1) {
+    ticking = false;
+    return;
+  }
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const target = part1Model().target;
+  const k = target + 0.02 < shown ? 8 : 1.15;
+  shown += (target - shown) * (1 - Math.exp(-k * dt));
+  if (Math.abs(target - shown) < 0.004) shown = target;
+  paintPart1(shown);
+  if (shown !== target) rafId = requestAnimationFrame(loop);
+  else ticking = false;
+}
+
+function centerline(kind, pos) {
+  const x0 = 176;
+  const x1 = 620;
+  const y = 210;
+  if (kind !== "bend") return [{ t: 0, x: x0, y }, { t: 1, x: x1, y }];
+  const xb = x0 + clamp(pos, 0.12, 0.84) * (x1 - x0);
+  const tB = (xb - x0) / (x1 - x0);
+  return [
+    { t: 0, x: x0, y: y - 6 },
+    { t: tB, x: xb, y: y - 6 },
+    { t: Math.min(0.96, tB + 0.08), x: xb + 36, y: y + 32 },
+    { t: 1, x: x1, y: y + 24 }
+  ];
+}
+
+function pointAt(line, t) {
+  const tt = clamp(t, 0, 1);
+  for (let i = 0; i < line.length - 1; i += 1) {
+    const a = line[i];
+    const b = line[i + 1];
+    if (tt >= a.t && tt <= b.t + 0.0001) {
+      const u = b.t === a.t ? 0 : (tt - a.t) / (b.t - a.t);
+      return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+    }
+  }
+  return line[line.length - 1];
+}
+
+function pathD(line) {
+  return line.map((p, i) => `${i ? "L" : "M"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+}
+
+function tipPoints(line) {
+  const a = line[line.length - 2];
+  const b = line[line.length - 1];
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const ux = (b.x - a.x) / len;
+  const uy = (b.y - a.y) / len;
+  const px = -uy;
+  const py = ux;
+  const tipX = b.x + ux * 40;
+  const tipY = b.y + uy * 40;
+  const s = 12;
+  return `${(b.x + px * s).toFixed(1)},${(b.y + py * s).toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)} ${(b.x - px * s).toFixed(1)},${(b.y - py * s).toFixed(1)}`;
+}
+
+function ease(t) {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+function paintInd() {
+  const nail = el("nail");
+  if (!nail) return;
+  const pos = state.kind === "sharp" ? 0.97 : state.pos;
+  const line = centerline(state.kind, pos);
+  nail.setAttribute("d", pathD(line));
+  el("tip").setAttribute("points", tipPoints(line));
+  el("tip").setAttribute("fill", state.kind === "sharp" ? "#f7fbfc" : "#c5ced6");
+  const head = el("head");
+  const h = line[0];
+  head.setAttribute("x", h.x - 32);
+  head.setAttribute("y", h.y - 26);
+  head.setAttribute("width", "36");
+  const p = pointAt(line, pos);
+  const t = state.indT;
+  const blueP = ease(t / 0.48);
+  const pinkP = ease((t - 0.26) / 0.62);
+  const tick = el("tick");
+  const showTick = state.kind === "scratch" && blueP < 0.25;
+  tick.setAttribute("x1", p.x);
+  tick.setAttribute("y1", p.y - 16);
+  tick.setAttribute("x2", p.x);
+  tick.setAttribute("y2", p.y + 16);
+  tick.setAttribute("opacity", showTick ? "1" : "0");
+  const blue = el("blue");
+  blue.setAttribute("cx", p.x);
+  blue.setAttribute("cy", p.y);
+  blue.setAttribute("r", String(12 + 42 * blueP));
+  blue.setAttribute("opacity", String(0.92 * blueP));
+  const samples = [0.1, 0.24, 0.4, 0.56, 0.72, 0.88];
+  const dots = el("pinks").querySelectorAll("circle");
+  samples.forEach((s, i) => {
+    const q = pointAt(line, s);
+    const far = Math.abs(s - pos) > 0.15;
+    dots[i].setAttribute("cx", q.x);
+    dots[i].setAttribute("cy", q.y + (i % 2 === 0 ? -20 : 20));
+    dots[i].setAttribute("r", String(10 + 22 * pinkP));
+    dots[i].setAttribute("opacity", far ? String(pinkP) : "0");
+  });
+  const mark = el("markLabel");
+  mark.setAttribute("x", p.x);
+  mark.setAttribute("y", p.y - 34);
+  mark.textContent = state.kind === "sharp" ? tr("Tip", "尖端") : state.kind === "bend" ? tr("Bend", "彎曲") : tr("Scratch", "刮痕");
+  mark.setAttribute("opacity", blueP > 0.3 ? "0" : "1");
+  const blueLabel = el("blueLabel");
+  blueLabel.setAttribute("x", p.x);
+  blueLabel.setAttribute("y", p.y - (30 + 28 * blueP));
+  blueLabel.setAttribute("opacity", String(blueP));
+  const anchor = pos < 0.5 ? 0.8 : 0.16;
+  const pq = pointAt(line, anchor);
+  const pinkLabel = el("pinkLabel");
+  pinkLabel.setAttribute("x", pq.x);
+  pinkLabel.setAttribute("y", pq.y + 42);
+  pinkLabel.setAttribute("opacity", String(pinkP));
+  el("sFe").classList.toggle("hot", t > 0.04);
+  el("sOh").classList.toggle("hot", t > 0.28);
+  ["s2", "s3", "s4"].forEach((id) => el(id).classList.toggle("hot", t > 0.74));
+  el("compK").classList.toggle("hot", t > 0.04);
+  el("compP").classList.toggle("hot", t > 0.28);
+}
+
+function playIndicator() {
+  stopAnim();
+  state.indT = 0;
+  paintInd();
+  indPlaying = true;
+  const start = performance.now();
+  const step = (now) => {
+    if (!indPlaying || state.part !== 2) return;
+    state.indT = Math.min(1, (now - start) / 5600);
+    paintInd();
+    if (state.indT < 1) rafId = requestAnimationFrame(step);
+    else indPlaying = false;
+  };
+  rafId = requestAnimationFrame(step);
+}
+
+function stopAnim() {
+  cancelAnimationFrame(rafId);
+  ticking = false;
+  indPlaying = false;
+}
+
+function mount(opts = {}) {
+  stopAnim();
+  el("app").innerHTML = page();
+  document.title = tr("Rusting · Metal corrosion", "生鏽 · 金屬腐蝕");
+  document.documentElement.lang = state.lang === "zh" ? "zh-Hant" : "en";
+  document.documentElement.dataset.theme = state.theme;
+  if (state.part === 1) {
+    buildFlakes();
+    if (opts.replay) shown = 0;
+    updatePart1Chrome();
+    paintPart1(shown);
+    if (Math.abs(part1Model().target - shown) > 0.008) ensureTick();
+  } else if (state.part === 2) {
+    paintInd();
+  }
+}
+
+function svgPoint(svg, event) {
+  const pt = svg.createSVGPoint();
+  pt.x = event.clientX;
+  pt.y = event.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return null;
+  return pt.matrixTransform(ctm.inverse());
+}
+
+function onClick(event) {
+  const btn = event.target.closest("[data-act]");
+  if (btn) {
+    const act = btn.dataset.act;
+    if (act === "lang") {
+      state.lang = state.lang === "en" ? "zh" : "en";
+      mount();
+      return;
+    }
+    if (act === "theme") {
+      state.theme = state.theme === "light" ? "night" : "light";
+      mount();
+      return;
+    }
+    if (act === "part") {
+      state.part = Number(btn.dataset.part);
+      mount();
+      return;
+    }
+    if (act === "toggle") {
+      state[btn.dataset.key] = !state[btn.dataset.key];
+      if (btn.dataset.key === "salt") state.focus = state.salt ? "salt" : standingFocus();
+      if (btn.dataset.key === "acid") state.focus = state.acid ? "acid" : standingFocus();
+      if (btn.dataset.key === "lead") state.focus = state.lead ? "lead" : standingFocus();
+      updatePart1Chrome();
+      ensureTick();
+      return;
+    }
+    if (act === "metal") {
+      state.contact = btn.dataset.metal;
+      if (LESS.has(state.contact)) state.focus = "less";
+      else if (!MORE.has(state.contact)) state.focus = standingFocus();
+      updatePart1Chrome();
+      ensureTick();
+      return;
+    }
+    if (act === "tube") {
+      const tube = btn.dataset.tube;
+      if (tube === "1") { state.water = false; state.oxygen = true; }
+      if (tube === "2") { state.water = true; state.oxygen = false; }
+      if (tube === "3") { state.water = true; state.oxygen = true; }
+      updatePart1Chrome();
+      ensureTick();
+      return;
+    }
+    if (act === "run") {
+      shown = 0;
+      paintPart1(0);
+      updatePart1Chrome();
+      ensureTick();
+      return;
+    }
+    if (act === "kind") {
+      state.kind = btn.dataset.kind;
+      if (state.kind === "sharp") state.pos = 0.97;
+      state.indT = 0;
+      mount();
+      return;
+    }
+    if (act === "play") {
+      playIndicator();
+      return;
+    }
+    if (act === "reset-ind") {
+      state.kind = "scratch";
+      state.pos = 0.32;
+      state.indT = 0;
+      mount();
+      return;
+    }
+    if (act === "method") {
+      state.method = btn.dataset.method;
+      state.damaged = false;
+      mount();
+      return;
+    }
+    if (act === "pair") {
+      state.method = btn.dataset.method;
+      state.damaged = true;
+      mount();
+      return;
+    }
+    if (act === "damage") {
+      state.damaged = btn.dataset.on === "1";
+      mount();
+      return;
+    }
+    return;
+  }
+  const dish = event.target.closest("#dish");
+  if (!dish || state.part !== 2 || state.kind === "sharp") return;
+  const pt = svgPoint(dish, event);
+  if (!pt) return;
+  state.pos = clamp((pt.x - 176) / (620 - 176), 0.08, 0.92);
+  state.indT = 0;
+  stopAnim();
+  paintInd();
+}
+
+function onInput(event) {
+  if (event.target.id !== "temp") return;
+  state.temp = Number(event.target.value);
+  state.focus = state.temp > 25 ? "temp" : standingFocus();
+  updatePart1Chrome();
+  ensureTick();
+}
+
+document.addEventListener("click", onClick);
+document.addEventListener("input", onInput);
+mount({ replay: true });
+</script>
+</body>
+</html>
