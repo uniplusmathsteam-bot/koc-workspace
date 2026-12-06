@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Metal2_Metal reaction_(ex)</title>
+<style>
+  :root {
+    --bg: #f4efe8;
+    --ink: #1c1917;
+    --muted: #6b625b;
+    --card: #ffffff;
+    --line: #e6dfd4;
+    --orange: #e56a16;
+    --stage: #121212;
+    --hi: #e56a16;
+    --chrome: 100px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang HK", "Noto Sans TC", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(#f6e4d4, var(--bg) 200px);
+    font-weight: 400;
+  }
+  body.dark {
+    --bg: #1c1815;
+    --ink: #f6f1ea;
+    --muted: #cbbbaa;
+    --card: #2a2420;
+    --line: #3d342c;
+    --hi: #ff9a4a;
+    background: #1c1815;
+  }
+  button, input { font-family: inherit; }
+  button { cursor: pointer; }
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px 10px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    gap: 6px;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .kicker { font-size: 13px; font-weight: 600; letter-spacing: 0; color: #9a6240; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .seg { display: flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .seg button, .ghost {
+    border: 0; background: transparent; height: 34px; padding: 0 12px; font-weight: 600; font-size: 14px; color: var(--ink);
+  }
+  .seg button[aria-pressed="true"] { color: var(--orange); }
+  .ghost { border: 1px solid var(--line); background: var(--card); border-radius: 10px; }
+  .intro { margin: 0; font-size: 15px; font-weight: 400; line-height: 1.45; color: #3f3a34; }
+  body.dark .intro { color: var(--muted); }
+  #stage {
+    flex: 1; min-height: 0; background: var(--stage); border-radius: 16px;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .stage-body {
+    flex: 1; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 24%);
+    gap: 16px; align-items: stretch; padding: 12px 16px 14px 12px;
+  }
+  #copy { min-width: 0; min-height: 0; align-self: stretch; overflow: auto; padding: 0 4px 0 0; color: #f6f1ea; }
+  #copy .result-word, #copy .lesson, #copy .eq-line .f, #copy .bound, #copy .obs li, #copy .rules p { color: #f6f1ea; }
+  #copy .eq-line .k { color: #fff; font-weight: 700; }
+  .stage-grid {
+    height: 100%; min-width: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    justify-content: center; align-items: stretch; gap: 8px;
+  }
+  .bcol { height: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+  .bcap, .callout, .wait-note, .liquid b, .strip, .oxide {
+    font-family: Palatino, "Palatino Linotype", "Songti SC", serif;
+  }
+  .bcap { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+  .arrow { color: #fff; font-size: 22px; text-align: center; }
+  .beaker { width: min(100%, 460px); height: calc(100% - 24px); flex: none; position: relative; }
+  .lip {
+    position: absolute; top: 0; left: 0; right: 0; height: 14px;
+    border: 3px solid rgba(255,255,255,.9); border-radius: 8px; z-index: 2;
+  }
+  .glass {
+    position: absolute; left: 8px; right: 8px; top: 10px; bottom: 0;
+    border: 3px solid rgba(255,255,255,.9); border-top: 0; border-radius: 0 0 16px 16px; overflow: hidden;
+  }
+  .glass.wait { border-style: dashed; opacity: .7; }
+  .liquid { position: absolute; left: 0; right: 0; bottom: 0; height: 74%; }
+  .liquid b {
+    position: absolute; left: 6%; top: 50%; transform: translateY(-50%);
+    width: 30%; z-index: 6; font-weight: 600; font-size: 20px; line-height: 1.2;
+    text-align: left; overflow-wrap: anywhere;
+  }
+  .liquid.dark-ink b { color: #1f2937; text-shadow: 0 0 4px rgba(255,255,255,.92), 0 1px 1px rgba(255,255,255,.75); }
+  .liquid.light-ink b { color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45); }
+  .strip {
+    position: absolute; top: 0; left: 50%; width: 34px; height: 78%; transform: translateX(-50%);
+    border-radius: 2px; z-index: 4; display: flex; align-items: flex-start; justify-content: center; padding-top: 6px;
+    font-size: 16px; font-weight: 700; overflow: visible;
+  }
+  .strip .core {
+    position: absolute; inset: 0; border-radius: 2px; z-index: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .strip .mark { position: relative; z-index: 5; }
+  .strip.eaten .core { animation: pit 5.2s ease 0.8s forwards; }
+  @keyframes pit {
+    from {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 31%, 100% 37%, 100% 44%, 100% 52%, 100% 60%, 100% 68%, 100% 76%, 100% 84%, 100% 100%,
+        0% 100%, 0% 90%, 0% 80%, 0% 70%, 0% 60%, 0% 50%, 0% 42%, 0% 35%, 0% 31%
+      );
+    }
+    to {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 31%, 88% 37%, 100% 44%, 82% 52%, 94% 60%, 80% 68%, 96% 76%, 86% 84%, 98% 100%,
+        6% 100%, 16% 90%, 0% 80%, 14% 70%, 2% 60%, 12% 50%, 0% 42%, 10% 35%, 0% 31%
+      );
+    }
+  }
+  .speck {
+    position: absolute; width: 9px; height: 9px; border-radius: 50%; z-index: 3;
+  }
+  .liquid.fade { background-color: var(--start); overflow: hidden; animation: fadeSol 7s ease forwards; }
+  .liquid.fade::before {
+    content: ""; position: absolute; left: 50%; top: 46%; width: 160%; height: 180%;
+    border-radius: 50%; z-index: 1; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, var(--end) 0 46%, transparent 70%);
+    transform: translate(-50%, -50%) scale(0.06);
+    animation: halo 6.2s ease 0.4s forwards;
+  }
+  .liquid.fade.light-ink b { animation: inkShift 7s ease forwards; }
+  @keyframes fadeSol {
+    0%, 58% { background-color: var(--start); }
+    100% { background-color: var(--end); }
+  }
+  @keyframes halo {
+    0% { transform: translate(-50%, -50%) scale(0.08); opacity: .25; }
+    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 1; }
+  }
+  @keyframes inkShift {
+    0%, 52% { color: #fff; text-shadow: 0 0 4px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.45); }
+    100% { color: #1f2937; text-shadow: 0 0 4px rgba(255,255,255,.92), 0 1px 1px rgba(255,255,255,.8); }
+  }
+  .bump {
+    position: absolute; z-index: 3; opacity: 0; transform: scale(.15);
+    transform-origin: center center; box-shadow: 0 1px 1px rgba(0,0,0,.28);
+    animation: bud 1.1s ease forwards;
+  }
+  .bump.copper { background: radial-gradient(circle at 32% 30%, #e39a68, #a34b2c 46%, #5c2a1c); }
+  .bump.silver { background: radial-gradient(circle at 32% 30%, #fff, #d5dee8 48%, #7b8794); }
+  .bump.gold { background: radial-gradient(circle at 32% 30%, #fff4c2, #e4b423 50%, #8a5a09); }
+  .bump.iron { background: radial-gradient(circle at 32% 30%, #9ca3af, #4b5563 55%, #1f2937); }
+  .bump.grey { background: radial-gradient(circle at 32% 30%, #e5e7eb, #9ca3af 50%, #4b5563); }
+  @keyframes bud {
+    0% { transform: scale(.15); opacity: 0; }
+    28% { opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .flake {
+    position: absolute; left: 48%; bottom: var(--from); z-index: 5; opacity: 0;
+    border-radius: 46% 54% 42% 58%; animation: fall 1.55s ease-in forwards;
+  }
+  .flake.copper { background: #a34124; }
+  .flake.silver { background: #e5e7eb; }
+  .flake.gold { background: #eab308; }
+  .flake.iron, .flake.grey { background: #4b5563; }
+  @keyframes fall {
+    0% { left: 48%; bottom: var(--from); opacity: 0; }
+    16% { opacity: 1; }
+    100% { left: var(--land); bottom: var(--to); opacity: .95; }
+  }
+  .mound {
+    position: absolute; bottom: 2px; height: 0; z-index: 3; border-radius: 50%;
+    transform-origin: center bottom; animation: pile 1.2s ease forwards;
+  }
+  .mound.copper { background: radial-gradient(ellipse at 50% 28%, #c46a3a, #6b2c16); }
+  .mound.silver { background: radial-gradient(ellipse at 50% 28%, #f8fafc, #94a3b8); }
+  .mound.gold { background: radial-gradient(ellipse at 50% 28%, #fde68a, #b45309); }
+  .mound.iron, .mound.grey { background: radial-gradient(ellipse at 50% 28%, #9ca3af, #374151); }
+  @keyframes pile { from { height: 0; } to { height: var(--mh); } }
+  .crystal {
+    position: absolute; bottom: 18%; width: 6px; height: 11px; z-index: 4; opacity: 0;
+    background: linear-gradient(#fff, #cbd5e1);
+    clip-path: polygon(50% 0, 100% 70%, 50% 100%, 0 70%);
+    transform-origin: center bottom; animation: sprout 2.2s ease forwards;
+  }
+  @keyframes sprout {
+    0% { transform: scale(0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .beaker.jolt { animation: shudder 4.6s linear forwards; }
+  .beaker.jolt.hard { animation: shudder-hard 4.6s linear forwards; }
+  @keyframes shudder {
+    0%, 10%, 16%, 28%, 36%, 100% { transform: none; }
+    12% { transform: translate(3px, -1px) rotate(.4deg); }
+    14% { transform: translate(-3px, 1px) rotate(-.4deg); }
+    31% { transform: translate(-4px, 1px) rotate(-.5deg); }
+    33% { transform: translate(4px, -1px) rotate(.5deg); }
+  }
+  @keyframes shudder-hard {
+    0%, 6%, 12%, 17%, 24%, 31%, 38%, 48%, 56%, 100% { transform: none; }
+    8% { transform: translate(-5px, 2px) rotate(-.7deg); }
+    10% { transform: translate(6px, -2px) rotate(.7deg); }
+    19% { transform: translate(5px, 1px) rotate(.6deg); }
+    21% { transform: translate(-6px, -1px) rotate(-.6deg); }
+    33% { transform: translate(-5px, 2px) rotate(-.8deg); }
+    35% { transform: translate(6px, -2px) rotate(.7deg); }
+    50% { transform: translate(4px, 1px) rotate(.5deg); }
+    52% { transform: translate(-5px, -1px) rotate(-.5deg); }
+  }
+  .ball {
+    position: absolute; top: 22%; left: 30%; width: 26px; height: 20px; border-radius: 50%; z-index: 6;
+    background: radial-gradient(circle at 35% 30%, #fff, #f8fafc 28%, #9ca3af);
+  }
+  .ball.wild { animation: race 4.6s linear forwards; }
+  .ball.dart { animation: dart 4.6s ease-in-out forwards; }
+  .ball.fizz {
+    width: 34px; height: 22px; border-radius: 3px 5px 4px 3px;
+    background: linear-gradient(155deg, #f8fafc 0%, #d6d3d1 40%, #78716c 100%);
+    box-shadow: 0 2px 3px rgba(0,0,0,.45), inset 0 1px 0 #fff;
+    animation: sink-fizz 4.6s ease forwards;
+  }
+  @keyframes race {
+    0% { left: 16%; top: 20%; transform: scale(1); }
+    12% { left: 72%; top: 18%; }
+    24% { left: 26%; top: 23%; }
+    38% { left: 80%; top: 19%; }
+    52% { left: 34%; top: 21%; transform: scale(.8); }
+    68% { left: 64%; top: 18%; transform: scale(.5); }
+    84% { left: 46%; top: 21%; transform: scale(.2); opacity: 1; }
+    100% { left: 50%; top: 22%; transform: scale(0); opacity: 0; }
+  }
+  @keyframes dart {
+    0% { left: 20%; top: 21%; transform: scale(1); }
+    20% { left: 68%; top: 19%; }
+    40% { left: 28%; top: 23%; }
+    58% { left: 74%; top: 20%; transform: scale(.7); }
+    76% { left: 40%; top: 22%; transform: scale(.35); }
+    100% { left: 48%; top: 22%; transform: scale(0); opacity: 0; }
+  }
+  @keyframes sink-fizz {
+    0% { top: 6%; left: 46%; }
+    18% { top: calc(100% - 34px); left: 42%; }
+    36% { top: calc(100% - 46px); left: 50%; }
+    52% { top: calc(100% - 30px); left: 36%; }
+    70% { top: calc(100% - 42px); left: 47%; }
+    86% { top: calc(100% - 32px); left: 40%; }
+    100% { top: calc(100% - 34px); left: 43%; }
+  }
+  .ball .flame { top: -18px; width: 16px; height: 22px; }
+  .ball .flame.big { top: -62px; width: 72px; height: 84px; animation: flicker .08s infinite alternate, burn-out 4.6s ease-in forwards; }
+  .ball .flame.mid { top: -44px; width: 52px; height: 62px; animation: flicker .1s infinite alternate, burn-out 4.6s ease-in forwards; }
+  @keyframes burn-out {
+    0%, 58% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .flash {
+    position: absolute; width: 90px; height: 90px; border-radius: 50%; z-index: 8;
+    opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.2);
+    animation: popflash .32s ease-out forwards;
+  }
+  .flash.lilac { background: radial-gradient(circle, #fff 0 18%, #e9d5ff 42%, transparent 72%); }
+  .flash.gold { background: radial-gradient(circle, #fff 0 18%, #fde68a 46%, transparent 72%); }
+  @keyframes popflash {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
+    28% { opacity: 1; transform: translate(-50%, -50%) scale(1.35); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  }
+  .spray { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+  .spray i {
+    position: absolute; left: 50%; bottom: 72%; width: 6px; height: 10px; border-radius: 40%;
+    background: rgba(255,255,255,.85); opacity: 0; animation: spit .7s ease-out forwards;
+  }
+  @keyframes spit {
+    0% { opacity: 0; transform: translate(0, 0); }
+    18% { opacity: .95; }
+    100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.35); }
+  }
+  .liquid:has(.murk) { overflow: hidden; }
+  .murk {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 100%; z-index: 1; pointer-events: none;
+    background: rgba(255,255,255,.32); opacity: 0; transform: scaleY(.12); transform-origin: center bottom;
+    animation: milk-spread 4.4s ease forwards;
+  }
+  .murk.milk { background: rgba(255,252,248,.84); }
+  @keyframes milk-spread {
+    0% { opacity: 0; transform: scaleY(.12); }
+    100% { opacity: 1; transform: scaleY(1); }
+  }
+  .pptblob {
+    position: absolute; border-radius: 46%; z-index: 3; opacity: 0; animation: bloom 4s ease forwards;
+  }
+  @keyframes bloom {
+    0% { opacity: 0; transform: scale(.4); }
+    30% { opacity: .75; }
+    100% { opacity: .85; transform: translateY(36px) scale(1); }
+  }
+  .bubbles i {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.9); z-index: 5; bottom: 70%;
+    animation: rise 1.3s linear infinite;
+  }
+  .bubbles.rush i { width: 9px; height: 9px; animation: rush .4s linear 10 forwards; }
+  .bubbles.stream i {
+    width: 7px; height: 7px; border-width: 1.5px; bottom: 14%;
+    border-color: rgba(71, 85, 105, .8); background: rgba(255,255,255,.45);
+    animation: stream 1.7s linear infinite;
+  }
+  @keyframes rise {
+    from { transform: translateY(8px); opacity: .2; }
+    to { transform: translateY(-28px); opacity: 0; }
+  }
+  @keyframes rush {
+    from { transform: translateY(6px); opacity: .15; }
+    to { transform: translateY(-90px); opacity: 0; }
+  }
+  @keyframes stream {
+    0% { bottom: 14%; opacity: 0; }
+    16% { opacity: .95; }
+    100% { bottom: 76%; opacity: 0; }
+  }
+  .flame {
+    position: absolute; left: 50%; top: -6px; width: 34px; height: 34px; transform: translateX(-50%);
+    border-radius: 50% 50% 45% 45%; z-index: 7; animation: flicker .16s infinite alternate;
+  }
+  .flame.gold { background: radial-gradient(circle, #fff 0 18%, #fde68a 36%, #f59e0b 62%, transparent 74%); }
+  .flame.lilac { background: radial-gradient(circle, #fff 0 16%, #e9d5ff 36%, #a855f7 62%, transparent 74%); }
+  .flame.spawn {
+    top: 26%; width: 44px; height: 58px; opacity: 0; z-index: 7;
+    transform: translate(-50%, -100%);
+    animation: spawn-flame 1.15s ease forwards;
+  }
+  @keyframes spawn-flame {
+    0% { opacity: 0; transform: translate(-50%, -100%) scale(.45, .5); }
+    16% { opacity: 1; transform: translate(-50%, -100%) scale(1, 1.16); }
+    48% { opacity: 1; transform: translate(-50%, -100%) scale(.92, 1); }
+    100% { opacity: 0; transform: translate(-50%, -100%) scale(.55, .35); }
+  }
+  @keyframes flicker { from { transform: translateX(-50%) scale(1, 1); } to { transform: translateX(-50%) scale(.86, 1.18); } }
+  @media (prefers-reduced-motion: reduce) {
+    .liquid.fade, .liquid.fade::before, .liquid.fade.light-ink b, .bump, .flake, .mound, .crystal, .strip.eaten .core, .ball, .pptblob, .bubbles i, .flame, .flash, .spray i, .murk, .beaker.jolt { animation: none; }
+    .liquid.fade { background-color: var(--end); }
+    .liquid.fade::before { opacity: 1; transform: translate(-50%, -50%) scale(2.4); }
+    .liquid.fade.light-ink b { color: #1f2937; text-shadow: 0 0 4px rgba(255,255,255,.92), 0 1px 1px rgba(255,255,255,.8); }
+    .bump { opacity: 1; transform: none; }
+    .flake { left: var(--land); bottom: var(--to); opacity: .95; }
+    .mound { height: var(--mh); }
+    .strip.eaten .core {
+      clip-path: polygon(
+        0% 0%, 100% 0%, 100% 31%, 88% 37%, 100% 44%, 82% 52%, 94% 60%, 80% 68%, 96% 76%, 86% 84%, 98% 100%,
+        6% 100%, 16% 90%, 0% 80%, 14% 70%, 2% 60%, 12% 50%, 0% 42%, 10% 35%, 0% 31%
+      );
+    }
+    .crystal, .pptblob { opacity: .9; transform: none; }
+    .ball.wild, .ball.dart, .flash, .spray i, .flame.spawn { opacity: 0; }
+    .ball.fizz { top: calc(100% - 34px); left: 43%; }
+    .murk { opacity: 1; transform: none; }
+    .beaker.jolt { transform: none; }
+  }
+  .oxide { color: #fdba74; font-size: 14px; font-weight: 600; text-align: center; }
+  .callouts { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-width: 0; }
+  .callout { color: #fff; font-size: 16px; font-weight: 600; line-height: 1.3; border-left: 3px solid var(--orange); padding-left: 8px; overflow-wrap: break-word; }
+  .wait-note { color: #fff; font-size: 16px; font-weight: 600; border-left: 3px dashed var(--orange); padding-left: 8px; overflow-wrap: break-word; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; align-content: flex-start; padding: 0 0 8px; }
+  .chip { font-size: 13px; font-weight: 600; color: #fff; background: rgba(255,255,255,.08); border-radius: 999px; padding: 4px 8px; }
+  .chip.more { color: #ffd7b8; }
+  .result-word { margin: 0 0 4px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: break-word; }
+  .lesson { margin: 2px 0 8px; font-size: 16px; font-weight: 400; line-height: 1.45; letter-spacing: 0; overflow-wrap: break-word; }
+  .eq-line { margin: 0 0 4px; }
+  .eq-line .k { display: block; font-size: 13px; font-weight: 700; color: #fff; }
+  .eq-line .f { font-size: 16px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+  .bound { margin: 2px 0 0; font-size: 15px; font-weight: 400; line-height: 1.4; color: #444; overflow-wrap: break-word; }
+  body.dark .bound { color: var(--muted); }
+  .obs-menu { margin: 8px 0 0; }
+  .obs-menu summary {
+    cursor: pointer; font-weight: 700; color: #fff; list-style: none;
+  }
+  .obs-menu summary::-webkit-details-marker { display: none; }
+  .obs-menu summary::before { content: "▸ "; }
+  .obs-menu[open] summary::before { content: "▾ "; }
+  .obs { margin: 6px 0 0; padding: 0; list-style: none; }
+  .obs li { margin: 0 0 2px; font-size: 15px; font-weight: 400; line-height: 1.35; }
+  #controls { flex: none; max-height: 36%; overflow: auto; }
+  .bar {
+    position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px 96px 8px 10px;
+  }
+  .run {
+    position: absolute; top: 8px; right: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+    background: #1a1a1a; color: #fff; font-weight: 700; font-size: 14px;
+  }
+  body.dark .run { background: #f6f1ea; color: #1c1915; }
+  .rail { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .rail-end { font-size: 12px; font-weight: 500; color: var(--muted); width: 72px; line-height: 1.2; }
+  .rail-end.r { text-align: right; }
+  .syms { flex: 1; display: flex; justify-content: space-between; position: relative; }
+  .syms::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--line); }
+  .sym { position: relative; z-index: 1; width: 26px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--card); }
+  .sym.more { color: var(--orange); box-shadow: inset 0 -3px 0 var(--orange); }
+  .sym.less { color: var(--ink); box-shadow: inset 0 -3px 0 #111; }
+  body.dark .sym.less { box-shadow: inset 0 -3px 0 #fff; }
+  .legend { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3b82f6; margin-right: 4px; }
+  .row { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+  .row + .row { margin-top: 4px; }
+  .row-k { width: 92px; flex: none; font-size: 14px; font-weight: 500; line-height: 1.2; }
+  .pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pill {
+    min-width: 40px; height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--card); font-weight: 600; font-size: 14px; color: var(--ink); position: relative;
+  }
+  .pill[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .pill .dot {
+    position: absolute; left: 50%; bottom: 4px; width: 6px; height: 6px; margin-left: -3px;
+    border-radius: 50%; background: #3b82f6;
+  }
+  .pill[aria-pressed="true"] .dot { background: #fff; }
+  @media (max-width: 800px) {
+    html, body { overflow-x: hidden; overflow-y: auto; height: auto; }
+    .app { height: auto; min-height: 100dvh; overflow: visible; }
+    h1 { font-size: 28px; }
+    .stage-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+    .stage-grid { grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); }
+    #copy { max-height: 32%; }
+    .callouts { flex-direction: row; flex-wrap: wrap; }
+    #controls { max-height: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="chrome">
+    <header class="top">
+      <div>
+        <div class="kicker" id="kicker"></div>
+        <h1 id="title"></h1>
+      </div>
+      <div class="top-actions">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" id="langEn" data-setlang="en">EN</button>
+          <button type="button" id="langZh" data-setlang="zh">中文</button>
+        </div>
+        <button type="button" class="ghost" id="themeBtn"></button>
+      </div>
+    </header>
+  </div>
+  <p class="intro desc" id="intro"></p>
+  <section id="stage">
+    <div class="stage-body">
+      <div id="stageGrid" class="stage-grid"></div>
+      <div id="copy">
+        <div id="chipBar"></div>
+        <div id="notes"></div>
+        <p id="resultWord" class="result-word"></p>
+        <p id="lesson" class="lesson"></p>
+        <div id="eq"></div>
+        <div id="desc" class="desc"></div>
+      </div>
+    </div>
+  </section>
+  <div id="controls"></div>
+</div>
+
+<script>
+const METALS = [
+  { id: "K", en: "potassium", zh: "鉀", charge: 1, water: true, anion: "SO4", sol: "none" },
+  { id: "Na", en: "sodium", zh: "鈉", charge: 1, water: true, anion: "SO4", sol: "none" },
+  { id: "Ca", en: "calcium", zh: "鈣", charge: 2, water: true, anion: "NO3", sol: "none" },
+  { id: "Mg", en: "magnesium", zh: "鎂", charge: 2, anion: "SO4", sol: "none" },
+  { id: "Al", en: "aluminium", zh: "鋁", charge: 3, anion: "SO4", sol: "none", oxide: true },
+  { id: "Zn", en: "zinc", zh: "鋅", charge: 2, anion: "SO4", sol: "none" },
+  { id: "Fe", en: "iron", zh: "鐵", charge: 2, anion: "SO4", sol: "green" },
+  { id: "Sn", en: "tin", zh: "錫", charge: 2, anion: "SO4", sol: "none" },
+  { id: "Pb", en: "lead", zh: "鉛", charge: 2, anion: "NO3", sol: "none" },
+  { id: "Cu", en: "copper", zh: "銅", charge: 2, anion: "SO4", sol: "blue" },
+  { id: "Ag", en: "silver", zh: "銀", charge: 1, anion: "NO3", sol: "none" },
+  { id: "Au", en: "gold", zh: "金", charge: 3, anion: "Cl", sol: "none" }
+];
+
+const ION_EN = { Cu: "copper(II) ions", Fe: "iron(II) ions", Pb: "lead(II) ions", Sn: "tin(II) ions", Au: "gold(III) ions", Al: "aluminium ions" };
+const ION_ZH = { Cu: "銅(II)離子", Fe: "鐵(II)離子", Pb: "鉛(II)離子", Sn: "錫(II)離子", Au: "金(III)離子", Al: "鋁離子" };
+const LIQ = { blue: "#2f74d8", green: "#8fbf78", none: "#d7eef5" };
+const LIQ_PALE = { blue: "#8ebef2", green: "#c6e3b0", none: "#d7eef5" };
+const STRIP_C = { K: "#e5e7eb", Na: "#e5e7eb", Ca: "#d6d3d1", Mg: "#f3f4f6", Al: "#e5e7eb", Zn: "#c5cdd6", Fe: "#6b7280", Sn: "#d6d3d1", Pb: "#9ca3af", Cu: "#c46a3a", Ag: "#f8fafc", Au: "#e4b23c" };
+const SPECK = { Cu: "#b4532a", Ag: "#d1d5db", Au: "#e4b23c", Fe: "#374151" };
+const BUMPS = [
+  [4, 2, 18, 14, "62% 38% 48% 52%", 0.05],
+  [8, 16, 16, 18, "40% 60% 46% 54%", 0.35],
+  [16, -8, 20, 13, "58% 42% 60% 40%", 0.6],
+  [14, 20, 14, 16, "46% 54% 38% 62%", 0.9],
+  [24, 0, 15, 12, "70% 40% 55% 45%", 1.15],
+  [26, 14, 18, 14, "42% 58% 50% 48%", 1.4],
+  [34, -6, 16, 15, "50% 44% 62% 40%", 1.7],
+  [32, 18, 13, 17, "38% 66% 48% 52%", 1.95],
+  [42, 4, 17, 12, "60% 40% 44% 56%", 2.2],
+  [40, -4, 12, 14, "48% 52% 40% 60%", 2.45],
+  [48, 12, 19, 13, "55% 45% 58% 42%", 2.7],
+  [46, 22, 12, 11, "40% 60% 50% 50%", 2.95],
+  [20, 8, 11, 11, "50%", 3.2],
+  [36, 8, 10, 9, "46% 54% 60% 40%", 3.4],
+  [10, 8, 9, 10, "60% 40% 50% 50%", 3.55],
+  [52, 6, 14, 10, "42% 58% 46% 54%", 3.7]
+];
+const GRAINS = [
+  [42, 5, 47, 8, 6, 2.05],
+  [50, 7, 52, 10, 7, 2.5],
+  [38, 4, 44, 7, 5, 3.0],
+  [46, 8, 56, 9, 7, 3.45],
+  [55, 6, 49, 6, 5, 3.9],
+  [40, 9, 54, 11, 8, 4.35],
+  [48, 5, 58, 8, 6, 4.8],
+  [34, 7, 46, 7, 6, 5.25]
+];
+const MOUNDS = [
+  [46, 26, 12, 3.3],
+  [51, 20, 16, 4.0],
+  [44, 32, 9, 4.6],
+  [54, 18, 13, 5.2],
+  [48, 14, 8, 5.7]
+];
+const PPT_C = { blue: "#d7ecff", green: "#b7d48a", white: "#f8fafc", brown: "#c4a484", cloud: "#f8fafc" };
+
+let lang = "en";
+let stripId = "Zn";
+let ionId = "Cu";
+let ran = true;
+let dark = false;
+
+const T = (en, zh) => (lang === "zh" ? zh : en);
+const metal = (id) => METALS.find((m) => m.id === id);
+const rank = (m) => METALS.findIndex((x) => x.id === m.id);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ionEn = (m) => ION_EN[m.id] || `${m.en} ions`;
+const ionZh = (m) => ION_ZH[m.id] || `${m.zh}離子`;
+
+function outcome(s, i) {
+  if (s.water) return "water";
+  if (s.id === i.id) return "same";
+  if (rank(s) < rank(i)) return "displace";
+  return "none";
+}
+function gcd(a, b) { while (b) { const t = b; b = a % b; a = t; } return a; }
+function coef(n) { return n === 1 ? "" : String(n); }
+function productState(m, anion) {
+  if (anion === "SO4" && (m.id === "Pb" || m.id === "Ca")) return "s";
+  if (anion === "Cl" && (m.id === "Ag" || m.id === "Pb")) return "s";
+  return "aq";
+}
+function sup(m) { return m.charge === 1 ? "+" : `${m.charge}+`; }
+function formulaUnit(m, anion) {
+  const el = m.id;
+  const c = m.charge;
+  if (anion === "SO4") {
+    if (c === 1) return { html: `${el}<sub>2</sub>SO<sub>4</sub>`, metalAtoms: 2, anions: 1 };
+    if (c === 2) return { html: `${el}SO<sub>4</sub>`, metalAtoms: 1, anions: 1 };
+    return { html: `${el}<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>`, metalAtoms: 2, anions: 3 };
+  }
+  if (anion === "NO3") {
+    if (c === 1) return { html: `${el}NO<sub>3</sub>`, metalAtoms: 1, anions: 1 };
+    if (c === 2) return { html: `${el}(NO<sub>3</sub>)<sub>2</sub>`, metalAtoms: 1, anions: 2 };
+    return { html: `${el}(NO<sub>3</sub>)<sub>3</sub>`, metalAtoms: 1, anions: 3 };
+  }
+  if (c === 1) return { html: `${el}Cl`, metalAtoms: 1, anions: 1 };
+  if (c === 2) return { html: `${el}Cl<sub>2</sub>`, metalAtoms: 1, anions: 2 };
+  return { html: `${el}Cl<sub>3</sub>`, metalAtoms: 1, anions: 3 };
+}
+function balance(s, i) {
+  const g = gcd(s.charge, i.charge);
+  let nM = i.charge / g;
+  let nN = s.charge / g;
+  const prod = formulaUnit(s, i.anion);
+  const react = formulaUnit(i, i.anion);
+  let scale = 1;
+  while ((nM * scale) % prod.metalAtoms !== 0 || (nN * scale) % react.metalAtoms !== 0) scale += 1;
+  nM *= scale;
+  nN *= scale;
+  const cP = nM / prod.metalAtoms;
+  const cR = nN / react.metalAtoms;
+  const chem = `${coef(nM)}${s.id}(s) + ${coef(cR)}${react.html}(aq) → ${coef(cP)}${prod.html}(${productState(s, i.anion)}) + ${coef(nN)}${i.id}(s)`;
+  const ionic = `${coef(nM)}${s.id}(s) + ${coef(nN)}${i.id}<sup>${sup(i)}</sup>(aq) → ${coef(nM)}${s.id}<sup>${sup(s)}</sup>(aq) + ${coef(nN)}${i.id}(s)`;
+  return { chem, ionic, nM, nN, cP, cR, prod, react };
+}
+function waterChem(s) {
+  if (s.id === "Ca") return "Ca(s) + 2H<sub>2</sub>O(l) → Ca(OH)<sub>2</sub>(aq) + H<sub>2</sub>(g)";
+  return `2${s.id}(s) + 2H<sub>2</sub>O(l) → 2${s.id}OH(aq) + H<sub>2</sub>(g)`;
+}
+function pptInfo(m) {
+  if (m.id === "K" || m.id === "Na") return null;
+  if (m.id === "Ag") return { en: "brown", zh: "棕色", formula: "Ag<sub>2</sub>O", slight: false, amphoteric: false };
+  const n = m.charge;
+  const formula = n === 2 ? `${m.id}(OH)<sub>2</sub>` : n === 3 ? `${m.id}(OH)<sub>3</sub>` : `${m.id}OH`;
+  const colour = { Cu: ["blue", "藍色"], Fe: ["green", "綠色"], Au: ["brown", "棕色"] }[m.id] || ["white", "白色"];
+  return {
+    en: colour[0], zh: colour[1], formula,
+    slight: m.id === "Ca",
+    amphoteric: m.id === "Al" || m.id === "Zn" || m.id === "Pb"
+  };
+}
+function pptEq(ion) {
+  if (ion.id === "K" || ion.id === "Na") return "";
+  if (ion.id === "Ag") return "2Ag<sup>+</sup>(aq) + 2OH<sup>−</sup>(aq) → Ag<sub>2</sub>O(s) + H<sub>2</sub>O(l)";
+  const p = pptInfo(ion);
+  return `${ion.id}<sup>${sup(ion)}</sup>(aq) + ${ion.charge}OH<sup>−</sup>(aq) → ${p.formula}(s)`;
+}
+function depEn(m) {
+  if (m.id === "Cu") return "reddish brown";
+  if (m.id === "Fe") return "dark grey";
+  if (m.id === "Au") return "yellow";
+  return "grey";
+}
+function coatClass(id) {
+  if (id === "Cu") return "copper";
+  if (id === "Ag") return "silver";
+  if (id === "Au") return "gold";
+  if (id === "Fe") return "iron";
+  return "grey";
+}
+function depZh(m) {
+  if (m.id === "Cu") return "紅棕色";
+  if (m.id === "Fe") return "深灰色";
+  if (m.id === "Au") return "黃色";
+  return "灰色";
+}
+function revealed() { return ran; }
+
+function lessonObs(s, i, o) {
+  if (o === "displace") {
+    return { en: `A ${depEn(i)} solid forms on the strip.`, zh: `金屬條上生成${depZh(i)}固體。` };
+  }
+  if (o === "none" || o === "same") return { en: "No visible change occurs.", zh: "沒有可見變化。" };
+  if (s.id === "Na") return { en: "Sodium burns with a golden yellow flame.", zh: "鈉燃燒，火焰呈金黃色。" };
+  if (s.id === "K") return { en: "A lilac flame is seen.", zh: "可見淡紫色火焰。" };
+  return { en: "Calcium sinks and fizzes, and the water turns milky.", zh: "鈣沉到水底並冒泡，水變得乳濁。" };
+}
+function resultWord(s, i) {
+  if (!revealed()) return { en: "Not run yet", zh: "尚未開始" };
+  const o = outcome(s, i);
+  if (o === "displace") return { en: "Displacement", zh: "有置換" };
+  if (o === "water") return { en: "Reacts with water", zh: "與水反應" };
+  return { en: "No displacement", zh: "沒有置換" };
+}
+function lessonFor(s, i) {
+  if (!revealed()) {
+    return {
+      en: "A more reactive metal displaces a less reactive metal from its salt solution.",
+      zh: "較活潑的金屬會從鹽溶液中置換出較不活潑的金屬。"
+    };
+  }
+  return lessonObs(s, i, outcome(s, i));
+}
+function observations(s, i) {
+  const o = outcome(s, i);
+  if (o === "displace") {
+    const list = [
+      { en: `${cap(s.en)} dissolves`, zh: `${s.zh}溶解` }
+    ];
+    if (i.sol === "blue") list.push({ en: "Blue colour becomes paler", zh: "藍色變淺" });
+    if (i.sol === "green") list.push({ en: "Pale green becomes paler", zh: "淺綠色變淺" });
+    list.push({ en: `${cap(depEn(i))} solid forms`, zh: `生成${depZh(i)}固體` });
+    list.push({ en: "Heat given out", zh: "放出熱" });
+    return list;
+  }
+  if (o === "none" || o === "same") {
+    const list = [
+      { en: "Strip unchanged", zh: "金屬條不變" },
+      { en: "No new solid", zh: "沒有新固體" },
+      { en: "Colour unchanged", zh: "顏色不變" }
+    ];
+    if (o === "same") list.unshift({ en: "Same metal", zh: "同一種金屬" });
+    return list;
+  }
+  const list = [];
+  if (s.id === "K") {
+    list.push({ en: "Floats and melts", zh: "浮起並熔化" });
+    list.push({ en: "Lilac flame", zh: "淡紫色火焰" });
+  } else if (s.id === "Na") {
+    list.push({ en: "Golden yellow flame", zh: "金黃色火焰" });
+    list.push({ en: "Floats and melts", zh: "浮起並熔化" });
+  } else {
+    list.push({ en: "Sinks", zh: "沉入水中" });
+    list.push({ en: "Does not melt", zh: "不會熔化" });
+    list.push({ en: "Steady fizzing", zh: "持續冒泡" });
+  }
+  if (s.id !== "Ca") list.push({ en: "Hissing", zh: "嘶嘶聲" });
+  list.push({ en: "Hydrogen given out", zh: "生成氫氣" });
+  if (s.id === "Ca") list.push({ en: "Water turns milky", zh: "水變得乳濁" });
+  if (i.sol === "blue") list.push({ en: "Blue colour becomes paler", zh: "藍色變淺" });
+  const p = pptInfo(i);
+  if (p && i.id !== s.id) {
+    if (p.slight) list.push({ en: "May turn cloudy", zh: "可呈混濁" });
+    else if (i.id === "Ag") list.push({ en: "Brown solid forms", zh: "生成棕色固體" });
+    else list.push({ en: `${cap(p.en)} precipitate`, zh: `生成${p.zh}沉澱` });
+  }
+  return list;
+}
+function eqLines(s, i) {
+  const o = outcome(s, i);
+  if (o === "none" || o === "same") {
+    return [{ enLabel: "Chemical equation", zhLabel: "化學方程式", en: "No reaction", zh: "沒有反應" }];
+  }
+  if (o === "water") {
+    const lines = [{ enLabel: "Chemical equation", zhLabel: "化學方程式", en: waterChem(s), zh: waterChem(s) }];
+    const pe = pptEq(i);
+    if (pe && i.id !== s.id) lines.push({ enLabel: "Ionic equation", zhLabel: "離子方程式", en: pe, zh: pe });
+    return lines;
+  }
+  const b = balance(s, i);
+  return [
+    { enLabel: "Chemical equation", zhLabel: "化學方程式", en: b.chem, zh: b.chem },
+    { enLabel: "Ionic equation", zhLabel: "離子方程式", en: b.ionic, zh: b.ionic }
+  ];
+}
+function boundLines(s, i) {
+  const o = outcome(s, i);
+  const setup = [];
+  const result = [];
+  if (i.id === "Pb") setup.push({ en: "Lead(II) sulphate is insoluble, so the dissolved salt is lead(II) nitrate.", zh: "硫酸鉛(II)不溶於水，所以這裡用硝酸鉛(II)。" });
+  if (i.id === "Ag") setup.push({ en: "Silver sulphate is only slightly soluble, so the dissolved salt is silver nitrate.", zh: "硫酸銀微溶於水，所以這裡用硝酸銀。" });
+  if (i.id === "Ca") setup.push({ en: "Calcium sulphate is only slightly soluble, so the dissolved salt is calcium nitrate.", zh: "硫酸鈣微溶於水，所以這裡用硝酸鈣。" });
+  if (i.id === "Au") setup.push({ en: "The dissolved gold salt here is gold(III) chloride.", zh: "這裡的金鹽是氯化金(III)。" });
+  if (o === "displace" && s.oxide) result.push({ en: "An oxide layer on aluminium can stop this reaction until the layer is removed.", zh: "鋁表面的氧化層可阻止這反應，直至氧化層被除去。" });
+  if (o === "water" && s.id === "Ca") result.push({ en: "Calcium hydroxide is only slightly soluble, so the water turns milky.", zh: "氫氧化鈣微溶於水，因此水變得乳濁。" });
+  return revealed() ? setup.concat(result) : setup;
+}
+function callouts(s, i) {
+  const o = outcome(s, i);
+  if (!revealed()) return [];
+  if (o === "displace") {
+    const arr = [{ en: `${cap(s.en)} dissolves`, zh: `${s.zh}溶解` }];
+    if (i.sol === "blue") arr.push({ en: "Blue colour becomes paler", zh: "藍色變淺" });
+    else if (i.sol === "green") arr.push({ en: "Pale green becomes paler", zh: "淺綠色變淺" });
+    arr.push({ en: `${cap(depEn(i))} solid forms`, zh: `生成${depZh(i)}固體` });
+    if (s.oxide) arr.push({ en: "Oxide layer removed", zh: "已除去氧化層" });
+    return arr;
+  }
+  if (o === "none" || o === "same") {
+    return [
+      { en: "Strip remains", zh: "金屬條不變" },
+      { en: "Solution unchanged", zh: "溶液沒有改變" },
+      { en: "No new solid", zh: "沒有新固體" }
+    ];
+  }
+  if (s.id === "Ca") {
+    const arr = [
+      { en: "Sinks in the water", zh: "沉入水中" },
+      { en: "Hydrogen gas given out", zh: "生成氫氣" },
+      { en: "Water turns milky", zh: "水變得乳濁" }
+    ];
+    const p = pptInfo(i);
+    if (p && i.id !== s.id && !p.slight) arr.push({ en: `${cap(p.en)} precipitate forms`, zh: `生成${p.zh}沉澱` });
+    else if (i.sol === "blue") arr.push({ en: "Blue colour becomes paler", zh: "藍色變淺" });
+    else if (i.sol === "green") arr.push({ en: "Pale green becomes paler", zh: "淺綠色變淺" });
+    return arr.slice(0, 4);
+  }
+  const arr = [{ en: "Floats and melts", zh: "浮起並熔化" }];
+  if (s.id === "Na") arr.push({ en: "Golden yellow flame", zh: "金黃色火焰" });
+  else if (s.id === "K") arr.push({ en: "Lilac flame", zh: "淡紫色火焰" });
+  if (i.sol === "blue") arr.push({ en: "Blue colour becomes paler", zh: "藍色變淺" });
+  const p = pptInfo(i);
+  if (p && i.id !== s.id) arr.push(p.slight
+    ? { en: "Mixture may turn cloudy", zh: "混合物可呈混濁" }
+    : { en: `${cap(p.en)} precipitate forms`, zh: `生成${p.zh}沉澱` });
+  else arr.push({ en: "Hydrogen gas given out", zh: "生成氫氣" });
+  return arr.slice(0, 4);
+}
+
+function beakerHTML(kind, s, i) {
+  const o = outcome(s, i);
+  const show = kind === "before" || revealed();
+  const wait = kind === "after" && !revealed();
+  let sol = i.sol;
+  let pale = false;
+  let specks = null;
+  let bubbles = false;
+  let flame = null;
+  let ppt = null;
+  if (kind === "after" && show && !wait) {
+    if (o === "displace") {
+      pale = i.sol !== "none";
+      specks = SPECK[i.id] || "#9ca3af";
+    } else if (o === "water") {
+      bubbles = true;
+      pale = i.sol === "blue";
+      flame = s.id === "Na" ? "gold" : s.id === "K" ? "lilac" : null;
+      const p = pptInfo(i);
+      if (p && i.id !== s.id) ppt = p.slight ? "cloud" : p.en;
+    }
+  }
+  const startCol = LIQ[sol];
+  const endCol = pale ? LIQ_PALE[sol] : startCol;
+  const ink = sol === "blue" ? "light-ink" : "dark-ink";
+  const formula = formulaUnit(i, i.anion).html;
+  const coat = specks ? coatClass(i.id) : "";
+  const play = kind === "after" && show && !wait && (o === "displace" || o === "water");
+  const bumps = coat ? BUMPS.map(([b, l, w, h, r, d]) =>
+    `<i class="bump ${coat}" style="bottom:${b}%;left:${l}px;width:${w}px;height:${h}px;border-radius:${r};animation-delay:${d}s"></i>`
+  ).join("") : "";
+  const grains = coat ? GRAINS.map(([from, to, land, w, h, d]) =>
+    `<i class="flake ${coat}" style="--from:${from}%;--to:${to}%;--land:${land}%;width:${w}px;height:${h}px;animation-delay:${d}s"></i>`
+  ).join("") : "";
+  const mounds = coat ? MOUNDS.map(([l, w, h, d]) =>
+    `<i class="mound ${coat}" style="left:${l}%;width:${w}px;--mh:${h}px;animation-delay:${d}s"></i>`
+  ).join("") : "";
+  const crystals = coat === "silver" ? [-8, 8, -4, 10].map((x, n) =>
+    `<i class="crystal" style="left:${x}px;bottom:${18 + n * 10}%;animation-delay:${1.2 + n * 0.45}s"></i>`
+  ).join("") : "";
+  const plate = coat ? grains + mounds : "";
+  const pptCol = { blue: "rgba(126,196,230,.9)", green: "rgba(130,168,90,.9)", white: "rgba(248,250,252,.92)", brown: "rgba(168,112,72,.9)", cloud: "rgba(248,250,252,.9)" };
+  const blobs = ppt ? [[18, 48, 54], [46, 40, 40], [64, 56, 48], [32, 34, 32]].map(([l, b, w], n) =>
+    `<i class="pptblob" style="left:${l}%;bottom:${b}%;width:${w}px;height:${Math.round(w * 0.72)}px;background:${pptCol[ppt] || pptCol.white};animation-delay:${0.45 + n * 0.4}s"></i>`
+  ).join("") : "";
+  const bubbleSpots = s.id === "Ca"
+    ? [42, 45, 48, 51, 44, 47, 50, 46]
+    : s.id === "K"
+    ? [14, 22, 30, 38, 46, 54, 62, 70, 78, 26, 50, 66]
+    : [20, 32, 44, 56, 68, 38, 50];
+  const bubbleKind = s.id === "Ca" ? "stream" : "rush";
+  const bubbleHTML = bubbles ? `<div class="bubbles ${bubbleKind}">${bubbleSpots.map((left, n) =>
+    `<i style="left:${left}%;animation-delay:${s.id === "Ca" ? (n * 0.2).toFixed(2) : (n % 5) * 0.08}s"></i>`
+  ).join("")}</div>` : "";
+  const flameClass = s.id === "K" ? "big" : "mid";
+  const flameHTML = flame && s.id !== "K" ? `<i class="flame ${flame} ${flameClass}"></i>` : "";
+  const kFlames = (o === "water" && play && s.id === "K") ? Array.from({ length: 6 }, () => {
+    const left = (14 + Math.random() * 72).toFixed(1);
+    const delay = (0.12 + Math.random() * 3.3).toFixed(2);
+    return `<i class="flame lilac spawn" style="left:${left}%;animation-delay:${delay}s"></i>`;
+  }).join("") : "";
+  const ballClass = s.id === "K" ? "wild" : s.id === "Na" ? "dart" : "fizz";
+  const spray = (o === "water" && play && s.id !== "Ca") ? `<div class="spray">${(s.id === "K"
+    ? [[18, -70, 0.15], [42, -96, 0.35], [-16, -48, 0.55], [28, -110, 0.8], [56, -64, 1.05], [-24, -80, 1.35], [10, -58, 1.6], [48, -100, 1.9], [-8, -72, 2.2], [34, -86, 2.55], [62, -50, 0.7], [-30, -40, 2.85]]
+    : [[14, -52, 0.4], [36, -74, 0.95], [-18, -44, 1.45], [50, -66, 1.85], [8, -84, 2.3]]
+  ).map(([sx, sy, d]) => `<i style="--sx:${sx}px;--sy:${sy}px;animation-delay:${d}s"></i>`).join("")}</div>` : "";
+  const flashes = (o === "water" && play && flame) ? (s.id === "K"
+    ? [[22, 20, 0.35], [68, 18, 0.9], [30, 22, 1.6], [58, 19, 2.4]]
+    : [[40, 21, 0.6], [66, 20, 1.5]]
+  ).map(([l, t, d]) => `<i class="flash ${flame}" style="left:${l}%;top:${t}%;animation-delay:${d}s"></i>`).join("") : "";
+  const mover = (o === "water" && play) ? `<i class="ball ${ballClass}">${flameHTML}</i>` : "";
+  const murk = (o === "water" && play && s.id === "Ca") ? `<i class="murk${i.sol === "none" ? " milk" : ""}"></i>` : "";
+  const jolt = (o === "water" && play && s.id === "K") ? " jolt hard" : (o === "water" && play && s.id === "Na") ? " jolt" : "";
+  const liquidStyle = play && pale
+    ? `--start:${startCol};--end:${endCol}`
+    : `background:${startCol}`;
+  const liquidClass = `liquid ${ink}${play && pale ? " fade" : ""}`;
+  const inkColor = s.id === "Fe" ? "#fff" : "#1f2937";
+  const stripHTML = (o === "water" && play) ? "" : coat
+    ? `<div class="strip eaten" style="color:${inkColor}"><i class="core" style="background:${STRIP_C[s.id]}"></i><span class="mark">${s.id}</span>${bumps}${crystals}</div>`
+    : `<div class="strip" style="background:${STRIP_C[s.id]};color:${inkColor}">${s.id}</div>`;
+  return `<div class="bcol">
+    <div class="bcap">${kind === "before" ? T("Before", "反應前") : T("After", "反應後")}</div>
+    <div class="beaker${jolt}">
+      <div class="lip"></div>
+      <div class="glass${wait ? " wait" : ""}">
+        <div class="${liquidClass}" style="${liquidStyle}">${murk}<b>${formula}</b></div>
+        ${play ? plate + blobs + bubbleHTML + spray + flashes + kFlames + mover : ""}
+        ${stripHTML}
+      </div>
+    </div>
+  </div>`;
+}
+function chipsHTML(s, i) {
+  const o = outcome(s, i);
+  const bits = [];
+  if (s.id === i.id) bits.push(`<span class="chip">${T("Same metal", "同一種金屬")}</span>`);
+  else if (rank(s) < rank(i)) {
+    bits.push(`<span class="chip more">${T("More reactive", "較活潑")}: ${T(s.en, s.zh)}</span>`);
+    bits.push(`<span class="chip">${T("Less reactive", "較不活潑")}: ${T(i.en, i.zh)}</span>`);
+  } else {
+    bits.push(`<span class="chip more">${T("More reactive", "較活潑")}: ${T(i.en, i.zh)}</span>`);
+    bits.push(`<span class="chip">${T("Less reactive", "較不活潑")}: ${T(s.en, s.zh)}</span>`);
+  }
+  if (o === "water") bits.push(`<span class="chip">${T("Reacts with cold water", "與冷水反應")}</span>`);
+  return `<div class="chips">${bits.join("")}</div>`;
+}
+
+function render() {
+  const s = metal(stripId);
+  const i = metal(ionId);
+  const o = outcome(s, i);
+  document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+  document.body.classList.toggle("dark", dark);
+  document.getElementById("kicker").textContent = T("Metal reaction", "金屬反應");
+  document.getElementById("title").textContent = T("Displacement", "置換反應");
+  document.getElementById("themeBtn").textContent = dark ? T("Dark", "深色") : T("Light", "淺色");
+  document.getElementById("langEn").setAttribute("aria-pressed", lang === "en");
+  document.getElementById("langZh").setAttribute("aria-pressed", lang === "zh");
+  document.getElementById("intro").textContent = T(
+    "Displacement is a reaction in which one element displaces another element from its compound.",
+    "置換反應是一種元素把另一種元素從其化合物中置換出來的反應。"
+  );
+  const calls = callouts(s, i).map((c) => `<div class="callout">${T(c.en, c.zh)}</div>`).join("");
+  const wait = revealed() ? "" : `<div class="wait-note">${T("Press Run", "按「開始」")}</div>`;
+  document.getElementById("chipBar").innerHTML = chipsHTML(s, i);
+  document.getElementById("stageGrid").innerHTML = `
+      ${beakerHTML("before", s, i)}
+      <div class="arrow">→</div>
+      ${beakerHTML("after", s, i)}`;
+  document.getElementById("notes").innerHTML = `<div class="callouts">${calls || wait}</div>`;
+  const word = resultWord(s, i);
+  document.getElementById("resultWord").textContent = T(word.en, word.zh);
+  const line = lessonFor(s, i);
+  document.getElementById("lesson").textContent = T(line.en, line.zh);
+  const showEq = revealed();
+  const lines = showEq ? eqLines(s, i) : [{
+    enLabel: "Chemical equation", zhLabel: "化學方程式",
+    en: "Press Run to see the equation.", zh: "按「開始」顯示方程式。"
+  }];
+  const bounds = boundLines(s, i).map((b) => `<p class="bound">${T(b.en, b.zh)}</p>`).join("");
+  document.getElementById("eq").innerHTML = lines.map((ln) =>
+    `<p class="eq-line"><span class="k">${T(ln.enLabel, ln.zhLabel)}</span><span class="f">${T(ln.en, ln.zh)}</span></p>`
+  ).join("") + bounds;
+  document.getElementById("desc").innerHTML = revealed()
+    ? `<details class="obs-menu"><summary>${T("Observable changes", "可觀察的變化")}</summary><ul class="obs">${observations(s, i).map((row) => `<li>${T(row.en, row.zh)}</li>`).join("")}</ul></details>`
+    : "";
+  const higher = rank(s) <= rank(i) ? s.id : i.id;
+  const lower = rank(s) <= rank(i) ? i.id : s.id;
+  const same = s.id === i.id;
+  const syms = METALS.map((m) => {
+    const cls = same && m.id === s.id ? "more" : m.id === higher ? "more" : m.id === lower ? "less" : "";
+    return `<span class="sym ${cls}">${m.id}</span>`;
+  }).join("");
+  const pill = (m, kind) => {
+    const on = (kind === "strip" ? stripId : ionId) === m.id;
+    const dot = kind === "strip" && m.water ? `<i class="dot"></i>` : "";
+    const name = T(m.en, m.zh);
+    return `<button type="button" class="pill" data-${kind}="${m.id}" aria-pressed="${on}" title="${name}">${m.id}${dot}</button>`;
+  };
+  document.getElementById("controls").innerHTML = `
+    <div class="bar">
+      <button type="button" class="run" data-run="1">${T("Run", "開始")}</button>
+      <div class="rail">
+        <div class="rail-end">${T("More reactive", "較活潑")}</div>
+        <div class="syms">${syms}</div>
+        <div class="rail-end r">${T("Less reactive", "較不活潑")}</div>
+      </div>
+      <p class="legend"><i></i>${T("Blue dot: the metal reacts with cold water.", "藍點：該金屬會與冷水反應。")}</p>
+      <div class="row"><div class="row-k">${T("Metal strip", "金屬條")}</div><div class="pills">${METALS.map((m) => pill(m, "strip")).join("")}</div></div>
+      <div class="row"><div class="row-k">${T("Metal ion", "金屬離子")}</div><div class="pills">${METALS.map((m) => pill(m, "ion")).join("")}</div></div>
+    </div>`;
+}
+let audioCtx = null;
+let popTimers = [];
+const POP_AT = { K: [0.35, 0.9, 1.6, 2.4], Na: [0.6, 1.5] };
+function stopPops() {
+  popTimers.forEach(clearTimeout);
+  popTimers = [];
+}
+function bang() {
+  if (!audioCtx) return;
+  const t = audioCtx.currentTime;
+  const dur = 0.16;
+  const count = Math.floor(audioCtx.sampleRate * dur);
+  const buffer = audioCtx.createBuffer(1, count, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let n = 0; n < count; n++) data[n] = (Math.random() * 2 - 1) * (1 - n / count) ** 2.4;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1600, t);
+  filter.frequency.exponentialRampToValueAtTime(140, t + dur);
+  const gain = audioCtx.createGain();
+  gain.gain.setValueAtTime(0.7, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+  noise.start(t); noise.stop(t + dur);
+  const osc = audioCtx.createOscillator();
+  const og = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(160, t);
+  osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  og.gain.setValueAtTime(0.55, t);
+  og.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+  osc.connect(og); og.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + 0.14);
+}
+function playPops(id) {
+  stopPops();
+  const times = POP_AT[id];
+  if (!times || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!audioCtx) audioCtx = new AudioContext();
+  audioCtx.resume();
+  times.forEach((sec) => popTimers.push(setTimeout(bang, sec * 1000)));
+}
+function changed() {
+  ran = false;
+  stopPops();
+  render();
+}
+
+document.getElementById("themeBtn").addEventListener("click", () => { dark = !dark; render(); });
+document.querySelector(".seg").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-setlang]");
+  if (!b) return;
+  lang = b.dataset.setlang;
+  render();
+});
+document.getElementById("controls").addEventListener("click", (e) => {
+  const s = e.target.closest("[data-strip]");
+  const i = e.target.closest("[data-ion]");
+  const run = e.target.closest("[data-run]");
+  if (s) { stripId = s.dataset.strip; changed(); }
+  if (i) { ionId = i.dataset.ion; changed(); }
+  if (run) { ran = true; render(); playPops(stripId); }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,6 +1,19 @@
 /* James · Chem KOC lead — submissions. */
 KOC.works('chem', 'james', [
   {
+    id: 'metal2-metal-reaction-ex',
+    title: 'Metal2_Metal reaction_(ex)',
+    original: 'Metal displacement',
+    type: 'interactive',
+    subject: 'Chem',
+    chapter: 'S4 Metal reaction Metal2',
+    submitted: '2026-12-06',
+    tags: ['Interactive', 'S4', 'Metal reaction'],
+    elements: ['wood'],
+    src: 'content/chem/james/metal-reaction/Metal2_Metal%20reaction_(ex).html?v=20261206a',
+    notes: 'Pick a metal strip and a salt, then run the beakers. Displacement, no reaction, and the cold-water reactions of potassium, sodium, and calcium. EN/中.'
+  },
+  {
     id: 'metal4-metal-corrosion',
     title: 'Metal4_Metal corrosion_(notes)',
     original: 'Rusting',
