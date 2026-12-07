@@ -1,6 +1,19 @@
 /* Jeff · Bio + IS KOC lead — submissions. */
 KOC.works('bio-is', 'jeff', [
   {
+    id: 'phagocytosis',
+    title: 'Phagocytosis',
+    original: 'Pseudopodia enclose a particle, then a lysosome digests it',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S3 Basic Biology — membrane transport, phagocytosis',
+    submitted: '2026-12-07',
+    tags: ['Interactive', 'Phagocytosis', 'Cell membrane'],
+    elements: ['wood'],
+    src: 'content/bio-is/jeff/phagocytosis/index.html',
+    notes: 'The membrane folds into pseudopodia and encloses a particle. The cell rounds back to a sphere, a lysosome fuses with the vacuole and digests the particle, and the products diffuse into the cytoplasm.'
+  },
+  {
     id: 'cell-membrane',
     title: 'Ch2 Cell membrane',
     original: 'Phospholipids, fluid mosaic model, and permeability',
