@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HKDSE Cell Division Journey · 細胞分裂旅程</title>
+<link rel="stylesheet" href="demo.css?v=14">
+</head>
+<body>
+<div class="app" id="appRoot">
+  <header class="header">
+    <div>
+      <p class="kicker">HKDSE Biology · Cell cycle</p>
+      <h1>Cell division journey <span>細胞分裂旅程</span></h1>
+      <p class="sub">Walk mitosis or meiosis from G1 to cytokinesis. Extra chapter points live in the classroom. · 有絲或減數由 G1 走到胞質分裂。其餘重點在教室。</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn" href="../index.html">Chapter 章節</a>
+      <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+    </div>
+  </header>
+
+  <nav class="transport" aria-label="Play and step">
+    <button class="btn step" id="backBtn" type="button" aria-label="Previous process">‹</button>
+    <button class="btn btn-primary" id="playBtn" type="button">▶ Play</button>
+    <button class="btn step" id="fwdBtn" type="button" aria-label="Next process">›</button>
+  </nav>
+
+  <nav class="tag-bar" aria-label="Journey tags" id="journeyBar">
+    <span class="tool-label">JOURNEY · 旅程</span>
+    <div class="tool-group" id="modeTags" role="group" aria-label="Mitotic or meiotic"></div>
+    <span class="tool-label">CELL · 細胞</span>
+    <div class="tool-group" id="cellTags" role="group" aria-label="Animal or plant"></div>
+  </nav>
+
+  <nav class="panel-switches" id="panelSwitches" aria-label="Show panels 顯示面板"></nav>
+
+  <nav class="tag-bar status-bar" aria-label="Chromosome status tags" id="statusBar">
+    <span class="tool-label">STATUS · 染色體狀態</span>
+    <div class="tool-group" id="statusTags" role="group" aria-label="Chromosome status"></div>
+  </nav>
+
+  <main class="workspace designed" id="workspace" aria-label="Teaching workspace 教學畫面">
+    <section class="card anatomy-card workspace-panel" data-panel="map">
+      <div class="anatomy-toolbar">
+        <h2 id="mapTitle">Mitotic cycle · 有絲細胞週期</h2>
+        <div class="tabs">
+          <button class="tab active" data-map-view="map" type="button">Ring 週期圖</button>
+          <button class="tab" data-map-view="counts" type="button">Counts 數目</button>
+        </div>
+      </div>
+      <div class="anatomy-stage" id="mapView"></div>
+      <div class="anatomy-stage" id="countView" hidden></div>
+      <div class="legend-row" id="mapLegend"></div>
+      <p class="note" id="mapNote"></p>
+    </section>
+
+    <section class="card graph-panel workspace-panel" data-panel="graph" hidden>
+      <div class="panel-head">
+        <p class="kicker">GRAPH · DNA 數量圖</p>
+        <span id="graphHint"></span>
+      </div>
+      <div class="anatomy-stage" id="graphView"></div>
+    </section>
+
+    <section class="card photo-panel workspace-panel" data-panel="photo" hidden>
+      <div class="panel-head">
+        <p class="kicker">PHOTO · 實拍染色體</p>
+        <span id="photoCounter"></span>
+      </div>
+      <div class="anatomy-stage" id="photoView"></div>
+    </section>
+
+    <section class="card mechanism-panel workspace-panel" data-panel="motion">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">LIVE MECHANISM · 動態機制</p>
+          <h2 id="mechanismTitle"></h2>
+        </div>
+        <span id="mechanismBadge" class="mechanism-badge"></span>
+      </div>
+      <div class="mechanism-screen" id="mechanismScreen"></div>
+      <ul class="motion-bullets" id="motionBullets"></ul>
+      <div class="motion-controls">
+        <button id="motionPause" type="button">▶ Animate</button>
+        <button id="motionReplay" type="button">↻ Replay</button>
+        <label>Speed <select id="motionSpeed" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        <span id="phaseCaption" role="status"></span>
+      </div>
+    </section>
+    <section class="card description-panel workspace-panel" data-panel="text">
+      <div class="panel-head">
+        <p class="kicker" id="descriptionRef"></p>
+        <span id="descriptionCounter"></span>
+      </div>
+      <h2 id="descriptionTitle"></h2>
+      <div class="text-body">
+        <ul id="descriptionEn" class="lesson-facts" lang="en"></ul>
+      </div>
+    </section>
+    <section class="card status-panel workspace-panel" data-panel="status" aria-label="Chromosome status counts">
+      <div class="panel-head">
+        <p class="kicker">STATUS · 此站數目</p>
+        <span id="statusHint"></span>
+      </div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <section class="card slider-card workspace-panel" data-panel="route">
+      <div class="slider-top">
+        <strong>Process · 過程</strong>
+        <span class="hint" id="sliderHint"></span>
+      </div>
+      <input id="journey" type="range" min="0" max="7" step="0.01" value="0" aria-label="Position along the cell-division journey">
+      <div class="stops" id="stops"></div>
+    </section>
+  </main>
+
+</div>
+<script src="demo.js?v=24"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell division classroom · 細胞分裂教室</title>
+<link rel="stylesheet" href="app.css?v=10">
+</head>
+<body>
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · CELL CYCLE</small>
+    <h1>Cell division classroom <span>細胞分裂教室</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../division/index.html">Journey 旅程</a>
+    <button id="prevTopic" type="button" aria-label="Previous topic">◀</button>
+    <button id="nextTopic" type="button" aria-label="Next topic">▶</button>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points"></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">EXPLORE · 互動教學</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Tags"></div>
+    <div class="selection" id="selection" hidden>
+      <label>點選模型或選擇
+        <select id="itemSelect" aria-label="核型選擇"></select>
+      </label>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Rotatable model"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">Play 播放</button>
+      <button id="replayBtn" type="button">Replay 重播</button>
+      <label class="scrub">時間 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Process time"></label>
+      <span id="stageCount"></span>
+    </div>
+    <div class="model-controls" id="orbitControls">
+      <button id="turnLeft" type="button">Left 左</button>
+      <button id="turnRight" type="button">Right 右</button>
+      <button id="viewFront" type="button">Front 正面</button>
+      <button id="viewTop" type="button">Top 俯視</button>
+      <label>Zoom 放大 <input id="zoom" type="range" min="70" max="160" value="100" aria-label="Zoom"></label>
+    </div>
+    <p class="hint" id="hint">Drag to rotate · click a part · 拖曳旋轉 · 點選部位</p>
+    <div class="label-head" id="labelHead">LABEL · 標籤</div>
+    <div class="label-row" id="labels" aria-label="Structure labels"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText"></div>
+  </section>
+</main>
+<script src="app.js?v=17"></script>
+</body>
+</html>

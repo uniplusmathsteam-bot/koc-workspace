@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'cell-division-classroom',
+    title: 'Ch12_The cell cycle and cell division',
+    original: 'Cell Division Journey and Classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.12 The cell cycle and cell division',
+    submitted: '2026-12-09',
+    tags: ['Interactive', 'Cell division', 'Mitosis', 'Meiosis'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/cell-division/index.html',
+    notes: 'Two webapps for the chapter: mitosis/meiosis journey from G1 to cytokinesis, and classroom models for chromatin, karyotype, and four sources of variation.'
+  },
+  {
     id: 'cell-code-comic',
     title: 'BB03_Cellular organization',
     original: 'Cell code comic',
