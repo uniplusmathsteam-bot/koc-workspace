@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant nutrition · 植物營養與氣體交換</title>
+<style>
+  :root {
+    --paper: #e8f0ed;
+    --ink: #1e3a34;
+    --muted: #6b7f79;
+    --green: #245b50;
+    --card: #fbfcf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: "Segoe UI", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 72px 40px 64px; }
+  .kicker { margin: 0; font-size: 11px; letter-spacing: .18em; font-weight: 700; color: #4a7a6e; text-transform: uppercase; }
+  h1 { margin: 18px 0 0; font-size: clamp(40px, 5vw, 56px); letter-spacing: -.03em; line-height: 1.05; font-weight: 750; }
+  .zh-title { margin: 10px 0 0; font-size: clamp(22px, 2.6vw, 28px); font-weight: 650; }
+  .lead { margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 40em; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 42px; }
+  a.card {
+    display: block; background: var(--card); border: 1px solid #eef3f0; border-radius: 22px;
+    padding: 32px 28px 28px; text-decoration: none; color: inherit;
+    box-shadow: 0 10px 30px rgba(32, 59, 55, .05); min-height: 280px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(32, 59, 55, .09); }
+  .num { margin: 0; font-size: 11px; letter-spacing: .16em; font-weight: 700; color: #8aa39c; text-transform: uppercase; }
+  .icon { width: 52px; height: 52px; margin: 22px 0 18px; display: block; }
+  h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  h2 span { display: block; margin-top: 4px; font-size: 18px; font-weight: 650; }
+  .blurb { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .open { margin: 22px 0 0; font-size: 15px; font-weight: 700; color: var(--green); }
+  .foot { margin: 28px 2px 0; color: #8aa39c; font-size: 13px; }
+  @media (max-width: 980px) {
+    .wrap { padding: 40px 20px 48px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">Biology classroom · Chapter 9 · 生物教室</p>
+    <h1>Nutrition and gas exchange</h1>
+    <p class="zh-title">植物的營養與氣體交換</p>
+    <p class="lead">Three parts: the leaf, the gas-flow journey, and the classroom for ions, the experiment, and the graphs.<br>三個部分：葉的構造、氣體交換過程，以及離子、實驗和曲線的教室。</p>
+    <div class="grid">
+      <a class="card" href="structure/index.html">
+        <p class="num">01 · Structure</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <path d="M26 8c8 8 14 14 14 22a14 14 0 1 1-28 0c0-8 6-14 14-22z" stroke="#3d8a78" stroke-width="2.4" fill="#e7f6ef"/>
+          <path d="M26 18v22" stroke="#3d8a78" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <h2>Leaf structure<span>葉的構造</span></h2>
+        <p class="blurb">Click a layer. It turns blue, and the panel gives the name and the function.<br>點選一層，該層變藍，並顯示名稱和功能。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+      <a class="card" href="process/index.html">
+        <p class="num">02 · Process</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <circle cx="26" cy="26" r="18" stroke="#3d8a78" stroke-width="2.4"/>
+          <path d="M26 14v16M20 24l6 6 6-6" stroke="#3d8a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>Gas exchange journey<span>氣體交換過程</span></h2>
+        <p class="blurb">Walk gas in, then gas out. One click is one step.<br>先走氣體進入，再走氣體離開。一按走一步。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+      <a class="card" href="classroom/index.html">
+        <p class="num">03 · Classroom</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <rect x="8" y="12" width="36" height="28" rx="4" stroke="#3d6a8a" stroke-width="2.4"/>
+          <path d="M14 32c4-8 8-12 12-12s8 4 12 12" stroke="#3d6a8a" stroke-width="2.2" fill="none"/>
+        </svg>
+        <h2>Ions, experiment, graphs<span>離子、實驗與曲線</span></h2>
+        <p class="blurb">Four ions, the nitrate experiment, and the compensation graphs.<br>四種離子、硝酸鹽實驗，以及補償曲線。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+    </div>
+    <p class="foot">Three webapps · One chapter · 三個網頁應用程式，一個章節</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant classroom · 離子、實驗與曲線</title>
+<link rel="stylesheet" href="app.css?v=12">
+</head>
+<body>
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · PLANT NUTRITION</small>
+    <h1>Plant classroom <span>離子、實驗與曲線</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../structure/index.html">Structure 構造</a>
+    <a class="btn" href="../process/index.html">Process 過程</a>
+    <button id="prevTopic" type="button" aria-label="Previous topic">◀</button>
+    <button id="nextTopic" type="button" aria-label="Next topic">▶</button>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points"></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+  <button type="button" data-panel="table" aria-pressed="true">Table 表</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">EXPLORE · 互動教學</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Tags"></div>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Choose 選擇
+        <select id="itemSelect" aria-label="Choose a case"></select>
+      </label>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Teaching diagram"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">Play 播放</button>
+      <button id="replayBtn" type="button">Replay 重播</button>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <p class="hint" id="hint">Click a part · 點選部位</p>
+    <div class="label-head" id="labelHead">LABEL · 標籤</div>
+    <div class="label-row" id="labels" aria-label="Labels"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="tablePanel">
+    <div class="panel-label">TABLE · 表</div>
+    <div id="tableText"></div>
+  </section>
+</main>
+<footer>Ch 9 · Four ions, the nitrate experiment, and the compensation graphs · 教學模型，不是按比例</footer>
+<script>window.PLANT_PART = 'classroom';</script>
+<script src="app.js?v=34"></script>
+</body>
+</html>

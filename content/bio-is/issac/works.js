@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'plant-nutrition-classroom',
+    title: 'Ch9_Nutrition and gas exchange in plants',
+    original: 'Plant nutrition classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.9 Nutrition and gas exchange in plants',
+    submitted: '2026-12-10',
+    tags: ['Interactive', 'Plants', 'Gas exchange', 'Minerals'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/plant-nutrition/index.html',
+    notes: 'Three webapps: leaf structure, the gas-exchange journey, and the classroom for four ions, the nitrate experiment, and compensation graphs.'
+  },
+  {
     id: 'cell-division-classroom',
     title: 'Ch12_The cell cycle and cell division',
     original: 'Cell Division Journey and Classroom',

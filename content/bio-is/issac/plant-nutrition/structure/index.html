@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaf structure · 葉的構造</title>
+<link rel="stylesheet" href="../classroom/app.css?v=11">
+</head>
+<body class="part-structure">
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · PLANT NUTRITION</small>
+    <h1>Leaf structure <span>葉的構造</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../process/index.html">Process 過程</a>
+    <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points" hidden></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">EXPLORE · 互動教學</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Tags"></div>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Choose 選擇
+        <select id="itemSelect" aria-label="Choose a case"></select>
+      </label>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Leaf section"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">Play 播放</button>
+      <button id="replayBtn" type="button">Replay 重播</button>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <p class="hint" id="hint">Click a part · 點選部位</p>
+    <div class="label-head" id="labelHead">LABEL · 標籤</div>
+    <div class="label-row" id="labels" aria-label="Labels"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+</main>
+<footer>Ch 9 · Structure of the leaf · 點選部位，藍色是正在看的一層</footer>
+<script>window.PLANT_PART = 'structure';</script>
+<script src="../classroom/app.js?v=32"></script>
+</body>
+</html>
