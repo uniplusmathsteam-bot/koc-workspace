@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The flower · 花的構造</title>
+<link rel="stylesheet" href="../classroom/app.css?v=16">
+</head>
+<body class="part-structure">
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · REPRODUCTION</small>
+    <h1>The flower <span>花的構造</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../process/index.html">Process 過程</a>
+    <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points" hidden></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+  <button type="button" data-panel="table" aria-pressed="true">Table 表</button>
+  <button type="button" data-panel="examples" aria-pressed="true" hidden>Examples 例子</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">EXPLORE · 互動教學</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="View"></div>
+    <div class="selection" id="selection">
+      <label id="chooseLabel">Point to 指向
+        <select id="itemSelect" aria-label="Choose a part"></select>
+      </label>
+    </div>
+    <div class="label-head" id="labelHead" hidden>PART · 部分</div>
+    <div class="label-row" id="labels" hidden aria-label="Parts"></div>
+    <p class="hint" id="hint">Drag to turn · click a part · 拖動旋轉，點選部分</p>
+    <div id="modelStage">
+      <div id="view3d">
+        <iframe id="oxfordFrame" title="Oxford 3D model 12.1 Flower" allow="fullscreen; autoplay"></iframe>
+        <canvas id="modelCanvas" aria-label="3D flower"></canvas>
+        <div id="partTags" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">▶ Animate 動畫</button>
+      <button id="replayBtn" type="button">↻ Replay 重播</button>
+      <label class="speed">Speed 速度
+        <select id="speed" aria-label="Speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+    </div>
+    <div class="model-label" id="modelLabel"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="tablePanel">
+    <div class="panel-label" id="sideLabel">TABLE · 表</div>
+    <div id="tableText"></div>
+  </section>
+</main>
+<footer id="pageFoot">The comparison table is for the insect flower and the wind flower</footer>
+<script src="lib/three.min.js"></script>
+<script src="viewer.js?v=50"></script>
+</body>
+</html>

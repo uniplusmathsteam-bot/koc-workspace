@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'flowering-plants-classroom',
+    title: 'Ch13_Reproduction in flowering plants',
+    original: 'Reproduction in flowering plants classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.13 Reproduction in flowering plants',
+    submitted: '2026-12-11',
+    tags: ['Interactive', 'Plants', 'Reproduction', 'Pollination'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/flowering-plants/index.html',
+    notes: 'Three webapps: the flower in 3D, reproduction cycles, and the classroom for pollination and dispersal.'
+  },
+  {
     id: 'transpiration-classroom',
     title: 'Ch10_Transpiration',
     original: 'Transpiration classroom',
