@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Germination · 萌發</title>
+<link rel="stylesheet" href="../classroom/app.css?v=8">
+</head>
+<body>
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · GROWTH AND DEVELOPMENT</small>
+    <h1>Germination <span>萌發</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../structure/index.html">Structure 構造</a>
+    <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+    <button id="prevTopic" type="button" aria-label="Previous topic">◀</button>
+    <button id="nextTopic" type="button" aria-label="Next topic">▶</button>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points"></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+  <button type="button" data-panel="note" aria-pressed="true">Note 提示</button>
+  <button type="button" data-panel="table" aria-pressed="true">Table 表</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">JOURNEY · 逐步過程</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Tags"></div>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Choose 選擇
+        <select id="itemSelect" aria-label="Choose a case"></select>
+      </label>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Germination"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">Play 播放</button>
+      <button id="replayBtn" type="button">Replay 重播</button>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <p class="hint" id="hint">Play or drag · 播放或拖動</p>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="notePanel">
+    <div class="panel-label">NOTE · 提示</div>
+    <div id="noteText"></div>
+  </section>
+  <section class="panel" id="tablePanel">
+    <div class="panel-label">TABLE · 表</div>
+    <div id="tableText"></div>
+  </section>
+</main>
+<footer>Ch 14 · Germination, then auxin in the root and the shoot · 示意圖，不是按比例</footer>
+<script>window.GROWTH_PART = 'process';</script>
+<script src="../classroom/app.js?v=22"></script>
+</body>
+</html>

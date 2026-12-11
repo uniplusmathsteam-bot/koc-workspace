@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'growth-classroom',
+    title: 'Ch14_Growth and development',
+    original: 'Growth and development classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.14 Growth and development',
+    submitted: '2026-12-11',
+    tags: ['Interactive', 'Plants', 'Growth', 'Germination'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/growth/index.html',
+    notes: 'Three webapps: seed and growing tips, germination and auxin, and the classroom for mass, conditions, and growth curves.'
+  },
+  {
     id: 'flowering-plants-classroom',
     title: 'Ch13_Reproduction in flowering plants',
     original: 'Reproduction in flowering plants classroom',
