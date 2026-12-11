@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'human-reproduction-classroom',
+    title: 'Ch16_Reproduction in humans',
+    original: 'Reproduction in humans classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.16 Reproduction in humans',
+    submitted: '2026-12-11',
+    tags: ['Interactive', 'Humans', 'Reproduction', 'Placenta'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/human-reproduction/index.html',
+    notes: 'Three webapps: male and female systems, the cycle through to birth, and the classroom for hormones, contraception, puberty, and placenta adaptations.'
+  },
+  {
     id: 'growth-classroom',
     title: 'Ch14_Growth and development',
     original: 'Growth and development classroom',

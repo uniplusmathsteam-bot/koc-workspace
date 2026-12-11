@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cycle to birth · 由週期到分娩</title>
+<link rel="stylesheet" href="../classroom/app.css?v=32">
+</head>
+<body class="part-process">
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · HUMAN REPRODUCTION</small>
+    <h1>Cycle to birth <span>由週期到分娩</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../structure/index.html">Structure 構造</a>
+    <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+  </div>
+</header>
+<nav class="transport" aria-label="Play and step">
+  <button id="stepBack" type="button" aria-label="Previous step">‹</button>
+  <button id="playBtn" type="button">Play 播放</button>
+  <button id="stepFwd" type="button" aria-label="Next step">›</button>
+</nav>
+<nav id="topics" aria-label="Knowledge points" hidden></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+  <button type="button" data-panel="table" aria-pressed="true" hidden>Table 表</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">JOURNEY · 逐步過程</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Stage"></div>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Choose 選擇
+        <select id="itemSelect" aria-label="Choose a case"></select>
+      </label>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Fertilisation to birth"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+    <div class="video-bar" id="videoBar">
+      <button id="replayBtn" type="button">Replay 重播</button>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <p class="hint" id="hint">One step at a time · 一次一步</p>
+    <div class="label-head" id="labelHead">STEP · 步驟</div>
+    <div class="label-row" id="labels" aria-label="Steps"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="tablePanel" hidden>
+    <div class="panel-label">TABLE · 表</div>
+    <div id="tableText"></div>
+  </section>
+</main>
+<footer>‹ › one step · Play continues through the journey · ‹ › 走一步，Play 連續播放</footer>
+<script>window.HUMAN_PART = 'process';</script>
+<script src="../classroom/app.js?v=33"></script>
+</body>
+</html>
