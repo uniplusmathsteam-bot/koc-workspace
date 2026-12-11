@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transpiration experiments · 蒸騰實驗</title>
+<link rel="stylesheet" href="app.css?v=39">
+</head>
+<body class="part-classroom">
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · TRANSPIRATION</small>
+    <h1>Classroom <span>教室</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../structure/index.html">Structure 構造</a>
+    <a class="btn" href="../process/index.html">Process 過程</a>
+    <button id="prevTopic" type="button" aria-label="Previous topic">◀</button>
+    <button id="nextTopic" type="button" aria-label="Next topic">▶</button>
+  </div>
+</header>
+<nav class="transport" aria-label="Play and step">
+  <button id="stepBack" type="button" aria-label="Previous step">‹</button>
+  <button id="playBtn" type="button">Play 播放</button>
+  <button id="stepFwd" type="button" aria-label="Next step">›</button>
+</nav>
+<nav id="topics" aria-label="Experiments"></nav>
+<section class="toolbar">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-panel="graph" id="graphToggle" hidden>Graph 圖表</button>
+  <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
+</section>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">EXPERIMENT · 實驗</div>
+    <h2 id="modelTitle"></h2>
+    <div class="tag-row" id="tags" aria-label="Tags"></div>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Please select 請選擇
+        <select id="itemSelect" aria-label="Please select 請選擇"></select>
+      </label>
+    </div>
+    <div class="label-head" id="labelHead">LABEL · 標籤</div>
+    <div class="label-row" id="labels" aria-label="Labels"></div>
+    <p class="hint" id="hint">Play, then click a part · 播放，再點選部分</p>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="animateBtn" type="button">▶ Animate 動畫</button>
+      <button id="replayBtn" type="button">↻ Replay 重播</button>
+      <label>Speed 速度
+        <select id="speed" aria-label="Speed 速度">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Experiment"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+  </section>
+  <section class="panel" id="graphPanel" hidden>
+    <div class="panel-label">GRAPH · 圖表</div>
+    <div id="graphBody"></div>
+  </section>
+  <section class="panel" id="textPanel">
+    <div class="panel-label">EXPLAIN · 解說</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+</main>
+<footer>Factors, then rate (bubble, weight, same-assumption setups), then experiments · 先是因素，再是速率，然後實驗。讀數用來比較，不是某一次實驗的原始數據</footer>
+<script>window.WATER_PART = 'classroom';</script>
+<script src="app.js?v=39"></script>
+</body>
+</html>

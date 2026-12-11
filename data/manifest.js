@@ -22,6 +22,6 @@ KOC.manifest([
   'content/phy/jerry/works.js',
 
   'content/bio-is/jeff/works.js?v=20261207-phagocytosis',
-  'content/bio-is/issac/works.js?v=20261210-plant-nutrition',
+  'content/bio-is/issac/works.js?v=20261211-transpiration',
   'content/bio-is/javin/works.js?v=20261012a'
 ]);

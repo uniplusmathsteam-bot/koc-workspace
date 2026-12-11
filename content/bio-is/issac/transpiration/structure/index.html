@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xylem and phloem · 木質部與韌皮部</title>
+<link rel="stylesheet" href="../classroom/app.css?v=39">
+</head>
+<body class="part-structure">
+<header>
+  <div>
+    <small>HKDSE BIOLOGY · TRANSPIRATION</small>
+    <h1>Xylem and phloem <span>木質部與韌皮部</span></h1>
+  </div>
+  <div class="header-tools">
+    <a class="btn" href="../index.html">Chapter 章節</a>
+    <a class="btn" href="../process/index.html">Process 過程</a>
+    <a class="btn" href="../classroom/index.html">Classroom 教室</a>
+  </div>
+</header>
+<nav id="topics" aria-label="Knowledge points" hidden></nav>
+<section class="toolbar" id="lenses" aria-label="Show or hide panels 顯示面板">
+  <span>SHOW · 顯示</span>
+  <button type="button" data-lens="model" aria-pressed="true">Model 模型</button>
+  <button type="button" data-lens="photo">Photo 顯微照片</button>
+  <button type="button" data-lens="reason">Text 原因</button>
+  <button type="button" data-lens="function">Function 功能</button>
+</section>
+<div class="picks">
+  <div class="tag-row" id="tags" aria-label="Organ"></div>
+  <div class="label-head" id="labelHead">TISSUE · 組織</div>
+  <div class="label-row" id="labels" aria-label="Tissues"></div>
+</div>
+<main id="workspace">
+  <section class="panel" id="modelPanel">
+    <div class="panel-label">MODEL · 模型</div>
+    <h2 id="modelTitle"></h2>
+    <div class="selection" id="selection" hidden>
+      <label id="chooseLabel">Please select 請選擇
+        <select id="itemSelect" aria-label="Please select 請選擇"></select>
+      </label>
+    </div>
+    <p class="hint" id="hint">Click a tissue · 點選組織</p>
+    <div class="video-bar" id="videoBar" hidden>
+      <button id="playBtn" type="button">Play 播放</button>
+      <button id="replayBtn" type="button">↻ Replay 重播</button>
+      <label>Speed 速度
+        <select id="speed" aria-label="Speed 速度">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
+      <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
+      <span id="stageCount"></span>
+    </div>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Xylem and phloem"></canvas></div>
+    <div class="model-label" id="modelLabel"></div>
+  </section>
+  <section class="panel" id="photoPanel" hidden>
+    <div class="panel-label">PHOTO · 顯微照片</div>
+    <h2 id="photoTitle"></h2>
+    <div id="photoStage"></div>
+  </section>
+  <section class="panel" id="textPanel" hidden>
+    <div class="panel-label">TEXT · 原因</div>
+    <div id="lessonText" aria-live="polite"></div>
+  </section>
+  <section class="panel" id="functionPanel" hidden>
+    <div class="panel-label">FUNCTION · 功能</div>
+    <div id="functionText" aria-live="polite"></div>
+  </section>
+  <p class="workspace-empty" id="workspaceEmpty" hidden>Choose a panel above · 按上方按鈕選擇面板</p>
+</main>
+<footer>Transpiration · Xylem and phloem in a dicot · 木質部藍色，韌皮部橙色。</footer>
+<script>window.WATER_PART = 'structure';</script>
+<script src="../classroom/app.js?v=39"></script>
+</body>
+</html>

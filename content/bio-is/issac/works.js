@@ -1,6 +1,19 @@
 /* Issac · Bio + IS KOC — submissions. */
 KOC.works('bio-is', 'issac', [
   {
+    id: 'transpiration-classroom',
+    title: 'Ch10_Transpiration',
+    original: 'Transpiration classroom',
+    type: 'interactive',
+    subject: 'Bio',
+    chapter: 'S4/S5 Senior Biology Ch.10 Transpiration',
+    submitted: '2026-12-11',
+    tags: ['Interactive', 'Plants', 'Transpiration', 'Xylem'],
+    elements: ['wood'],
+    src: 'content/bio-is/issac/transpiration/index.html',
+    notes: 'Three webapps: xylem and phloem, the transpiration stream, and the classroom for factors, rate, and experiments.'
+  },
+  {
     id: 'plant-nutrition-classroom',
     title: 'Ch9_Nutrition and gas exchange in plants',
     original: 'Plant nutrition classroom',
