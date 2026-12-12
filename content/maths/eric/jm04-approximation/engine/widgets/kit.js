@@ -146,7 +146,19 @@ export function pin(svg, x, y, color, text, { up = true, level = 0 } = {}) {
   const dir = up ? -1 : 1;
   const len = (up ? RAY_RISE + 10 : 30) + level * 22;
   const tip = y + dir * len;
-  S("line", { x1: x, y1: y, x2: x, y2: tip, stroke: color, "stroke-width": 1.6 }, svg);
+  // A stem that goes down stops above an axis number in its way and goes on under it.
+  const number = up ? null : [...svg.querySelectorAll("text")].find((t) => {
+    const ty = Number(t.getAttribute("y"));
+    return t.getAttribute("text-anchor") === "middle" && ty > y + 8 && ty < tip
+      && Math.abs(Number(t.getAttribute("x")) - x) < t.textContent.length * 3.3 + 3;
+  });
+  if (number) {
+    const base = Number(number.getAttribute("y"));
+    S("line", { x1: x, y1: y, x2: x, y2: base - 11.5, stroke: color, "stroke-width": 1.6 }, svg);
+    S("line", { x1: x, y1: base + 3.5, x2: x, y2: tip, stroke: color, "stroke-width": 1.6 }, svg);
+  } else {
+    S("line", { x1: x, y1: y, x2: x, y2: tip, stroke: color, "stroke-width": 1.6 }, svg);
+  }
   S("circle", { cx: x, cy: y, r: 4.6, fill: color, stroke: "#fff", "stroke-width": 1.5 }, svg);
   if (text == null || text === "") return;
   const label = String(text);
@@ -269,13 +281,27 @@ export function buttonRow(items) {
   return H("div", { class: "g-btns" }, items.map(([label, fn]) => H("button", { type: "button", onclick: fn }, [label])));
 }
 
-/** Text with $inline maths$; \$ is a literal dollar sign. */
+/**
+ * Text with $inline maths$. A dollar for money is written \$ and becomes "$"
+ * inside or outside maths. A newline starts a new line inside the same card.
+ */
 function rich(text) {
-  const DOLLAR = "\u0001";
-  return String(text).replace(/\\\$/g, DOLLAR).split("$").map((part, i) => {
-    const s = part.replace(/\u0001/g, "$");
-    return i % 2 ? tex(s.replace(/\$/g, "\\$")) : document.createTextNode(s);
+  const MONEY = "\u0001";
+  const nodes = [];
+  // Protect \$ first, so a money dollar never opens or closes a maths span.
+  String(text).replace(/\\\$/g, MONEY).split("$").forEach((piece, i) => {
+    const part = piece.replaceAll(MONEY, i % 2 ? "\\$" : "$");
+    if (i % 2) {
+      nodes.push(tex(part));
+      return;
+    }
+    if (!part) return;
+    part.split("\n").forEach((bit, k) => {
+      if (k) nodes.push(H("br"));
+      if (bit) nodes.push(document.createTextNode(bit));
+    });
   });
+  return nodes;
 }
 
 export function intro(text) {

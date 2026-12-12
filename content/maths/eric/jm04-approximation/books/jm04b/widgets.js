@@ -1,5 +1,6 @@
 /**
  * Interactive graphics for S1 JM04 (B).
+ * The tools for Q1, Q4, Q11, Q13, Q14 and Q15 (green rhombus) are in rhombus.js.
  *   Q16  which way to round: round up to test "enough money", round down to test "exceeds";
  *   Q20  which digits keep 38AB49 at 380 000 (and 39CDE51 at 4 000 000), with a counting grid;
  *   Q21  Keith's three journeys: round down to test "on time?", round up to find the shortest treatment;
@@ -9,6 +10,7 @@
  */
 
 import { C, S, T, H, scene, clear, axis, pin, slider, readout, question, tabs, buttonRow } from "../../engine/widgets/kit.js";
+import { RHOMBUS, RHOMBUS_TOOLS } from "./rhombus.js";
 
 /** 380049 → "380 049" */
 const sp = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -51,19 +53,19 @@ const PARTS = [
 
 function q16(root) {
   let part = 0;
-  let method = "up";
+  let method = null;
   let showReal = false;
   const svg = scene(640, 300);
   const r = readout();
   const methodRow = H("div", { class: "g-tabs" });
   const methodBtns = Object.entries(METHODS).map(([key, m]) => {
-    const b = H("button", { type: "button", onclick: () => { method = key; draw(); } }, [m.label]);
+    const b = H("button", { type: "button", onclick: () => { method = method === key ? null : key; draw(); } }, [m.label]);
     methodRow.append(b);
     return [key, b];
   });
   const realBtn = H("button", { type: "button", onclick: () => { showReal = !showReal; draw(); } }, ["Show the real total"]);
   root.append(
-    question("Mrs Ma buys sweets $\\$15.8$, batteries $\\$14.2$, rice $\\$38.6$, apples $\\$30.8$ and coke $\\$8.5$. Round each price to the nearest dollar. Which way of rounding lets you be sure of the answer?", [
+    question("Mrs Ma buys sweets $\\$15.8$, batteries $\\$14.2$, rice $\\$38.6$, apples $\\$30.8$ and coke $\\$8.5$.\nRound each price to the nearest dollar. Which way of rounding lets you be sure of the answer?", [
       "Round up: every price goes up, so the real total is at most the estimate.",
       "Round down: every price goes down, so the real total is at least the estimate.",
     ]),
@@ -80,24 +82,27 @@ function q16(root) {
 
   function draw() {
     const P = PARTS[part];
-    const M = METHODS[method];
+    const M = method ? METHODS[method] : null;
     methodBtns.forEach(([key, b]) => b.classList.toggle("on", key === method));
     realBtn.textContent = showReal ? "Hide the real total" : "Show the real total";
     clear(svg);
 
-    // The five prices and their rounded values.
-    const rounded = ITEMS.map(([, v]) => M.f(v));
-    const est = rounded.reduce((s, v) => s + v, 0);
     T(svg, 20, 26, "Item", { "font-size": 12, fill: "#666" });
     T(svg, 20, 52, "Price ($)", { "font-size": 12, fill: "#666" });
-    T(svg, 20, 94, M.label, { "font-size": 12, fill: M.color, "font-weight": 700 });
+    if (M) T(svg, 20, 94, M.label, { "font-size": 12, fill: M.color, "font-weight": 700 });
     ITEMS.forEach(([name, v], i) => {
       const x = 150 + i * 98;
       T(svg, x, 26, name, { "text-anchor": "middle", "font-size": 12, fill: "#444" });
       T(svg, x, 52, money(v), { "text-anchor": "middle", "font-size": 15, fill: C.line });
+      if (!M) {
+        S("rect", { x: x - 22, y: 78, width: 44, height: 22, rx: 6, fill: "#fff", stroke: "#b9b3a6", "stroke-width": 1.2, "stroke-dasharray": "4 3" }, svg);
+        T(svg, x, 94, "?", { "text-anchor": "middle", "font-size": 15, fill: C.grey });
+        return;
+      }
+      const rounded = M.f(v);
       T(svg, x, 71, M.arrow, { "text-anchor": "middle", "font-size": 14, fill: M.color });
       S("rect", { x: x - 22, y: 78, width: 44, height: 22, rx: 6, fill: `${M.color}22`, stroke: M.color, "stroke-width": 1.2 }, svg);
-      T(svg, x, 94, String(rounded[i]), { "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: M.color });
+      T(svg, x, 94, String(rounded), { "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: M.color });
     });
 
     // Where the real total can be, on a number line.
@@ -108,7 +113,14 @@ function q16(root) {
     const lx = X(P.limit);
     S("line", { x1: lx, y1: y + 8, x2: lx, y2: 128, stroke: C.amber, "stroke-width": 2.4, "stroke-dasharray": "6 4" }, svg);
     T(svg, lx, 122, P.need === "le" ? "budget $120" : "more than $100?", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#b46d00" });
+    if (showReal) pin(svg, X(REAL), y, C.red, `real $${REAL}`, { up: false });
 
+    if (!M) {
+      r.set("\\text{choose a way of rounding}", null, "Tap Round up, Round down or Round off above. Tap the same button again to clear it.");
+      return;
+    }
+    const rounded = ITEMS.map(([, v]) => M.f(v));
+    const est = rounded.reduce((s, v) => s + v, 0);
     let sure = false;
     let caption;
     if (method === "off") {
@@ -118,8 +130,15 @@ function q16(root) {
     } else {
       const up = method === "up";
       oneWay(svg, X, y, est, up ? "left" : "right", M.color, { min, max });
-      T(svg, up ? X(est) + 10 : X(est) - 10, y - 44, up ? `real total ≤ $${est}` : `real total ≥ $${est}`,
-        { "text-anchor": up ? "start" : "end", "font-size": 12, fill: M.color, "font-weight": 700 });
+      // The label goes behind the arrow; where the dashed line is in the way, it goes over the arrow.
+      const said = up ? `real total ≤ $${est}` : `real total ≥ $${est}`;
+      const wide = said.length * 6.9;
+      const clear = (side) => {
+        const a = side > 0 ? X(est) + 10 : X(est) - 10 - wide;
+        return a > 6 && a + wide < 634 && !(lx > a - 6 && lx < a + wide + 6);
+      };
+      const side = (up ? [1, -1] : [-1, 1]).find(clear) ?? (up ? 1 : -1);
+      T(svg, X(est) + side * 10, y - 44, said, { "text-anchor": side > 0 ? "start" : "end", "font-size": 12, fill: M.color, "font-weight": 700 });
       if (P.need === "le") {
         sure = up && est <= P.limit;
         caption = up
@@ -132,7 +151,6 @@ function q16(root) {
           : `The real total is at least $${est}, and $${est} > $${P.limit}. So the total surely exceeds $${P.limit}.`;
       }
     }
-    if (showReal) pin(svg, X(REAL), y, C.red, `real $${REAL}`, { up: false });
 
     const rel = est <= P.limit ? "\\le" : ">";
     r.set(`\\text{estimate} = \\$(${rounded.join(" + ")}) = \\$${est}\\ ${rel}\\ \\$${P.limit}`,
@@ -278,14 +296,14 @@ function clock(mins) {
 
 function q21(root) {
   let part = 0;
-  let down = true;
+  let down = false;
   let up = false;
   const svg = scene(640, 300);
   const r = readout();
   const downBtn = H("button", { type: "button", onclick: () => { down = !down; draw(); } }, ["Round down: at least"]);
   const upBtn = H("button", { type: "button", onclick: () => { up = !up; draw(); } }, ["Round up: at most"]);
   root.append(
-    question("Keith leaves home at 2:37 p.m. for a 3:15 p.m. dentist. The three journeys take 12.6 min, 23.8 min and 5.3 min. He is home again at 5:17 p.m., and treatment starts 5 min after he arrives.", [
+    question("Keith leaves home at 2:37 p.m. for a 3:15 p.m. dentist. The three journeys take 12.6 min, 23.8 min and 5.3 min.\nHe is home again at 5:17 p.m., and treatment starts 5 min after he arrives.", [
       "Round each time down: the journey takes at least that many minutes.",
       "Round each time up: the journey takes at most that many minutes.",
     ]),
@@ -369,10 +387,10 @@ function q21(root) {
         x += bw;
       });
       T(svg, 36, 36, `2:37 p.m. to 5:17 p.m. is ${BACK - LEAVE} min.`, { "font-size": 14, fill: C.line });
-      T(svg, 36, 168, up
-        ? "Round up makes each journey as long as it can be, so the treatment left over is as short as it can be."
-        : "Round down makes the journeys shorter than they might be, so the leftover is not the shortest treatment.",
-      { "font-size": 13, fill: "#444" });
+      const why = up
+        ? ["Round up makes each journey as long as it can be,", "so the treatment left over is as short as it can be."]
+        : ["Round down makes the journeys shorter than they might be,", "so the leftover is not the shortest treatment."];
+      why.forEach((line, i) => T(svg, 36, 168 + i * 19, line, { "font-size": 13, fill: "#444" }));
     }
 
     const downSum = lows.join(" + ");
@@ -434,14 +452,14 @@ const RATE = 14.3;
 
 function q22(root) {
   let part = 0;
-  let down = true;
-  let up = true;
+  let down = false;
+  let up = false;
   const svg = scene(640, 280);
   const r = readout();
   const downBtn = H("button", { type: "button", onclick: () => { down = !down; draw(); } }, ["Round down"]);
   const upBtn = H("button", { type: "button", onclick: () => { up = !up; draw(); } }, ["Round up"]);
   root.append(
-    question("The tank starts with 12.3 L. Peter adds bucket A (1.4 L) 11 times and bucket B (2.7 L) 9 times. A pipe then discharges 14.3 L per minute.", [
+    question("The tank starts with 12.3 L. Peter adds bucket A (1.4 L) 11 times and bucket B (2.7 L) 9 times.\nA pipe then discharges 14.3 L per minute.", [
       "Round the buckets down: the least water added. Round them up: the most.",
       "The shortest emptying uses the least water and the fastest pipe. The longest uses the most water and the slowest pipe.",
     ]),
@@ -546,7 +564,16 @@ function q22(root) {
   draw();
 }
 
-const REGISTRY = { q16, q20, q21, q22 };
+const REGISTRY = { ...RHOMBUS, q16, q20, q21, q22 };
+
+/** Every tool of this paper, in question order, for the tools page (tools.html). */
+export const TOOLS = [
+  ...RHOMBUS_TOOLS.map((t) => ({ ...t, mark: "rhombus" })),
+  { id: "q16", title: "Shopping: which way to round?", mark: "rhombus" },
+  { id: "q20", title: "Which digits keep the rounding?", mark: "rhombus" },
+  { id: "q21", title: "Three journeys: on time, and the shortest treatment", mark: "diamond" },
+  { id: "q22", title: "Water tank: least, most, and time to empty", mark: "diamond" },
+];
 
 export function hasGraphic(id) {
   return Boolean(REGISTRY[id]);

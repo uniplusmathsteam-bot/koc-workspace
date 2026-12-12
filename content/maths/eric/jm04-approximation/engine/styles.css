@@ -710,6 +710,7 @@ body.tools-collapsed #tools-collapse { opacity: 1; }
 .g-intro { margin: 0 0 10px; color: #3d4757; font-size: var(--fs-read); line-height: 1.45; }
 .g-q { margin: 0 0 10px; padding: 10px 14px; background: #fff; border: 1px solid #e4dccd; border-left: 4px solid var(--ink); border-radius: 10px; font-size: var(--fs-read); line-height: 1.5; color: #1f2a3d; }
 .g-q p { margin: 0; font-family: var(--font-serif); font-size: var(--fs-lg); }
+.g-q p br { display: block; content: ""; margin-top: 0.35em; }
 .g-q ul { margin: 6px 0 0; padding-left: 18px; color: #3d4757; }
 .g-q li { margin: 2px 0; }
 .g-legend { margin: -4px 0 10px; font-size: var(--fs-sm); color: #3d4757; line-height: 1.9; }
@@ -736,6 +737,17 @@ body.tools-collapsed #tools-collapse { opacity: 1; }
 .g-tabs button { background: #f2f4f9; border: 1px solid #d5d9e2; }
 .g-tabs button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
 .g-btns button { background: #fff4e0; border: 1px solid #f0c27a; color: #7a4800; }
+.g-grid { width: 100%; margin: 6px 0 8px; border-collapse: collapse; background: #fff; font-size: var(--fs-md); }
+.g-grid th, .g-grid td { border: 1px solid #cfc8b8; text-align: center; }
+.g-grid th { padding: 6px 8px; background: #f4f1ea; font-weight: 600; color: #2c3a55; font-variant-numeric: tabular-nums; }
+.g-grid td { padding: 0; }
+.g-grid td button { width: 100%; min-height: 38px; border: 0; border-radius: 0; background: transparent; color: #8a8f98; font-variant-numeric: tabular-nums; }
+.g-grid td button.ok { background: #dff3e6; color: #135f33; font-weight: 700; }
+.g-grid td button.on { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.g-pick { display: flex; gap: 10px; margin: 6px 0; }
+.g-pick button { flex: 1; min-height: 46px; background: #fff; border: 2px solid #d5d9e2; font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.g-pick button.ok { background: #dff3e6; border-color: #1d8a4a; color: #135f33; }
+.g-pick button.bad { background: #fde4e1; border-color: #d92d20; color: #9b1c12; }
 .g-tiles, .g-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; margin: 8px 0; }
 .g-tile, .g-cell { min-height: 52px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid transparent; }
 .g-tile b, .g-cell b { font-size: var(--fs-read); }

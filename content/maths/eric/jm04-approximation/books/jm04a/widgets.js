@@ -1,5 +1,7 @@
 /**
- * Interactive graphics for S1 JM04 (A): one for each challenging (blue diamond) question.
+ * Interactive graphics for S1 JM04 (A).
+ * The green rhombus questions (Q13, Q14, Q16, Q18, Q31, Q33, Q35, Q37, Q39, Q40) are in
+ * rhombus.js. The challenging (blue diamond) questions are here:
  *   Q41  trap the real total between a round-down and a round-up estimate, then read
  *        off "enough money?" and "how many lucky draw attempts?";
  *   Q42  build an order of candy packs: enough for 320 guests, at the lowest cost.
@@ -9,6 +11,8 @@
  */
 
 import { C, S, T, H, scene, clear, axis, pin, slider, readout, question, tabs, buttonRow } from "../../engine/widgets/kit.js";
+import { boundsLine } from "../../engine/widgets/rounding.js";
+import { RHOMBUS, RHOMBUS_TOOLS } from "./rhombus.js";
 
 const sum = (list) => list.reduce((s, v) => s + v, 0);
 
@@ -35,7 +39,7 @@ const PARTS = [
 function q41(root) {
   let part = 0;
   let unit = 1;
-  let up = true;
+  let up = false;
   let down = false;
   let showReal = false;
   const svg = scene(640, 300);
@@ -45,7 +49,7 @@ function q41(root) {
   const unitBtn = H("button", { type: "button", onclick: () => { unit = unit === 1 ? 10 : 1; draw(); } });
   const realBtn = H("button", { type: "button", onclick: () => { showReal = !showReal; draw(); } });
   root.append(
-    question("Bobby buys 2 ice creams at $\\$43.1$, 5 cheeses at $\\$28.7$ and 4 grape juices at $\\$15.3$. (a) Is $\\$300$ enough? (b) Every $\\$50$ spent earns a lucky draw attempt. Will he earn exactly 5 attempts?", [
+    question("Bobby buys 2 ice creams at $\\$43.1$, 5 cheeses at $\\$28.7$ and 4 grape juices at $\\$15.3$.\n(a) Is $\\$300$ enough?\n(b) Every $\\$50$ spent earns a lucky draw attempt. Will he earn exactly 5 attempts?", [
       "Round up every price: the real total is at most the estimate.",
       "Round down every price: the real total is at least the estimate.",
     ]),
@@ -76,15 +80,20 @@ function q41(root) {
     // The three items: the printed price, then each price rounded up and down.
     T(svg, 20, 24, "Item", { "font-size": 12, fill: "#666" });
     T(svg, 20, 48, "Price × quantity", { "font-size": 12, fill: "#666" });
-    T(svg, 20, 74, "Round up", { "font-size": 12, "font-weight": 700, fill: C.pink, opacity: up ? 1 : 0.35 });
-    T(svg, 20, 100, "Round down", { "font-size": 12, "font-weight": 700, fill: C.blue, opacity: down ? 1 : 0.35 });
+    [["Round up", C.pink, 74, () => { up = !up; }], ["Round down", C.blue, 100, () => { down = !down; }]].forEach(([label, color, y, toggle], i) => {
+      const on = i === 0 ? up : down;
+      const g = S("g", { style: "cursor:pointer" }, svg);
+      g.addEventListener("click", () => { toggle(); draw(); });
+      T(g, 20, y, label, { "font-size": 12, "font-weight": 700, fill: color, opacity: on ? 1 : 0.45 });
+    });
     ITEMS.forEach(([name, price, n], i) => {
       const x = 230 + i * 150;
       T(svg, x, 24, name, { "text-anchor": "middle", "font-size": 12, fill: "#444" });
       T(svg, x, 48, `$${price} × ${n}`, { "text-anchor": "middle", "font-size": 15, fill: C.line });
-      [[ups[i], C.pink, 58, up], [downs[i], C.blue, 84, down]].forEach(([v, color, y, on]) => {
-        const g = S("g", { opacity: on ? 1 : 0.35 }, svg);
-        S("rect", { x: x - 40, y, width: 80, height: 22, rx: 6, fill: `${color}22`, stroke: color, "stroke-width": 1.2 }, g);
+      [[ups[i], C.pink, 58, up, () => { up = !up; }], [downs[i], C.blue, 84, down, () => { down = !down; }]].forEach(([v, color, y, on, toggle]) => {
+        const g = S("g", { style: "cursor:pointer", opacity: on ? 1 : 0.4 }, svg);
+        g.addEventListener("click", () => { toggle(); draw(); });
+        S("rect", { x: x - 40, y, width: 80, height: 22, rx: 6, fill: on ? `${color}22` : "#fff", stroke: color, "stroke-width": on ? 2 : 1.2 }, g);
         T(g, x, y + 16, `$${v} × ${n}`, { "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: color });
       });
     });
@@ -94,37 +103,7 @@ function q41(root) {
     const max = 340;
     const y = 238;
     const X = axis(svg, { x: 40, y, w: 560, min, max, step: 5, every: 2 });
-    P.zones.forEach((z) => {
-      S("rect", { x: X(z.from), y: y - 11, width: X(z.to) - X(z.from), height: 9, rx: 3, fill: z.good ? C.green : C.red, opacity: z.good ? 0.4 : 0.18 }, svg);
-      T(svg, (X(z.from) + X(z.to)) / 2, y - 62, z.label, { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: z.good ? C.green : C.grey });
-      if (z.from > min) {
-        S("line", { x1: X(z.from), y1: y + 8, x2: X(z.from), y2: y - 76, stroke: C.amber, "stroke-width": 2.2, "stroke-dasharray": "6 4" }, svg);
-        T(svg, X(z.from), y - 80, `$${z.from}`, { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#b46d00" });
-      }
-    });
-
-    // Where the real total can be: one bound is an arrow, two bounds are a closed interval.
-    const top = y - 28;
-    const stem = (v, color) => {
-      S("line", { x1: X(v), y1: y, x2: X(v), y2: top, stroke: color, "stroke-width": 1.8 }, svg);
-      S("circle", { cx: X(v), cy: top, r: 5.5, fill: color }, svg);
-    };
-    const arrow = (v, dir, color) => {
-      const end = dir > 0 ? X(max) + 4 : X(min) - 4;
-      S("line", { x1: X(v), y1: top, x2: end, y2: top, stroke: color, "stroke-width": 2.6 }, svg);
-      S("path", { d: `M${end + dir * 9},${top} L${end - dir * 2},${top - 5.5} L${end - dir * 2},${top + 5.5} z`, fill: color }, svg);
-    };
-    // A bound's label sits outside the interval; near the frame edge it moves above its end instead.
-    const tag = (v, text, color, side) => {
-      const outside = side < 0 ? X(v) - 110 > 0 : X(v) + 110 < 640;
-      if (outside) T(svg, X(v) + side * 10, top + 4, text, { "text-anchor": side < 0 ? "end" : "start", "font-size": 12, "font-weight": 700, fill: color });
-      else T(svg, X(v), top - 11, text, { "text-anchor": side < 0 ? "start" : "end", "font-size": 12, "font-weight": 700, fill: color });
-    };
-    if (up && down) S("line", { x1: X(lo), y1: top, x2: X(hi), y2: top, stroke: C.ink, "stroke-width": 2.6 }, svg);
-    else if (up) arrow(hi, -1, C.pink);
-    else if (down) arrow(lo, 1, C.blue);
-    if (down) { stem(lo, C.blue); tag(lo, `at least $${lo}`, C.blue, -1); }
-    if (up) { stem(hi, C.pink); tag(hi, `at most $${hi}`, C.pink, 1); }
+    boundsLine(svg, X, y, { min, max, zones: P.zones, limit: (z) => `$${z.from}`, up, down, lo, hi, money: (v) => `$${v}` });
     if (showReal) pin(svg, X(REAL), y, C.red, `real $${REAL}`, { up: false });
 
     const upSum = `\\$(${ITEMS.map(([, , n], i) => `${ups[i]} \\times ${n}`).join(" + ")}) = \\$${hi}`;
@@ -225,9 +204,14 @@ function q42(root) {
       }
     });
     const end = X(candies);
-    T(svg, end + 6, y - 16, `${candies} candies`, { "text-anchor": "start", "font-size": 13, "font-weight": 700, fill: enough ? C.green : C.red });
-    S("line", { x1: X(GUESTS), y1: y + 8, x2: X(GUESTS), y2: y - 44, stroke: C.amber, "stroke-width": 2.4, "stroke-dasharray": "6 4" }, svg);
-    T(svg, X(GUESTS), y - 50, "320 guests", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#b46d00" });
+    // The count goes after the last pack. Where the dashed line is in the way, it goes above the packs instead.
+    const said = `${candies} candies`;
+    const gx = X(GUESTS);
+    const crosses = gx > end + 1 && gx < end + 12 + said.length * 7.4;
+    if (crosses) T(svg, Math.max(end, 36 + said.length * 7.4), y - 38, said, { "text-anchor": "end", "font-size": 13, "font-weight": 700, fill: enough ? C.green : C.red });
+    else T(svg, end + 6, y - 16, said, { "text-anchor": "start", "font-size": 13, "font-weight": 700, fill: enough ? C.green : C.red });
+    S("line", { x1: gx, y1: y + 8, x2: gx, y2: y - 54, stroke: C.amber, "stroke-width": 2.4, "stroke-dasharray": "6 4" }, svg);
+    T(svg, gx, y - 59, "320 guests", { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#b46d00" });
 
     // The bill.
     T(svg, 40, 252, `Total cost: ${dollars(cost)}`, { "font-size": 19, "font-weight": 700, fill: C.ink });
@@ -248,8 +232,15 @@ function q42(root) {
   draw();
 }
 
-const REGISTRY = { q41, q42 };
+const REGISTRY = { ...RHOMBUS, q41, q42 };
 const TITLES = { q42: "Q42(b)" };
+
+/** Every tool of this paper, for the tools page (tools.html). */
+export const TOOLS = [
+  ...RHOMBUS_TOOLS.map((t) => ({ ...t, mark: "rhombus" })),
+  { id: "q41", title: "Shopping: enough money, and lucky draw attempts", mark: "diamond" },
+  { id: "q42", title: "Candy packs for 320 guests at the lowest cost", mark: "diamond", label: "Q42(b)" },
+];
 
 export function hasGraphic(id) {
   return Boolean(REGISTRY[id]);
