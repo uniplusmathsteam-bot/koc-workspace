@@ -5,7 +5,7 @@
  * Line kinds: m() display maths, t() text with $inline$ maths (\$ is a dollar
  * sign, **bold**, [[key|words]] links plain words), h() part label, note()
  * teacher margin note, nl() number line, tree() tree diagram, table() table of
- * outcomes. m and t take an optional short side reason. align() hangs "= …"
+ * outcomes, fig() drawn figure (charts from engine/figures.js). m and t take an optional short side reason. align() hangs "= …"
  * lines under the line above. See docs/02-book-format.md for every field.
  */
 
@@ -16,6 +16,13 @@ export const note = (note) => ({ note });
 export const nl = (spec) => ({ nl: spec });
 export const tree = (spec) => ({ tree: spec });
 export const table = (spec) => ({ table: spec });
+/**
+ * A drawing: `svg` is SVG markup in a `w` × `h` box of page points. `fixed: true` keeps it at
+ * page scale because it sits on something printed (graph paper, a circle to complete);
+ * `over: true` lays it over the figure step before it, so a chart can build up in steps.
+ * `text` is what the PDF export prints for it.
+ */
+export const fig = (spec) => ({ fig: spec });
 
 /** Tree branches where every stage has the same choices: grow(["H", "T"], ["1", "2"]). */
 export const grow = (...stages) => (stages.length ? stages[0].map((s) => (stages.length > 1 ? [s, grow(...stages.slice(1))] : s)) : []);

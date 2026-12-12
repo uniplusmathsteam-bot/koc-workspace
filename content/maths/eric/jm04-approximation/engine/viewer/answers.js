@@ -35,9 +35,9 @@ export function answerSize() {
   return SIZE;
 }
 
-/** Answers on a printed grid keep their cells, so they stay fitted at every size. */
+/** Answers on a printed grid or figure keep their place, so they stay fitted at every size. */
 function flowable(sol) {
-  return !sol.boxes.some((b) => b.steps.some((s) => s.table?.at));
+  return !sol.boxes.some((b) => b.steps.some((s) => s.table?.at || s.fig?.fixed));
 }
 
 /**
@@ -138,6 +138,7 @@ function unwrapClasses(s) {
 /** Readable plain text for the PDF export. */
 function plain(step) {
   if (step.tree) return `Possible outcomes: ${treeNodes(step.tree).leaves.join("; ")}`;
+  if (step.fig) return step.fig.text ?? "(figure)";
   if (step.table) return step.table.rows.map((row) => row.filter((v) => v != null && v !== "").join(" | ")).join("; ");
   let s = unwrapClasses(step.m ?? step.t ?? step.note ?? "").replace(/\[\[[\w-]+\|/g, "").replace(/\]\]/g, "");
   if (step.t || step.note) s = s.replace(/\\\$/g, "\u0001").replace(/\$/g, "").replace(/\u0001/g, "$").replace(/\*\*/g, "");
@@ -300,6 +301,14 @@ function tableHTML(spec) {
   return `<div class="tb">${topCap}${leftCap}<table class="tbl">${body}</table></div>`;
 }
 
+/** A drawn figure. On printed paper (`fixed`) it stays at page scale; otherwise it follows the answer's type size. */
+function figHTML(spec) {
+  const size = spec.fixed
+    ? `width:${spec.w}px;height:${spec.h}px`
+    : `width:calc(${spec.w}px * var(--k));height:calc(${spec.h}px * var(--k))`;
+  return `<svg class="figsvg" viewBox="0 0 ${spec.w} ${spec.h}" style="${size}" font-family='${SERIF}' font-size="10" fill="#111">${spec.svg}</svg>`;
+}
+
 const cache = new WeakMap();
 
 /** Pieces of one equation, split before each top-level "=" so a narrow column can wrap there. */
@@ -334,14 +343,14 @@ function stepHTML(step, id, i, wrap = false) {
         : `<span class="lx${lk}">${kx(`\\displaystyle ${step.m}`)}</span>`;
     } else if (step.t != null) body = `<span class="lx${lk}">${inline(step.t)}</span>`;
     else if (step.note != null) body = `<span class="lx${lk}">${inline(step.note)}</span>`;
-    else if (step.tree || step.table) {
-      body = step.tree ? treeSvg(step.tree) : tableHTML(step.table);
+    else if (step.tree || step.table || step.fig) {
+      body = step.tree ? treeSvg(step.tree) : step.table ? tableHTML(step.table) : figHTML(step.fig);
       if (lk) body = `<span class="lx${lk}">${body}</span>`;
     } else body = nlSvg(step.nl);
     if (step.r) body += `<span class="rs">${esc(step.r)}</span>`;
     if (!wrap) cache.set(step, body);
   }
-  const kind = step.m != null ? "m" : step.t != null ? "t" : step.note != null ? "note" : step.tree ? "tree" : step.table ? "table" : "nl";
+  const kind = step.m != null ? "m" : step.t != null ? "t" : step.note != null ? "note" : step.tree ? "tree" : step.table ? "table" : step.fig ? (step.fig.over ? "fig over" : "fig") : "nl";
   return `<div class="ln ${kind}" data-q="${id}" data-i="${i}" data-plain="${esc(plain(step))}">${body}</div>`;
 }
 

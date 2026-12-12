@@ -311,6 +311,17 @@ i.baseline { display: inline-block; width: 0; height: 0; }
 .tbl td.hl, .tc.hl { background: #c6efce; }
 .tbl td.x, .tc.x { background: linear-gradient(to bottom right, transparent calc(50% - 0.8px), #111 calc(50% - 0.4px), #111 calc(50% + 0.4px), transparent calc(50% + 0.8px)); }
 .tbl td.u > span, .tc.u > span { text-decoration: underline; }
+/* Drawn figures. A chart on printed graph paper builds up in layers (.over) on the first layer's box. */
+.ln.fig { padding: 0.15em 0 0.1em; }
+.figsvg { display: block; overflow: visible; }
+.figsvg text { paint-order: stroke; stroke: #fff; stroke-width: 2.4px; stroke-linejoin: round; }
+.ln.fig.over { position: absolute; left: 0; top: 0; padding: 0; }
+.abox:not(.bare) .ln.fig.over { left: calc(7px * var(--k)); top: calc(4px * var(--k)); padding: 0.15em 0 0.1em; }
+.ln.fig.hid::before { left: 0; right: 0; top: 0; bottom: 0; border-radius: 0; background: rgba(236, 232, 225, 0.55); }
+.ln.fig.over.hid:not(.next)::before { display: none; }
+.ln.fig.hid.next::before {
+  background: repeating-linear-gradient(135deg, rgba(253, 227, 223, 0.5) 0 6px, rgba(251, 210, 204, 0.5) 6px 12px);
+}
 .abox.bare { padding: 0; border: none; outline: none; background: transparent; }
 .abox.bare .ln { padding: 0; }
 .tbo { position: relative; }

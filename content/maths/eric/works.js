@@ -5,13 +5,13 @@ KOC.works('maths', 'eric', [
     title: 'JM04 Approximation and Estimation — solution ebook',
     type: 'interactive',
     chapter: 'S1 JM04',
-    submitted: '2026-11-27',
+    submitted: '2026-12-12',
     status: 'pending',
     tags: ['Interactive', 'Approximation', 'S1'],
     elements: ['gold', 'wood'],
     cover: 'content/maths/eric/covers/jm04.svg',
     src: 'content/maths/eric/jm04-approximation/index.html',
-    notes: 'Form 1 notes for Approximation and Estimation, papers A and B. Every question has a step solution, and each diamond question has an interactive graphic.'
+    notes: 'Form 1 notes for Approximation and Estimation, papers A and B. Step solutions, review labels, a tools page, and an interactive graphic for every green-rhombus question.'
   },
   {
     id: 'jm24-law-of-indices-concept',
