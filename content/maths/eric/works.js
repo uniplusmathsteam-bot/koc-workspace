@@ -1,6 +1,19 @@
 /* Eric · Maths KOC — submissions. */
 KOC.works('maths', 'eric', [
   {
+    id: 'jm06-statistics',
+    title: 'JM06 Statistics I — solution ebook',
+    type: 'interactive',
+    chapter: 'S1 JM06',
+    submitted: '2026-12-12',
+    status: 'pending',
+    tags: ['Interactive', 'Statistics', 'S1'],
+    elements: ['gold', 'wood'],
+    cover: 'content/maths/eric/covers/jm06.svg',
+    src: 'content/maths/eric/jm06-statistics/index.html',
+    notes: 'Form 1 notes for Statistics I, papers A and B. Step solutions, review labels, a tools page, and an interactive graphic for every green-rhombus question.'
+  },
+  {
     id: 'jm04-approximation',
     title: 'JM04 Approximation and Estimation — solution ebook',
     type: 'interactive',

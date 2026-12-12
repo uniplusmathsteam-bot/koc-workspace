@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" type="image/png" href="assets/icon-180.png">
+  <meta name="theme-color" content="#163a86">
+  <title>Interactive Tools</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="engine/styles.css">
+  <style>
+    /* The reader locks the page to one screen; this page scrolls. */
+    html, body { height: auto; min-height: 100%; overflow: auto; touch-action: auto; background: #f3efe6; }
+    .tp-head { background: var(--ink); color: #fff; padding: 16px 24px 14px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .tp-head h1 { margin: 0; font-size: 21px; }
+    .tp-head p { margin: 3px 0 0; opacity: 0.82; font-size: 13px; }
+    .tp-head nav { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+    .tp-head nav a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.45); }
+    .tp-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; padding: 18px 24px 40px; max-width: 1120px; margin: 0 auto; align-items: start; }
+    .tp-list { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: #fff; border: 1px solid #e4dccd; border-radius: 14px; padding: 10px; }
+    .tp-list h2 { margin: 10px 8px 6px; font-size: 13px; color: #5b6170; letter-spacing: 0.02em; }
+    .tp-list h2:first-child { margin-top: 4px; }
+    .tp-item { display: grid; grid-template-columns: 16px 58px 1fr; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; color: #1f2a3d; text-decoration: none; font-size: 13.5px; line-height: 1.3; }
+    .tp-item:hover { background: #f4f1ea; }
+    .tp-item.on { background: var(--ink); color: #fff; }
+    .tp-item b { font-variant-numeric: tabular-nums; }
+    .tp-mark { width: 11px; height: 11px; transform: rotate(45deg); border-radius: 2px; justify-self: center; }
+    .tp-mark.rhombus { background: #1d8a4a; }
+    .tp-mark.diamond { background: #3b7ddd; }
+    .tp-item.on .tp-mark { box-shadow: 0 0 0 2px #fff; }
+    .tp-key { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 8px 4px; padding-top: 10px; border-top: 1px solid #ece4d6; font-size: 12px; color: #5b6170; }
+    .tp-key span { display: inline-flex; align-items: center; gap: 7px; }
+    .tp-stage { background: #fff; border: 1px solid #e4dccd; border-radius: 14px; padding: 14px 18px 22px; max-width: 720px; min-height: 320px; }
+    .tp-stage .katex { font-size: 1.1em; }
+    .tp-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 10px; }
+    .tp-title h2 { margin: 0; font-size: 17px; color: var(--ink); }
+    .tp-title a { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--ink); text-decoration: none; padding: 6px 10px; border: 1px solid #d5d9e2; border-radius: 10px; }
+    .tp-hint { color: #5b6170; font-size: 14px; padding: 30px 6px; }
+    @media (max-width: 860px) {
+      .tp-wrap { grid-template-columns: 1fr; padding: 12px; }
+      .tp-list { position: static; max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="tp-head">
+    <div>
+      <h1>Interactive Tools</h1>
+      <p>S1 JM06 Statistics I: one tool for every marked question.</p>
+    </div>
+    <nav>
+      <a href="index.html">Library</a>
+      <a href="reader.html?book=jm06a">JM06 (A)</a>
+      <a href="reader.html?book=jm06b">JM06 (B)</a>
+    </nav>
+  </header>
+  <div class="tp-wrap">
+    <aside class="tp-list" id="list"></aside>
+    <main class="tp-stage">
+      <div class="tp-title" id="title"></div>
+      <div id="stage"><p class="tp-hint">Choose a question on the left.</p></div>
+    </main>
+  </div>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script type="module">
+    import * as statsA from "./books/jm06a/widgets.js";
+    import * as statsB from "./books/jm06b/widgets.js";
+
+    const PAPERS = [
+      { id: "jm06a", name: "JM06 (A)", lib: statsA },
+      { id: "jm06b", name: "JM06 (B)", lib: statsB },
+    ];
+    const list = document.getElementById("list");
+    const stage = document.getElementById("stage");
+    const title = document.getElementById("title");
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const label = (tool) => tool.label || `Q${tool.id.slice(1)}`;
+
+    const links = new Map();
+    for (const paper of PAPERS) {
+      list.append(el("h2", "", `${paper.name}: ${paper.lib.TOOLS.length} tools`));
+      for (const tool of paper.lib.TOOLS) {
+        const a = el("a", "tp-item");
+        a.href = `#${paper.id}/${tool.id}`;
+        a.append(el("i", `tp-mark ${tool.mark}`), el("b", "", label(tool)), el("span", "", tool.title));
+        links.set(`${paper.id}/${tool.id}`, a);
+        list.append(a);
+      }
+    }
+    const key = el("div", "tp-key");
+    const k1 = el("span");
+    k1.append(el("i", "tp-mark rhombus"), "green rhombus question");
+    const k2 = el("span");
+    k2.append(el("i", "tp-mark diamond"), "challenging question");
+    key.append(k1, k2);
+    list.append(key);
+
+    function open() {
+      const route = location.hash.slice(1) || `${PAPERS[0].id}/${PAPERS[0].lib.TOOLS[0].id}`;
+      const [paperId, toolId] = route.split("/");
+      const paper = PAPERS.find((p) => p.id === paperId);
+      const tool = paper?.lib.TOOLS.find((t) => t.id === toolId);
+      links.forEach((a, k) => a.classList.toggle("on", k === route));
+      if (!tool) {
+        title.replaceChildren();
+        stage.replaceChildren(el("p", "tp-hint", "Choose a question on the left."));
+        return;
+      }
+      const book = el("a", "", "Open the ebook");
+      book.href = `reader.html?book=${paper.id}`;
+      title.replaceChildren(el("i", `tp-mark ${tool.mark}`), el("h2", "", `${paper.name} ${label(tool)}: ${tool.title}`), book);
+      stage.replaceChildren();
+      paper.lib.mountGraphic(tool.id, stage);
+      document.title = `${paper.name} ${label(tool)} · Interactive Tools`;
+      try { localStorage.setItem("jm06-tools-last", route); } catch { /* private mode */ }
+    }
+    window.addEventListener("hashchange", open);
+    if (!location.hash) {
+      let last = null;
+      try { last = localStorage.getItem("jm06-tools-last"); } catch { /* private mode */ }
+      if (last && links.has(last)) history.replaceState(null, "", `#${last}`);
+    }
+    open();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

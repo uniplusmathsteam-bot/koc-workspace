@@ -1,0 +1,90 @@
+{
+  "id": "jm06b",
+  "form": "S1",
+  "code": "JM06 (B)",
+  "title": "Statistics I",
+  "topic": "Statistics",
+  "year": 2026,
+  "status": "draft",
+  "storage": "jm06b",
+  "answerScale": 0.85,
+  "source": {
+    "que": "source/S1 JM06 (B) - Statistics I[QUE made].pdf",
+    "ans": "source/S1 JM06 (B) - Statistics I[ANS].pdf",
+    "ansPageOffset": 0
+  },
+  "sections": [
+    { "id": "data", "label": "Data and tables" },
+    { "id": "charts", "label": "Charts" },
+    { "id": "further", "label": "Further" }
+  ],
+  "continuation": {
+    "top": 96,
+    "x": 48,
+    "width": 499,
+    "bottom": 812
+  },
+  "extract": {
+    "zoom": 3,
+    "regionX": [66, 546],
+    "footer": 822,
+    "questions": [
+      { "id": "q1", "page": 1, "label": "1", "section": "data" },
+      { "id": "q2", "page": 1, "label": "2", "section": "data" },
+      { "id": "q3", "page": 2, "label": "3", "section": "data" },
+      { "id": "q4", "page": 2, "label": "4", "section": "data" },
+      { "id": "q5", "page": 2, "label": "5", "section": "charts" },
+      { "id": "q6", "page": 3, "label": "6", "section": "charts" },
+      { "id": "q7", "page": 3, "label": "7", "section": "charts" },
+      { "id": "q8", "page": 4, "label": "8", "section": "charts" },
+      { "id": "q9", "page": 4, "label": "9", "section": "charts" },
+      { "id": "q9p", "page": 4, "label": "9 (pie chart)", "section": "charts" },
+      { "id": "q10", "page": 5, "label": "10", "section": "charts" },
+      { "id": "q11", "page": 5, "label": "11", "section": "charts" },
+      { "id": "q12", "page": 6, "label": "12", "section": "further" },
+      { "id": "q13", "page": 7, "label": "13", "section": "further" },
+      { "id": "q14", "page": 7, "label": "14", "section": "further" },
+      { "id": "q15", "page": 8, "label": "15", "section": "further" },
+      { "id": "q16", "page": 8, "label": "16", "section": "further" }
+    ],
+    "anchors": {},
+    "fixedAnchors": {
+      "q1": [215.3, 229.6],
+      "q2": [500.0, 513.3],
+      "q3": [78.1, 91.5],
+      "q4": [378.9, 393.2],
+      "q5": [569.8, 583.1],
+      "q6": [83.0, 96.3],
+      "q7": [403.6, 416.9],
+      "q8": [82.3, 95.6],
+      "q9": [411.5, 424.8],
+      "q9p": [591.5, 604.8],
+      "q10": [81.5, 94.8],
+      "q11": [393.5, 406.8],
+      "q12": [83.0, 96.3],
+      "q13": [80.9, 94.2],
+      "q14": [385.5, 398.8],
+      "q15": [77.3, 90.6],
+      "q16": [400.5, 413.8]
+    },
+    "overrides": {
+      "q1": { "region": [478, 239, 595, 482] },
+      "q2": { "region": [59, 626, 566, 720] },
+      "q3": { "region": [63, 224, 546, 372] },
+      "q4": { "region": [60, 490, 284, 564], "space": 38 },
+      "q5": { "region": [63, 642, 360, 806] },
+      "q6": { "region": [62, 190, 372, 392] },
+      "q7": { "region": [61, 520, 408, 700], "space": 170 },
+      "q8": { "region": [63, 190, 546, 404], "space": 30 },
+      "q9": { "region": [173, 503, 440, 577] },
+      "q9p": { "region": [117.4, 653.1, 330, 806.1] },
+      "q10": { "region": [59, 172, 322, 386], "space": 20 },
+      "q11": { "region": [63, 500, 388, 806], "space": 42 },
+      "q12": { "region": [60, 474, 566, 700] },
+      "q13": { "region": [61, 152, 356, 380], "space": 64 },
+      "q14": { "region": [68, 548, 566, 780] },
+      "q15": { "region": [62, 222, 566, 394], "space": 22 },
+      "q16": { "region": [93.6, 528.8, 360, 791.8] }
+    }
+  }
+}
