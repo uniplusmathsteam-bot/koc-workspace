@@ -20,10 +20,13 @@
   const LEAF3D_CROP = { x: 36, y: 0, w: 650, h: 560 };
   const leaf3d = new Image();
   let leaf3dReady = false;
-  const leafShapes = {};
+  let leaf3dFailed = false;
   leaf3d.onload = () => {
-    try { buildLeafShapes(); } catch (err) { /* image still draws without a mask */ }
     leaf3dReady = true;
+    if (typeof paint === 'function') paint();
+  };
+  leaf3d.onerror = () => {
+    leaf3dFailed = true;
     if (typeof paint === 'function') paint();
   };
   leaf3d.src = LEAF3D_URL;
@@ -117,16 +120,15 @@
     });
     return { x: lx, y: ly, w: w, h: h };
   }
-  function sample(pts, x) {
-    if (x <= pts[0][0]) return pts[0][1];
-    for (let i = 1; i < pts.length; i++) {
-      if (x <= pts[i][0]) {
-        const u = (x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]);
-        const s = u * u * (3 - 2 * u);
-        return lerp(pts[i - 1][1], pts[i][1], s);
-      }
+  function pointInPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1];
+      const xj = poly[j][0], yj = poly[j][1];
+      const hit = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+      if (hit) inside = !inside;
     }
-    return pts[pts.length - 1][1];
+    return inside;
   }
   function polyPoint(pts, u) {
     let total = 0;
@@ -323,9 +325,18 @@
       oneLeaf(ctx, cx, soil - stem * pair[1], pair[0], len, opt, !!(opt.purple && i === 2));
     });
   }
+  function fitText(ctx, str, cx, y, maxW, maxSize, minSize, opt) {
+    let sz = maxSize;
+    ctx.font = (opt.weight || '600') + ' ' + sz + 'px ' + FONT;
+    while (sz > minSize && ctx.measureText(str).width > maxW) {
+      sz -= 1;
+      ctx.font = (opt.weight || '600') + ' ' + sz + 'px ' + FONT;
+    }
+    text(ctx, str, cx, y, Object.assign({}, opt, { size: sz }));
+  }
   function drawMinerals(ctx, w, h, focus) {
     const items = focus ? MINERALS.filter(item => item.id === focus) : MINERALS;
-    const cols = items.length === 1 ? 1 : (w < 520 ? 2 : 4);
+    const cols = items.length === 1 ? 1 : (w < 540 ? 2 : 4);
     const rows = Math.ceil(items.length / cols);
     const gap = 10;
     const cw = (w - 16 - gap * (cols - 1)) / cols;
@@ -337,42 +348,44 @@
       const y = 8 + r * (ch + gap);
       const on = item.id === focus;
       roundRect(ctx, x, y, cw, ch, 12);
-      fillStroke(ctx, on ? '#f3f9ff' : 'rgba(255,255,255,0.55)', on ? BLUE : '#e1ebe6', on ? 2.5 : 1);
-      text(ctx, item.symbol, x + 16, y + (on ? 28 : 16), { size: on ? 22 : 16, weight: '700', color: on ? BLUE : INK });
-      text(ctx, item.zhName, x + cw - 16, y + (on ? 28 : 16), { align: 'right', size: on ? 18 : 13, color: TEAL });
-      drawPlant(ctx, x + 12, y + (on ? 36 : 24), cw - 24, ch - (on ? 78 : 58), item.opt);
-      text(ctx, item.symptom, x + cw / 2, y + ch - (on ? 22 : 14), { align: 'center', size: on ? 16 : 12, weight: '700', color: on ? BLUE : INK });
-      hot({ id: item.id, x: x, y: y, w: cw, h: ch });
+      fillStroke(ctx, on ? '#f3f9ff' : 'rgba(255,255,255,0.65)', on ? BLUE : '#e1ebe6', on ? 2.5 : 1);
+      text(ctx, item.symbol, x + 14, y + (on ? 26 : 18), { size: on ? 22 : 16, weight: '700', color: on ? BLUE : INK });
+      text(ctx, item.zhName, x + cw - 14, y + (on ? 26 : 18), { align: 'right', size: on ? 18 : 13, color: TEAL });
+      drawPlant(ctx, x + 10, y + (on ? 38 : 26), cw - 20, ch - (on ? 92 : 72), item.opt);
+      fitText(ctx, item.symptomEn, x + cw / 2, y + ch - (on ? 34 : 26), cw - 12, on ? 15 : 12, 9, { align: 'center', weight: '700', color: on ? BLUE : INK });
+      fitText(ctx, item.symptomZh, x + cw / 2, y + ch - (on ? 16 : 11), cw - 12, on ? 14 : 11, 9, { align: 'center', weight: '600', color: TEAL });
+      hot({ id: on ? '__all__' : item.id, x: x, y: y, w: cw, h: ch });
     });
   }
 
   function drawFlask(ctx, x, y, w, h, spec, time, focus) {
-    const cx = x + Math.min(118, w * 0.36);
-    const rim = y + h * 0.28;
+    const cx = x + Math.min(106, w * 0.36);
+    const rim = y + h * 0.34;
     const shoulder = rim + h * 0.055;
-    const base = y + h * 0.7;
-    const neck = 16;
-    const half = Math.min(72, w * 0.24);
-    const solY = shoulder + (base - shoulder) * 0.46;
-    const leafY = y + h * 0.1;
+    const base = y + h * 0.72;
+    const neck = 15;
+    const half = Math.min(64, w * 0.22);
+    const solY = shoulder + (base - shoulder) * 0.44;
+    const leafY = y + h * 0.17;
     const airColor = focus === 'air' ? BLUE : INK;
     const foilColor = focus === 'foil' ? BLUE : INK;
     const solColor = focus === 'solutions' ? BLUE : INK;
+    text(ctx, spec.setup + ' ' + spec.setupZh, x + w / 2, y + 14, { align: 'center', size: 13, weight: '700', color: INK });
     ctx.strokeStyle = '#2c3a36';
     ctx.lineWidth = 1.7;
     ctx.beginPath();
-    [-12, -4, 4, 12].forEach(dx => {
+    [-11, -4, 4, 11].forEach(dx => {
       ctx.moveTo(cx + dx, leafY + 6);
       ctx.lineTo(cx + dx * 0.35, solY + 18);
     });
     ctx.stroke();
-    [-0.9, -0.35, 0.4, 1.05].forEach((rot, i) => oneLeaf(ctx, cx, leafY + 8, rot, 22 + (i % 2) * 6, {}, false));
+    [-0.9, -0.35, 0.4, 1.05].forEach((rot, i) => oneLeaf(ctx, cx, leafY + 8, rot, 20 + (i % 2) * 5, {}, false));
     ctx.beginPath();
     ctx.moveTo(cx - neck, rim);
     ctx.lineTo(cx - neck, shoulder);
     ctx.lineTo(cx - half, base - 6);
-    ctx.quadraticCurveTo(cx - half, base + 12, cx, base + 14);
-    ctx.quadraticCurveTo(cx + half, base + 12, cx + half, base - 6);
+    ctx.quadraticCurveTo(cx - half, base + 10, cx, base + 12);
+    ctx.quadraticCurveTo(cx + half, base + 10, cx + half, base - 6);
     ctx.lineTo(cx + neck, shoulder);
     ctx.lineTo(cx + neck, rim);
     ctx.fillStyle = '#fff';
@@ -390,8 +403,8 @@
     ctx.moveTo(cx - neck, rim);
     ctx.lineTo(cx - neck, shoulder);
     ctx.lineTo(cx - half, base - 6);
-    ctx.quadraticCurveTo(cx - half, base + 12, cx, base + 14);
-    ctx.quadraticCurveTo(cx + half, base + 12, cx + half, base - 6);
+    ctx.quadraticCurveTo(cx - half, base + 10, cx, base + 12);
+    ctx.quadraticCurveTo(cx + half, base + 10, cx + half, base - 6);
     ctx.lineTo(cx + neck, shoulder);
     ctx.lineTo(cx + neck, rim);
     ctx.strokeStyle = focus === 'foil' ? BLUE : '#2c3a36';
@@ -400,7 +413,7 @@
     ctx.strokeStyle = '#2c3a36';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    [-12, -4, 4, 12].forEach(dx => {
+    [-11, -4, 4, 11].forEach(dx => {
       ctx.moveTo(cx + dx * 0.55, shoulder + 1);
       ctx.lineTo(cx + dx * 0.35, solY + 8);
     });
@@ -408,7 +421,7 @@
     ctx.fillStyle = '#f7f4ee';
     ctx.strokeStyle = '#8d877c';
     ctx.lineWidth = 1.2;
-    [[-16, 0, 18, 11], [0, -4, 20, 12], [14, 1, 16, 10], [-2, 6, 24, 9]].forEach(p => {
+    [[-14, 0, 16, 10], [0, -4, 18, 11], [13, 1, 15, 9], [-2, 6, 22, 8]].forEach(p => {
       ctx.beginPath();
       ctx.ellipse(cx + p[0], rim + p[1], p[2], p[3], 0, 0, Math.PI * 2);
       ctx.fill();
@@ -416,10 +429,10 @@
     });
     ctx.strokeStyle = '#2c3a36';
     ctx.lineWidth = 1.3;
-    [[-8, 16], [0, 28], [9, 18]].forEach(p => {
+    [[-8, 14], [0, 24], [9, 16]].forEach(p => {
       const x0 = cx + p[0];
       const y0 = solY + 4;
-      const x1 = cx + p[0] * 1.8;
+      const x1 = cx + p[0] * 1.7;
       const y1 = y0 + p[1];
       ctx.beginPath();
       ctx.moveTo(x0, y0);
@@ -431,28 +444,31 @@
         const py = y0 + (y1 - y0) * t;
         ctx.beginPath();
         ctx.moveTo(px, py);
-        ctx.lineTo(px + (i % 2 ? 6 : -6), py + 2);
+        ctx.lineTo(px + (i % 2 ? 5 : -5), py + 2);
         ctx.stroke();
       }
     });
-    const tubeX = cx - neck + 6;
+    const tubeX = cx - neck + 5;
+    const tubeStartX = Math.max(x + 8, tubeX - 32);
     ctx.strokeStyle = airColor;
     ctx.lineWidth = focus === 'air' ? 3 : 1.8;
     ctx.beginPath();
-    ctx.moveTo(x + 18, rim - 18);
-    ctx.lineTo(tubeX, rim - 18);
+    ctx.moveTo(tubeStartX, rim - 16);
+    ctx.lineTo(tubeX, rim - 16);
     ctx.lineTo(tubeX, solY + 22);
     ctx.stroke();
-    arrow(ctx, x + 36, rim - 18, x + 16, rim - 18, airColor, focus === 'air' ? 2.4 : 1.6, 8);
-    for (let i = 0; i < 5; i++) {
-      const p = ((time * 0.35) + i / 5) % 1;
+    arrow(ctx, tubeStartX - 2, rim - 16, tubeStartX + 20, rim - 16, airColor, focus === 'air' ? 2.4 : 1.7, 7);
+    const bubbleSpan = Math.max(10, Math.min(20, base - solY - 6));
+    for (let i = 0; i < 4; i++) {
+      const p = ((time * 0.45) + i / 4) % 1;
       ctx.beginPath();
       ctx.strokeStyle = airColor;
       ctx.lineWidth = 1.2;
-      ctx.arc(tubeX + 8, solY + 16 - p * (solY - shoulder) * 0.7, 2.4, 0, Math.PI * 2);
+      ctx.arc(tubeX + 6 + (i % 2) * 3, solY + 20 - p * bubbleSpan, 2.2, 0, Math.PI * 2);
       ctx.stroke();
     }
-    const lx = cx + half + 8;
+    const lx = cx + half + 6;
+    const rightSpace = Math.max(36, x + w - lx - 6);
     function lead(y1, y2) {
       ctx.strokeStyle = '#2c3a36';
       ctx.lineWidth = 1;
@@ -462,46 +478,39 @@
       ctx.stroke();
     }
     function cap(label, zh, yy, color) {
-      text(ctx, label, lx + 4, yy, { size: 12, weight: '700', color: color || INK });
-      text(ctx, zh, lx + 4, yy + 14, { size: 11, color: TEAL });
+      fitText(ctx, label, lx + 3, yy, rightSpace, 12, 9, { weight: '700', color: color || INK });
+      fitText(ctx, zh, lx + 3, yy + 13, rightSpace, 11, 9, { weight: '600', color: TEAL });
     }
-    text(ctx, 'air', x + 4, rim - 34, { size: 12, weight: '700', color: airColor });
-    text(ctx, '空氣', x + 4, rim - 20, { size: 11, color: TEAL });
+    text(ctx, 'air', tubeStartX, rim - 42, { size: 12, weight: '700', color: airColor });
+    text(ctx, '空氣', tubeStartX, rim - 28, { size: 11, color: TEAL });
     if (spec.full) {
       lead(leafY + 4, leafY + 4);
       cap('seedling', '幼苗', leafY - 2);
       lead(rim + 4, rim + 4);
       cap('cotton wool', '棉花', rim - 2);
       lead((shoulder + solY) / 2, (shoulder + solY) / 2);
-      cap('aluminium foil', '鋁箔', (shoulder + solY) / 2 - 6, foilColor);
-      lead(solY + 16, solY + 16);
-      cap('conical flask', '錐形瓶', solY + 10);
+      cap('aluminium foil', '鋁箔', (shoulder + solY) / 2 - 4, foilColor);
+      lead(solY + 18, solY + 18);
+      cap('conical flask', '錐形瓶', solY + 12);
     } else {
       lead((shoulder + solY) / 2, (shoulder + solY) / 2);
-      cap('aluminium foil', '鋁箔', (shoulder + solY) / 2 - 6, foilColor);
+      cap('aluminium foil', '鋁箔', (shoulder + solY) / 2 - 4, foilColor);
     }
-    ctx.font = '700 12px ' + FONT;
-    const solW = Math.max(ctx.measureText(spec.solution[0]).width, ctx.measureText(spec.solution[1]).width, ctx.measureText(spec.solutionZh).width);
-    const beside = lx + 8 + solW <= x + w - 2;
-    const solX = beside ? lx + 4 : cx;
-    const solAlign = beside ? 'left' : 'center';
-    const solTop = beside ? base - 8 : base + 28;
-    text(ctx, spec.solution[0], solX, solTop, { align: solAlign, size: 12, weight: '700', color: solColor });
-    text(ctx, spec.solution[1], solX, solTop + 16, { align: solAlign, size: 12, weight: '700', color: solColor });
-    text(ctx, spec.solutionZh, solX, solTop + 32, { align: solAlign, size: 11, color: TEAL });
+    const solTop = base + 28;
+    const solCenterX = x + w / 2;
+    fitText(ctx, spec.solution[0] + ' ' + spec.solution[1], solCenterX, solTop, w - 12, 12, 9, { align: 'center', weight: '700', color: solColor });
+    fitText(ctx, spec.solutionZh, solCenterX, solTop + 16, w - 12, 11, 9, { align: 'center', weight: '600', color: TEAL });
     ctx.strokeStyle = solColor;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(cx + 8, solY + 6);
-    ctx.lineTo(beside ? lx : cx + 10, solTop);
+    ctx.moveTo(cx, base + 8);
+    ctx.lineTo(cx, solTop - 9);
     ctx.stroke();
-    text(ctx, spec.setup, cx, base + (beside ? 36 : 78), { align: 'center', size: 14, weight: '700' });
-    text(ctx, spec.setupZh, cx, base + (beside ? 52 : 94), { align: 'center', size: 12, color: TEAL });
-    hot({ tag: 2, x: x, y: rim - 48, w: tubeX - x + 16, h: solY - rim + 80 });
+    hot({ tag: 2, x: x, y: rim - 50, w: tubeX - x + 18, h: solY - rim + 80 });
     hot({ tag: 1, x: cx - half, y: shoulder, w: half * 2, h: Math.max(18, solY - shoulder) });
-    hot({ tag: 1, x: lx, y: (shoulder + solY) / 2 - 16, w: Math.max(40, x + w - lx), h: 36 });
-    hot({ tag: 0, x: cx - half, y: solY, w: half * 2, h: base - solY + 16 });
-    hot({ tag: 0, x: lx, y: base - 20, w: Math.max(40, x + w - lx), h: 56 });
+    hot({ tag: 1, x: lx, y: (shoulder + solY) / 2 - 14, w: Math.max(40, x + w - lx), h: 34 });
+    hot({ tag: 0, x: cx - half, y: solY, w: half * 2, h: base - solY + 14 });
+    hot({ tag: 0, x: x, y: solTop - 10, w: w, h: 36 });
   }
   function drawExperiment(ctx, w, h, focus, time) {
     const gap = 8;
@@ -513,23 +522,23 @@
     setups.forEach((spec, i) => drawFlask(ctx, 6 + i * (colW + gap), 4, colW, h - 8, spec, time + i, focus));
   }
   function drawResult(ctx, w, h) {
-    const gap = 16;
+    const gap = 14;
     const colW = (w - 24 - gap) / 2;
     const cards = [
-      { setup: 'Set-up (1)', setupZh: '裝置 (1)', sol: 'Complete nutrient solution', solZh: '完全培養液', result: 'Normal growth, green leaves', resultZh: '生長正常，葉片綠色', opt: {} },
-      { setup: 'Set-up (2)', setupZh: '裝置 (2)', sol: 'All nutrients but no nitrate', solZh: '全部養分，但沒有硝酸鹽', result: 'Poor growth, yellow leaves', resultZh: '生長不良，葉片變黃', opt: { short: true, yellow: true } }
+      { setup: 'Set-up (1) · Control', setupZh: '裝置 (1) · 對照組', sol: 'Complete nutrient solution', solZh: '完全培養液', result: 'Normal growth, green leaves', resultZh: '生長正常，葉片綠色', opt: {} },
+      { setup: 'Set-up (2) · No nitrate', setupZh: '裝置 (2) · 缺乏硝酸鹽', sol: 'All nutrients but no nitrate', solZh: '全部養分，但沒有硝酸鹽', result: 'Poor growth, yellow leaves', resultZh: '生長不良，葉片變黃', opt: { short: true, yellow: true } }
     ];
     cards.forEach((card, i) => {
       const x = 12 + i * (colW + gap);
       roundRect(ctx, x, 8, colW, h - 16, 12);
       fillStroke(ctx, '#fff', i ? '#c6a15a' : '#7eaa86', 1.6);
-      text(ctx, card.setup, x + colW / 2, 28, { align: 'center', size: 16, weight: '700' });
-      text(ctx, card.setupZh, x + colW / 2, 48, { align: 'center', size: 13, color: TEAL });
-      drawPlant(ctx, x + 16, 58, colW - 32, h - 150, card.opt);
-      text(ctx, card.result, x + colW / 2, h - 62, { align: 'center', size: 13, weight: '700', color: i ? '#8a6a20' : GREEN });
-      text(ctx, card.resultZh, x + colW / 2, h - 44, { align: 'center', size: 13, color: TEAL });
-      text(ctx, card.sol, x + colW / 2, h - 26, { align: 'center', size: 12, weight: '700' });
-      text(ctx, card.solZh, x + colW / 2, h - 10, { align: 'center', size: 12, color: TEAL });
+      fitText(ctx, card.setup, x + colW / 2, 26, colW - 14, 15, 11, { align: 'center', weight: '700', color: INK });
+      fitText(ctx, card.setupZh, x + colW / 2, 44, colW - 14, 12, 10, { align: 'center', weight: '600', color: TEAL });
+      drawPlant(ctx, x + 14, 52, colW - 28, Math.max(70, h - 154), card.opt);
+      fitText(ctx, card.result, x + colW / 2, h - 76, colW - 14, 13, 10, { align: 'center', weight: '700', color: i ? '#8a6a20' : GREEN });
+      fitText(ctx, card.resultZh, x + colW / 2, h - 59, colW - 14, 12, 10, { align: 'center', weight: '600', color: TEAL });
+      fitText(ctx, card.sol, x + colW / 2, h - 40, colW - 14, 12, 9, { align: 'center', weight: '700', color: INK });
+      fitText(ctx, card.solZh, x + colW / 2, h - 23, colW - 14, 11, 9, { align: 'center', weight: '600', color: TEAL });
     });
   }
 
@@ -702,213 +711,42 @@
     }
     return { bands: bands, x: x, y: y, w: w, h: h, vein: [vx, vy], pore: [poreX, poreY] };
   }
-  function buildLeafShapes() {
-    const mw = leaf3d.naturalWidth || leaf3d.width;
-    const mh = leaf3d.naturalHeight || leaf3d.height;
-    const scratch = document.createElement('canvas');
-    scratch.width = mw;
-    scratch.height = mh;
-    const sg = scratch.getContext('2d', { willReadFrequently: true });
-    sg.drawImage(leaf3d, 0, 0);
-    const src = sg.getImageData(0, 0, mw, mh).data;
-    const names = ['epidermis', 'spongy', 'palisade', 'xylem', 'phloem', 'guard', 'cuticle', 'stomata'];
-    const masks = {};
-    names.forEach(name => { masks[name] = new Uint8Array(mw * mh); });
-    function cream(r, g, b) {
-      return r > 185 && g > 145 && b > 90 && b < r + 5 && r > b + 8 && !(g > r + 10 && b < 150 && g > b + 30);
-    }
-    for (let y = 0; y < mh; y++) {
-      for (let x = 0; x < mw; x++) {
-        const p = (y * mw + x) * 4;
-        const r = src[p];
-        const g = src[p + 1];
-        const b = src[p + 2];
-        const i = y * mw + x;
-        if (x > 490 && x < 670 && y > 340 && y < 480 && b > 140 && b > r + 8 && b + 20 > g && r < 230 && g > 60) masks.phloem[i] = 1;
-        if (x > 490 && x < 670 && y > 285 && y < 395 && r > 130 && r > g + 18 && r > b + 12 && g < 200 && b < 180) masks.xylem[i] = 1;
-        if (x > 240 && x < 660 && y > 198 && y < 348 && g > 80 && g >= r && g > b - 5 && b < 190 && !(r > 230 && g > 210 && b > 150)) masks.palisade[i] = 1;
-        if (x > 240 && x < 520 && y > 345 && y < 500 && g > 70 && g + 5 >= r && g > b && b < 170 && !(r > 220 && g > 190 && b > 140 && b < r)) masks.spongy[i] = 1;
-        if (cream(r, g, b) && x > 240 && x < 670 && ((y > 118 && y < 205) || (y > 505 && y < 548))) masks.epidermis[i] = 1;
-        if (x > 300 && x < 520 && y > 490 && y < 548 && g > 70 && g > r && g > b && b < 170) masks.guard[i] = 1;
-      }
-    }
-    function grow(mask, steps, allow) {
-      let cur = mask;
-      for (let s = 0; s < steps; s++) {
-        const nxt = new Uint8Array(cur);
-        for (let y = 1; y < mh - 1; y++) {
-          for (let x = 1; x < mw - 1; x++) {
-            const i = y * mw + x;
-            if (nxt[i]) continue;
-            if (!(cur[i - 1] || cur[i + 1] || cur[i - mw] || cur[i + mw])) continue;
-            const p = i * 4;
-            if (allow(src[p], src[p + 1], src[p + 2])) nxt[i] = 1;
-          }
-        }
-        cur = nxt;
-      }
-      return cur;
-    }
-    masks.phloem = grow(masks.phloem, 3, (r, g, b) => {
-      if (r > 248 && g > 248 && b > 248) return false;
-      if (g > r + 30 && g > b + 20 && b < 170) return false;
-      if (r > g + 35 && r > b + 25 && g < 170) return false;
-      return b > 90;
-    });
-    masks.xylem = grow(masks.xylem, 2, (r, g, b) => {
-      if (r > 248 && g > 248 && b > 248) return false;
-      if (b > r + 15 && b > 150) return false;
-      if (g > r + 20 && g > b + 20 && r < 160) return false;
-      return r > 100;
-    });
-    for (let i = 0; i < mw * mh; i++) {
-      if (masks.phloem[i]) masks.xylem[i] = 0;
-      if (masks.guard[i]) masks.epidermis[i] = 0;
-      if (masks.xylem[i] || masks.phloem[i]) masks.spongy[i] = 0;
-    }
-    function solidify(mask, x0, y0, x1, y1, steps) {
-      let cur = mask;
-      x0 = Math.max(1, x0);
-      y0 = Math.max(1, y0);
-      x1 = Math.min(mw - 1, x1);
-      y1 = Math.min(mh - 1, y1);
-      for (let s = 0; s < steps; s++) {
-        const nxt = new Uint8Array(cur);
-        for (let y = y0; y < y1; y++) {
-          for (let x = x0; x < x1; x++) {
-            const i = y * mw + x;
-            if (cur[i] || cur[i - 1] || cur[i + 1] || cur[i - mw] || cur[i + mw]) nxt[i] = 1;
-          }
-        }
-        cur = nxt;
-      }
-      for (let s = 0; s < steps; s++) {
-        const nxt = new Uint8Array(mw * mh);
-        for (let y = y0; y < y1; y++) {
-          for (let x = x0; x < x1; x++) {
-            const i = y * mw + x;
-            if (cur[i] && cur[i - 1] && cur[i + 1] && cur[i - mw] && cur[i + mw]) nxt[i] = 1;
-          }
-        }
-        cur = nxt;
-      }
-      for (let i = 0; i < mask.length; i++) if (mask[i]) cur[i] = 1;
-      const seen = new Uint8Array(mw * mh);
-      const stack = [];
-      function push(x, y) {
-        if (x < x0 || y < y0 || x >= x1 || y >= y1) return;
-        const i = y * mw + x;
-        if (seen[i] || cur[i]) return;
-        seen[i] = 1;
-        stack.push(i);
-      }
-      for (let x = x0; x < x1; x++) { push(x, y0); push(x, y1 - 1); }
-      for (let y = y0; y < y1; y++) { push(x0, y); push(x1 - 1, y); }
-      while (stack.length) {
-        const i = stack.pop();
-        const x = i % mw;
-        const y = (i / mw) | 0;
-        push(x - 1, y);
-        push(x + 1, y);
-        push(x, y - 1);
-        push(x, y + 1);
-      }
-      for (let y = y0; y < y1; y++) {
-        for (let x = x0; x < x1; x++) {
-          if (!seen[y * mw + x]) cur[y * mw + x] = 1;
-        }
-      }
-      return cur;
-    }
-    masks.palisade = solidify(masks.palisade, 240, 190, 660, 355, 2);
-    masks.spongy = solidify(masks.spongy, 240, 340, 525, 505, 2);
-    masks.epidermis = solidify(masks.epidermis, 240, 115, 670, 210, 2);
-    masks.epidermis = solidify(masks.epidermis, 240, 500, 670, 552, 2);
-    {
-      let cur = masks.guard;
-      for (let s = 0; s < 2; s++) {
-        const nxt = new Uint8Array(cur);
-        for (let y = 490; y < 548; y++) {
-          for (let x = 300; x < 520; x++) {
-            const i = y * mw + x;
-            if (cur[i] || cur[i - 1] || cur[i + 1] || cur[i - mw] || cur[i + mw]) nxt[i] = 1;
-          }
-        }
-        cur = nxt;
-      }
-      masks.guard = cur;
-    }
-    for (let i = 0; i < mw * mh; i++) if (masks.guard[i]) masks.epidermis[i] = 0;
-    for (let x = 240; x < 670; x++) {
-      let count = 0;
-      for (let y = 110; y < 220 && count < 6; y++) {
-        if (masks.epidermis[y * mw + x]) { masks.cuticle[y * mw + x] = 1; count++; }
-      }
-      count = 0;
-      for (let y = 547; y > 500 && count < 5; y--) {
-        if (masks.epidermis[y * mw + x]) { masks.cuticle[y * mw + x] = 1; count++; }
-      }
-    }
-    for (let y = 528; y <= 546; y++) {
-      let runStart = -1;
-      for (let x = 340; x <= 470; x++) {
-        const p = (y * mw + x) * 4;
-        const white = src[p] > 235 && src[p + 1] > 235 && src[p + 2] > 230;
-        if (white && runStart < 0) runStart = x;
-        if ((!white || x === 470) && runStart >= 0) {
-          const end = white && x === 470 ? x : x - 1;
-          if (end - runStart + 1 >= 3 && end - runStart + 1 <= 26) {
-            for (let xx = runStart; xx <= end; xx++) masks.stomata[y * mw + xx] = 1;
-          }
-          runStart = -1;
-        }
-      }
-    }
-    for (let i = 0; i < mw * mh; i++) if (masks.stomata[i]) masks.guard[i] = 0;
-    names.forEach(name => {
-      const mask = masks[name];
-      let x0 = mw, y0 = mh, x1 = 0, y1 = 0, n = 0;
-      const edge = new Uint8Array(mw * mh);
-      for (let y = 1; y < mh - 1; y++) {
-        for (let x = 1; x < mw - 1; x++) {
-          const i = y * mw + x;
-          if (!mask[i]) continue;
-          n++;
-          if (x < x0) x0 = x;
-          if (y < y0) y0 = y;
-          if (x > x1) x1 = x;
-          if (y > y1) y1 = y;
-          if (!mask[i - 1] || !mask[i + 1] || !mask[i - mw] || !mask[i + mw]) edge[i] = 1;
-        }
-      }
-      if (!n) return;
-      const thick = new Uint8Array(edge);
-      for (let y = 1; y < mh - 1; y++) {
-        for (let x = 1; x < mw - 1; x++) {
-          const i = y * mw + x;
-          if (!mask[i]) continue;
-          if (edge[i] || edge[i - 1] || edge[i + 1] || edge[i - mw] || edge[i + mw]) thick[i] = 1;
-        }
-      }
-      const oc = document.createElement('canvas');
-      oc.width = mw;
-      oc.height = mh;
-      const og = oc.getContext('2d');
-      const out = og.createImageData(mw, mh);
-      const od = out.data;
-      for (let i = 0; i < mask.length; i++) {
-        if (!mask[i]) continue;
-        const p = i * 4;
-        od[p] = 23;
-        od[p + 1] = 110;
-        od[p + 2] = 170;
-        od[p + 3] = thick[i] ? 235 : 120;
-      }
-      og.putImageData(out, 0, 0);
-      leafShapes[name] = { mask: mask, canvas: oc, x0: x0, y0: y0, x1: x1, y1: y1, w: mw, h: mh };
-    });
-  }
+  const LEAF3D_POLYS = {
+    epidermis: [
+      [[248, 174], [545, 172], [656, 132], [656, 158], [545, 206], [248, 206]],
+      [[256, 513], [342, 513], [342, 544], [256, 544]],
+      [[424, 512], [528, 512], [638, 458], [638, 491], [528, 544], [424, 544]]
+    ],
+    spongy: [
+      [[254, 336], [498, 328], [468, 358], [460, 405], [472, 448], [518, 464], [568, 462], [645, 424], [645, 455], [565, 492], [520, 510], [426, 510], [428, 486], [352, 504], [342, 512], [256, 512]]
+    ],
+    palisade: [
+      [[248, 206], [545, 206], [652, 162], [648, 282], [538, 326], [252, 336]]
+    ],
+    xylem: [
+      [[505, 384], [512, 358], [518, 344], [650, 297], [652, 315], [638, 356], [520, 405], [505, 396]]
+    ],
+    phloem: [
+      [[508, 434], [520, 406], [642, 355], [640, 398], [522, 455], [508, 448]]
+    ],
+    guard: [
+      [[342, 515], [388, 492], [418, 488], [414, 502], [384, 520], [376, 540], [354, 545], [340, 534]],
+      [[394, 526], [418, 504], [434, 494], [438, 506], [425, 530], [420, 545], [398, 544], [392, 536]]
+    ],
+    cuticle: [
+      [[250, 170], [385, 130], [555, 126], [654, 125], [656, 134], [545, 172], [248, 174]],
+      [[256, 539], [344, 540], [344, 546], [256, 545]],
+      [[424, 540], [528, 540], [638, 487], [638, 493], [528, 546], [424, 546]]
+    ],
+    stomata: [
+      [[374, 526], [396, 516], [400, 536], [388, 548], [372, 546]]
+    ]
+  };
   function drawLeaf(ctx, w, h, focus) {
+    if (leaf3dFailed) {
+      paintLeaf(ctx, 14, 12, w - 28, h - 24, focus);
+      return;
+    }
     if (!leaf3dReady) {
       text(ctx, 'Loading the leaf…', w / 2, h / 2, { align: 'center', size: 16, color: TEAL });
       return;
@@ -924,56 +762,80 @@
     const dx = (w - dw) / 2;
     const dy = (h - dh) / 2;
     ctx.drawImage(leaf3d, crop.x, crop.y, crop.w, crop.h, dx, dy, dw, dh);
+    const toCanvas = (ix, iy) => [dx + (ix - crop.x) / crop.w * dw, dy + (iy - crop.y) / crop.h * dh];
     const zones = [
       { id: 'epidermis', en: 'Epidermis', zh: '表皮' },
-      { id: 'spongy', en: 'Spongy', zh: '海綿葉肉' },
-      { id: 'palisade', en: 'Palisade', zh: '柵狀葉肉' },
+      { id: 'spongy', en: 'Spongy mesophyll', zh: '海綿葉肉' },
+      { id: 'palisade', en: 'Palisade mesophyll', zh: '柵狀葉肉' },
       { id: 'xylem', en: 'Xylem', zh: '木質部' },
       { id: 'phloem', en: 'Phloem', zh: '韌皮部' },
       { id: 'guard', en: 'Guard cell', zh: '保衛細胞' },
       { id: 'cuticle', en: 'Cuticle', zh: '角質層' },
-      { id: 'stomata', en: 'Stoma', zh: '氣孔' }
+      { id: 'stomata', en: 'Stoma', zh: '氣孔', pad: 8 }
     ];
-    const mw = leaf3d.naturalWidth || leaf3d.width;
-    const mh = leaf3d.naturalHeight || leaf3d.height;
     let label = null;
     zones.forEach(zone => {
-      const shape = leafShapes[zone.id];
-      if (!shape) return;
-      const x = dx + (shape.x0 - crop.x) / crop.w * dw;
-      const y = dy + (shape.y0 - crop.y) / crop.h * dh;
-      const rw = (shape.x1 - shape.x0) / crop.w * dw;
-      const rh = (shape.y1 - shape.y0) / crop.h * dh;
+      const polys = LEAF3D_POLYS[zone.id];
+      if (!polys) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      const mapped = polys.map(poly => poly.map(p => {
+        const cp = toCanvas(p[0], p[1]);
+        if (cp[0] < minX) minX = cp[0];
+        if (cp[1] < minY) minY = cp[1];
+        if (cp[0] > maxX) maxX = cp[0];
+        if (cp[1] > maxY) maxY = cp[1];
+        return cp;
+      }));
+      const pad = zone.pad || 0;
       hot({
         id: zone.id,
-        x: x, y: y, w: rw, h: rh,
+        x: minX - pad, y: minY - pad, w: (maxX - minX) + pad * 2, h: (maxY - minY) + pad * 2,
         contains: (px, py) => {
-          const ix = Math.round(crop.x + (px - dx) / dw * crop.w);
-          const iy = Math.round(crop.y + (py - dy) / dh * crop.h);
-          if (ix < 0 || iy < 0 || ix >= mw || iy >= mh) return false;
-          return shape.mask[iy * mw + ix] === 1;
+          const ix = crop.x + (px - dx) / dw * crop.w;
+          const iy = crop.y + (py - dy) / dh * crop.h;
+          if (polys.some(poly => pointInPoly(ix, iy, poly))) return true;
+          if (zone.id === 'stomata') return Math.hypot(ix - 386, iy - 534) <= 16;
+          return false;
         }
       });
       if (focus === zone.id) {
-        ctx.drawImage(shape.canvas, crop.x, crop.y, crop.w, crop.h, dx, dy, dw, dh);
-        label = { en: zone.en, zh: zone.zh, x: x, y: y, w: rw, h: rh };
+        ctx.save();
+        mapped.forEach(poly => {
+          ctx.beginPath();
+          poly.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(23, 110, 170, 0.42)';
+          ctx.fill();
+          ctx.strokeStyle = BLUE;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+        });
+        ctx.restore();
+        label = { en: zone.en, zh: zone.zh, x: minX, y: minY, w: maxX - minX, h: maxY - minY, id: zone.id };
       }
     });
     if (label) {
-      const onRight = label.x + label.w / 2 > dx + dw * 0.62;
-      const bx = clamp(onRight ? label.x - 132 : label.x + label.w + 8, 8, w - 132);
-      const by = clamp(label.y + label.h / 2 - 18, 8, h - 48);
+      ctx.font = '700 12px ' + FONT;
+      const bw = Math.max(ctx.measureText(label.en).width, ctx.measureText(label.zh).width) + 14;
+      const bh = 38;
+      let bx, by;
+      if (label.id === 'cuticle') {
+        bx = clamp(label.x + label.w / 2 - bw / 2, 8, w - bw - 8);
+        by = clamp(label.y - bh - 10, 8, h - bh - 8);
+      } else if (label.id === 'stomata' || label.id === 'guard') {
+        bx = clamp(label.x - bw - 12, 8, w - bw - 8);
+        by = clamp(label.y + label.h / 2 - bh / 2, 8, h - bh - 8);
+      } else if (label.id === 'xylem' || label.id === 'phloem') {
+        bx = clamp(dx + 12, 8, w - bw - 8);
+        by = clamp(label.y + label.h / 2 - bh / 2, 8, h - bh - 8);
+      } else {
+        bx = clamp(dx + 12, 8, w - bw - 8);
+        by = clamp(label.y + label.h / 2 - bh / 2, 8, h - bh - 8);
+      }
       labelBox(ctx, bx, by, [label.en, label.zh], BLUE);
     }
   }
 
-  function gasBox(ctx, w, h) {
-    const L = Math.max(78, w * 0.18);
-    const R = Math.min(w - 28, L + Math.max(240, w * 0.62));
-    const T = 46;
-    const B = h - 18;
-    return { L: L, R: R, T: T, B: B, mid: (L + R) / 2 };
-  }
   function molecule(ctx, x, y, r, alpha) {
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -983,15 +845,15 @@
     ctx.fill();
     ctx.restore();
   }
-  function drawDissolve(ctx, pt, local) {
-    const c = pt(400, 505);
-    const rx = Math.abs(pt(455, 505)[0] - c[0]);
-    const ry = Math.abs(pt(400, 548)[1] - c[1]);
+  function drawDissolve(ctx, pt, local, w, h) {
+    const c = pt(398, 490);
+    const rx = Math.abs(pt(444, 490)[0] - c[0]);
+    const ry = Math.abs(pt(398, 526)[1] - c[1]);
     const onFilm = (angle) => [c[0] + Math.cos(angle) * rx, c[1] + Math.sin(angle) * ry];
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(c[0], c[1], rx, ry, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = '#3d8a78';
@@ -999,18 +861,24 @@
     ctx.beginPath();
     ctx.ellipse(c[0], c[1], rx, ry, 0, -1.05, 1.05);
     ctx.strokeStyle = 'rgba(64, 168, 214, 0.95)';
-    ctx.lineWidth = Math.max(7, rx * 0.22);
+    ctx.lineWidth = Math.max(6, rx * 0.22);
     ctx.stroke();
     ctx.restore();
-    text(ctx, 'water film 水膜', c[0] - rx - 122, c[1] - 16, { size: 12, weight: '700', color: BLUE });
-    const gases = [pt(470, 470), pt(505, 505), pt(455, 545), pt(520, 555)];
+    const lines = local > 0.32 ? ['water film 水膜', 'dissolve 溶解'] : ['water film 水膜'];
+    ctx.font = '700 12px ' + FONT;
+    const bw = Math.max.apply(null, lines.map(l => ctx.measureText(l).width)) + 14;
+    const bh = lines.length * 15 + 8;
+    const lx = clamp(c[0] + rx + 12, 8, w - bw - 8);
+    const ly = clamp(c[1] - ry - bh - 4, 34, h - bh - 24);
+    labelBox(ctx, lx, ly, lines, BLUE);
+    const gases = [pt(470, 470), pt(500, 505), pt(462, 540), pt(512, 550)];
     gases.forEach((gas, i) => {
       const t = clamp((local - i * 0.06) / 0.78, 0, 1);
       const angle = -0.85 + i * 0.45;
       const spot = onFilm(angle);
       if (t < 0.38) {
         const u = t / 0.38;
-        molecule(ctx, lerp(gas[0], spot[0], u), lerp(gas[1], spot[1], u), 5.4, 1);
+        molecule(ctx, lerp(gas[0], spot[0], u), lerp(gas[1], spot[1], u), 5.2, 1);
       } else {
         const u = clamp((t - 0.38) / 0.28, 0, 1);
         const inside = clamp((t - 0.66) / 0.34, 0, 1);
@@ -1019,34 +887,43 @@
           const edge = onFilm(a);
           const x = lerp(edge[0], c[0] + Math.cos(a) * rx * 0.35, inside);
           const y = lerp(edge[1], c[1] + Math.sin(a) * ry * 0.35, inside);
-          molecule(ctx, x, y, lerp(5, 3.2, u), 0.95);
+          molecule(ctx, x, y, lerp(4.8, 3.1, u), 0.95);
         }
       }
     });
-    if (local > 0.32) text(ctx, 'dissolve 溶解', c[0] - rx - 122, c[1] + 6, { size: 14, weight: '700', color: BLUE });
   }
   function drawGas(ctx, w, h, dir, step, time, playT) {
     const color = dir === 'in' ? BLUE : '#c46b4a';
     const words = dir === 'in'
       ? [['Diffuse', '擴散'], ['Dissolve', '溶解'], ['Diffuse', '擴散'], ['Diffuse', '擴散']]
-      : [['Diffuse', '擴散'], ['Diffuse', '擴散'], ['Diffuse', '擴散']];
+      : [['Between cells', '細胞間'], ['Into air space', '入氣室'], ['Out of stoma', '經氣孔']];
+    let headSize = 15;
+    let gapStep = 24;
     let cursor = 0;
-    words.forEach((word, i) => {
-      ctx.font = '700 15px ' + FONT;
-      const label = word[0] + ' ' + word[1];
-      const tw = ctx.measureText(label).width;
-      cursor += tw;
-      if (i < words.length - 1) cursor += 28;
-    });
-    let x = (w - cursor) / 2;
+    const measureHead = (sz, gp) => {
+      let tot = 0;
+      ctx.font = '700 ' + sz + 'px ' + FONT;
+      words.forEach((word, i) => {
+        tot += ctx.measureText(word[0] + ' ' + word[1]).width;
+        if (i < words.length - 1) tot += gp;
+      });
+      return tot;
+    };
+    cursor = measureHead(headSize, gapStep);
+    if (cursor > w - 16) {
+      headSize = Math.max(10, Math.floor(headSize * ((w - 20) / cursor)));
+      gapStep = Math.max(14, Math.round(gapStep * ((w - 20) / cursor)));
+      cursor = measureHead(headSize, gapStep);
+    }
+    let x = Math.max(8, (w - cursor) / 2);
     words.forEach((word, i) => {
       const on = i === step;
       const label = word[0] + ' ' + word[1];
-      ctx.font = '700 15px ' + FONT;
+      ctx.font = '700 ' + headSize + 'px ' + FONT;
       const tw = ctx.measureText(label).width;
-      text(ctx, label, x, 16, { size: 15, weight: '700', color: on ? color : '#8aa39a' });
-      if (i < words.length - 1) text(ctx, '→', x + tw + 8, 16, { size: 15, weight: '700', color: '#8aa39a' });
-      x += tw + 28;
+      text(ctx, label, x, 16, { size: headSize, weight: '700', color: on ? color : '#8aa39a' });
+      if (i < words.length - 1) text(ctx, '→', x + tw + Math.round(gapStep * 0.25), 16, { size: headSize, weight: '700', color: '#8aa39a' });
+      x += tw + gapStep;
     });
     const top = 28;
     const bottom = h - 22;
@@ -1076,8 +953,8 @@
       ? [[outside, pore, air], [air, film, cell], [cell, between], [between, pal]]
       : [[pal, between], [between, cell, film, air], [air, pore, outside]];
     const marks = dir === 'in'
-      ? [{ p: air, ox: 34, oy: -4 }, { p: pt(330, 470), ox: -28, oy: -8 }, { p: between, ox: 32, oy: -4 }, { p: pal, ox: 34, oy: 0 }]
-      : [{ p: between, ox: 34, oy: 0 }, { p: air, ox: 34, oy: 8 }, { p: outside, ox: -36, oy: -18 }];
+      ? [{ p: air, ox: 44, oy: 22 }, { p: pt(352, 488), ox: -22, oy: 0 }, { p: between, ox: 32, oy: -4 }, { p: pal, ox: 34, oy: 0 }]
+      : [{ p: between, ox: 34, oy: 0 }, { p: air, ox: 34, oy: 8 }, { p: outside, ox: 28, oy: -8 }];
     function halo(pts, width) {
       strokePoly(ctx, pts, 'rgba(255,255,255,0.92)', width);
     }
@@ -1087,7 +964,7 @@
     inn.forEach((pts, i) => {
       if (i > step) return;
       if (dir === 'in' && i === 1 && i === step) {
-        drawDissolve(ctx, pt, dissolveLocal);
+        drawDissolve(ctx, pt, dissolveLocal, w, h);
         return;
       }
       halo(pts, i === step ? 9 : 6);
@@ -1101,17 +978,17 @@
     });
     text(ctx, 'atmosphere 大氣', dx + dw / 2, h - 10, { align: 'center', size: 12, weight: '700', color: TEAL });
     marks.forEach((mark, i) => {
-      const x = mark.p[0] + mark.ox;
-      const y = mark.p[1] + mark.oy;
+      const mx = clamp(mark.p[0] + mark.ox, 16, w - 16);
+      const my = clamp(mark.p[1] + mark.oy, 36, h - 22);
       ctx.beginPath();
       ctx.fillStyle = i === step ? color : '#fff';
-      ctx.arc(x, y, 12, 0, Math.PI * 2);
+      ctx.arc(mx, my, 12, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = i > step ? '#c5d5cc' : color;
       ctx.lineWidth = 2;
       ctx.stroke();
-      text(ctx, String(i + 1), x, y, { align: 'center', size: 13, weight: '700', color: i === step ? '#fff' : (i > step ? '#8aa39a' : color) });
-      hot({ t: (i + 0.001) / marks.length, id: dir + i, x: x - 14, y: y - 14, w: 28, h: 28 });
+      text(ctx, String(i + 1), mx, my, { align: 'center', size: 13, weight: '700', color: i === step ? '#fff' : (i > step ? '#8aa39a' : color) });
+      hot({ t: (i + 0.001) / marks.length, id: dir + i, x: mx - 14, y: my - 14, w: 28, h: 28 });
     });
   }
 
@@ -1241,8 +1118,8 @@
         arrow(ctx, w * 0.08, h * 0.84, w * 0.42, h * 0.84, '#5c6b74', 2);
         text(ctx, 'wind 風', w * 0.16, h * 0.76, { size: 13 });
       }
-      if (id === 'dry') text(ctx, 'dry air 乾燥空氣', w * 0.5, h * 0.96, { align: 'center', size: 13 });
-      if (id === 'temp') text(ctx, 'higher temperature 溫度較高', w * 0.5, h * 0.96, { align: 'center', size: 13 });
+      if (id === 'dry') text(ctx, 'dry air 乾燥空氣', w * 0.5, h - 14, { align: 'center', size: 13 });
+      if (id === 'temp') text(ctx, 'higher temperature 溫度較高', w * 0.5, h - 14, { align: 'center', size: 13 });
     }
   }
 
@@ -1291,8 +1168,8 @@
         ctx.fillRect(lx - 6, wy, lw + 12, wh);
       }
       leafIcon(ctx, lx, ly, lw, lh);
-      if (item.up) poreDots(ctx, lx + lw / 2 - item.up * 7, ly + 6, item.up);
-      if (item.lo) poreDots(ctx, lx + lw / 2 - item.lo * 7, ly + lh - 6, item.lo);
+      if (item.up) poreDots(ctx, lx + lw / 2 - (item.up - 1) * 7, ly + 6, item.up);
+      if (item.lo) poreDots(ctx, lx + lw / 2 - (item.lo - 1) * 7, ly + lh - 6, item.lo);
       const upLab = item.up ? 'Upper yes 上有' : 'Upper no 上無';
       const loLab = item.lo ? (item.lo > item.up ? 'Lower more 下較多' : 'Lower yes 下有') : 'Lower no 下無';
       text(ctx, upLab, x + cw / 2 - 4, h - 46, { align: 'center', size: 12, weight: '700' });
@@ -1301,6 +1178,188 @@
     });
   }
 
+  function stomaAperture(u) {
+    if (u < 0.2) return 0.02;
+    if (u < 0.4) return 0.02 + ((u - 0.2) / 0.2) * 0.24;
+    if (u < 0.6) return 0.26 + ((u - 0.4) / 0.2) * 0.74;
+    if (u < 0.8) return 1;
+    return Math.max(0.02, 1 - ((u - 0.8) / 0.16) * 0.98);
+  }
+  function drawStomaMotion(ctx, w, h, time, t) {
+    const open = stomaAperture(t || 0);
+    const step = Math.min(4, Math.floor((t || 0) * 5 + 1e-6));
+    const s = Math.max(0.72, Math.min(w / 640, h / 460));
+    const cx = w * 0.5;
+    const cy = h * 0.46;
+    ctx.save();
+    ctx.translate(8 * s, 10 * s);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 118 * s, 104 * s, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(70, 90, 40, 0.12)';
+    ctx.fill();
+    ctx.restore();
+    for (let i = 0; i < 8; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 4;
+      const side = i % 4 === 2;
+      const dist = (side ? 74 : 88) * s;
+      const rx = (side ? 36 : 52) * s;
+      const ry = (side ? 42 : 40) * s;
+      const x = cx + Math.cos(a) * dist;
+      const y = cy + Math.sin(a) * dist;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#e4f09a';
+      ctx.fill();
+      ctx.lineWidth = 2 * s;
+      ctx.strokeStyle = '#c3d46c';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(-rx * 0.08, -ry * 0.14, rx * 0.42, ry * 0.34, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 244, 0.55)';
+      ctx.fill();
+      ctx.restore();
+    }
+    const len = 64 * s;
+    const gap = (6 + open * 26) * s;
+    const thick = (36 + open * 8) * s;
+    [-1, 1].forEach(dir => {
+      const yInner = cy + dir * gap / 0.75;
+      const yOuter = cy + dir * (gap + thick) / 0.75;
+      const grd = ctx.createLinearGradient(cx, cy + dir * gap, cx, cy + dir * (gap + thick));
+      grd.addColorStop(0, '#5eaf40');
+      grd.addColorStop(0.5, '#8ed456');
+      grd.addColorStop(1, '#d4f29a');
+      ctx.beginPath();
+      ctx.moveTo(cx - len, cy);
+      ctx.bezierCurveTo(cx - len * 0.2, yOuter, cx + len * 0.2, yOuter, cx + len, cy);
+      ctx.bezierCurveTo(cx + len * 0.55, yInner, cx - len * 0.55, yInner, cx - len, cy);
+      ctx.closePath();
+      ctx.fillStyle = grd;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - len * 0.92, cy);
+      ctx.bezierCurveTo(cx - len * 0.2, yOuter, cx + len * 0.2, yOuter, cx + len * 0.92, cy);
+      ctx.strokeStyle = '#78b856';
+      ctx.lineWidth = 2 * s;
+      ctx.stroke();
+      const yIn = cy + dir * (gap + 8 * s);
+      const yOut = cy + dir * (gap + thick * 0.72);
+      ctx.fillStyle = '#1c6b30';
+      [[-0.18, 0.32], [0.1, 0.58], [0.28, 0.36]].forEach(p => {
+        ctx.beginPath();
+        ctx.ellipse(cx + p[0] * len, yIn + (yOut - yIn) * p[1], 4.6 * s, 3.5 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+    const pLen = 46 * s;
+    const wallReach = Math.max(3 * s, gap);
+    const holeReach = Math.max(1.6 * s, gap - 5.5 * s);
+    function lens(reach, half) {
+      ctx.beginPath();
+      ctx.moveTo(cx - half, cy);
+      ctx.quadraticCurveTo(cx, cy - reach * 2, cx + half, cy);
+      ctx.quadraticCurveTo(cx, cy + reach * 2, cx - half, cy);
+      ctx.closePath();
+    }
+    lens(wallReach, pLen);
+    ctx.strokeStyle = '#173f24';
+    ctx.lineWidth = 9 * s;
+    ctx.stroke();
+    lens(holeReach, pLen * 0.86);
+    const hole = ctx.createRadialGradient(cx, cy, 1, cx, cy, pLen);
+    hole.addColorStop(0, '#101614');
+    hole.addColorStop(1, '#24302a');
+    ctx.fillStyle = hole;
+    ctx.fill();
+    const entering = step === 1;
+    const leaving = step === 4;
+    if (entering || leaving) {
+      for (let i = 0; i < 8; i++) {
+        const a = -Math.PI / 2 + (i + 0.5) * Math.PI / 4;
+        const p = ((time * 0.45) + i / 8) % 1;
+        const travel = entering ? p : 1 - p;
+        const dist = (118 - travel * 70) * s;
+        ctx.beginPath();
+        ctx.fillStyle = BLUE;
+        ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, 3.4 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (step === 3) {
+      function molecule(x, y, color, r) {
+        ctx.beginPath();
+        ctx.fillStyle = color;
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function stream(fromX, fromY, toX, toY, color, count, speed, size) {
+        for (let i = 0; i < count; i++) {
+          const p = ((time * speed) + i / count) % 1;
+          const fade = p < 0.12 ? p / 0.12 : p > 0.88 ? (1 - p) / 0.12 : 1;
+          ctx.globalAlpha = 0.25 + 0.75 * fade;
+          molecule(fromX + (toX - fromX) * p, fromY + (toY - fromY) * p, color, size);
+        }
+        ctx.globalAlpha = 1;
+      }
+      const inX0 = cx - 168 * s;
+      const inX1 = cx - 6 * s;
+      const outX0 = cx + 8 * s;
+      const outX1 = cx + 172 * s;
+      stream(inX0, cy - 28 * s, inX1, cy - 4 * s, BLUE, 6, 0.42, 5.2 * s);
+      stream(inX0, cy - 4 * s, inX1, cy + 8 * s, BLUE, 5, 0.36, 4.6 * s);
+      stream(outX0, cy - 6 * s, outX1, cy - 28 * s, '#2a9a6a', 6, 0.4, 5.2 * s);
+      stream(outX0, cy + 10 * s, outX1, cy + 32 * s, '#176eaa', 5, 0.34, 4.8 * s);
+      text(ctx, 'CO₂ in 二氧化碳進入', 16, cy - 78 * s, { size: 13, weight: '700', color: BLUE });
+      text(ctx, 'O₂ out 氧氣離開', w - 16, cy - 78 * s, { align: 'right', size: 13, weight: '700', color: '#2a9a6a' });
+      text(ctx, 'water vapour out 水汽離開', w - 16, cy + 92 * s, { align: 'right', size: 13, weight: '700', color: BLUE });
+    }
+    const cap = [
+      'closed 關閉',
+      'water content rises 含水量上升',
+      'pore opens 氣孔張開',
+      'open wider 開得較大',
+      'pore closes 氣孔關閉'
+    ][step];
+    text(ctx, cap, cx, h - 18, { align: 'center', size: 15, weight: '700', color: step === 3 ? GREEN : INK });
+    if (step === 0) {
+      const epiA = -Math.PI / 2 + 7 * Math.PI / 4;
+      const epiX = cx + Math.cos(epiA) * 88 * s;
+      const epiY = cy + Math.sin(epiA) * 88 * s;
+      const guardX = cx + 26 * s;
+      const guardY = cy - (gap + thick * 0.58);
+      const wallX = cx + 8 * s;
+      const wallY = cy + Math.max(4 * s, gap * 0.7);
+      const chX = cx - 0.18 * len;
+      const chY = cy + (gap + 8 * s) + ((gap + thick * 0.72) - (gap + 8 * s)) * 0.32;
+      function callout(tx, ty, hx, hy, line1, line2, color, align) {
+        const right = align === 'right';
+        text(ctx, line1, tx, ty - 10, { align: align, size: 13, weight: '700', color: color });
+        text(ctx, line2, tx, ty + 8, { align: align, size: 12, color: color });
+        const startY = hy < ty ? ty - 22 : ty + 20;
+        arrow(ctx, tx + (right ? -14 : 14), startY, hx, hy, color, 1.8, 8);
+      }
+      callout(22, cy - 84 * s, epiX, epiY, 'epidermis', '表皮', TEAL, 'left');
+      callout(w - 22, cy - 96 * s, guardX, guardY, 'paired guard cells', '成對保衛細胞', INK, 'right');
+      callout(w - 22, cy + 88 * s, wallX, wallY, 'thicker inner wall', '內壁較厚', INK, 'right');
+      callout(22, cy + 96 * s, chX, chY, 'chloroplast', '葉綠體', '#1f7a32', 'left');
+    } else if (step === 1) {
+      text(ctx, 'water enters by osmosis 水藉滲透進入', cx, 28, { align: 'center', size: 14, weight: '700', color: BLUE });
+    } else if (step === 2) {
+      text(ctx, 'inner walls are thicker than their outer walls', cx, 22, { align: 'center', size: 13, weight: '700' });
+      text(ctx, '內壁比外壁厚', cx, 40, { align: 'center', size: 13, color: TEAL });
+    } else if (step === 3) {
+      text(ctx, 'allow gas exchange 讓氣體交換', cx, 28, { align: 'center', size: 14, weight: '700', color: GREEN });
+    } else {
+      text(ctx, 'water leaves by osmosis 水藉滲透離開', cx, 28, { align: 'center', size: 14, weight: '700', color: BLUE });
+    }
+  }
   function plotFrame(ctx, box) {
     ctx.fillStyle = '#fff';
     ctx.fillRect(box.x, box.y, box.w, box.h);
@@ -1340,15 +1399,6 @@
     if (u >= 0.72) return 2.2;
     return -1 + 3.8001 * u + 7.9626 * u * u - 9.8163 * u * u * u;
   }
-  function tube(ctx, x, y, color, label, sub) {
-    roundRect(ctx, x, y, 22, 64, 8);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = '#5c6b74';
-    ctx.stroke();
-    text(ctx, label, x + 30, y + 16, { size: 12, weight: '700' });
-    text(ctx, sub, x + 30, y + 34, { size: 11, color: TEAL });
-  }
   function crossMark(ctx, x, y, color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
@@ -1360,7 +1410,13 @@
     ctx.stroke();
   }
   function drawLight(ctx, w, h, t, markZ) {
-    const box = { x: 112, y: 6, w: Math.max(150, w - 330), h: Math.max(110, h - 34), vmin: -1.25, vmax: 3.15 };
+    if (markZ) {
+      drawWrite(ctx, w, h);
+      return;
+    }
+    const rightCol = Math.min(186, Math.max(138, w * 0.34));
+    const leftCol = Math.min(104, Math.max(82, w * 0.2));
+    const box = { x: leftCol, y: 10, w: Math.max(130, w - leftCol - rightCol - 14), h: Math.max(110, h - 38), vmin: -1.25, vmax: 3.35 };
     const y0 = yPix(box, 0);
     const yR = yPix(box, -1);
     ctx.fillStyle = 'rgba(186, 214, 232, 0.55)';
@@ -1394,46 +1450,56 @@
     const x = xPix(box, t);
     const y = yPix(box, lightNet(t));
     ctx.beginPath();
-    ctx.fillStyle = markZ ? BLUE : '#c04545';
-    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#c04545';
+    ctx.arc(x, y, 5.5, 0, Math.PI * 2);
     ctx.fill();
-    if (markZ) text(ctx, 'Z', x - 16, y + 18, { size: 14, weight: '700', color: BLUE });
     const bx = xPix(box, 0.2);
+    const compY = clamp(Math.max(box.y + 68, y0 - 72), box.y + 52, y0 - 36);
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.2;
-    text(ctx, 'compensation', box.x + 6, box.y + 46, { size: 12, weight: '700' });
-    text(ctx, 'point · 補償點', box.x + 6, box.y + 62, { size: 12, color: TEAL });
+    text(ctx, 'compensation', box.x + 8, compY, { size: 11, weight: '700' });
+    text(ctx, 'point 補償點', box.x + 8, compY + 14, { size: 11, color: TEAL });
     ctx.beginPath();
-    ctx.moveTo(box.x + 28, box.y + 72);
-    ctx.lineTo(bx - 2, y0 - 8);
+    ctx.moveTo(box.x + 34, compY + 23);
+    ctx.lineTo(bx - 2, y0 - 11);
     ctx.stroke();
-    labelBox(ctx, xPix(box, 0.46), Math.max(2, yPix(box, 2.2) - 48), ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
-    const rx = box.x + box.w + 12;
+    const totBox = labelBox(ctx, clamp(box.x + box.w - 146, box.x + 4, w - 150), box.y + 2, ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
+    ctx.strokeStyle = '#6b2d8a';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(xPix(box, 0.84), yPix(box, 2.2) - 4);
+    ctx.lineTo(clamp(totBox.x + totBox.w * 0.72, box.x + 10, box.x + box.w - 10), totBox.y + totBox.h);
+    ctx.stroke();
+    const rx = box.x + box.w + 10;
+    const rw = w - rx - 6;
     const upper = (box.y + y0) / 2;
-    text(ctx, 'rate of photosynthesis', rx, upper - 8, { size: 12, weight: '700' });
-    text(ctx, 'higher than respiration', rx, upper + 8, { size: 12, weight: '700' });
-    text(ctx, '光合速率較高', rx, upper + 24, { size: 12, color: TEAL });
-    text(ctx, 'rate of photosynthesis', rx, y0 + 22, { size: 12, weight: '700' });
-    text(ctx, 'lower than respiration', rx, y0 + 38, { size: 12, weight: '700' });
-    text(ctx, '光合速率較低', rx, y0 + 54, { size: 12, color: TEAL });
-    labelBox(ctx, rx, yR - 8, ['Respiration only', '只有呼吸作用'], '#3d6a8a');
-    [['A', 0.02, 0.02], ['B', 0.2, 0.2], ['C', 0.72, 0.74], ['D', 0.96, 0.86]].forEach(m => {
+    fitText(ctx, 'rate of photosynthesis', rx, upper - 10, rw, 12, 9, { weight: '700', color: INK });
+    fitText(ctx, 'higher than respiration', rx, upper + 5, rw, 12, 9, { weight: '700', color: INK });
+    fitText(ctx, '光合速率較高', rx, upper + 20, rw, 11, 9, { weight: '600', color: TEAL });
+    fitText(ctx, 'rate of photosynthesis', rx, y0 + 18, rw, 12, 9, { weight: '700', color: INK });
+    fitText(ctx, 'lower than respiration', rx, y0 + 33, rw, 12, 9, { weight: '700', color: INK });
+    fitText(ctx, '光合速率較低', rx, y0 + 48, rw, 11, 9, { weight: '600', color: TEAL });
+    labelBox(ctx, rx, Math.min(h - 46, yR - 6), ['Respiration only', '只有呼吸作用'], '#3d6a8a');
+    hot({ id: 'plot', x: box.x, y: box.y, w: box.w, h: box.h });
+    [['A', 0, 0], ['B', 0.2, 0.2], ['C', 0.72, 0.74], ['D', 0.96, 0.86]].forEach(m => {
       const lx = xPix(box, m[1]);
       ctx.beginPath();
       ctx.fillStyle = '#fff';
       ctx.arc(lx, y0, 9, 0, Math.PI * 2);
       ctx.fill();
-      text(ctx, m[0], lx, y0, { align: 'center', size: 13, weight: '700' });
+      ctx.strokeStyle = '#d5e2dc';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      text(ctx, m[0], lx, y0, { align: 'center', size: 12, weight: '700' });
       hot({ t: m[2], id: m[0], x: lx - 12, y: y0 - 12, w: 24, h: 24 });
     });
     text(ctx, 'light intensity 光強', box.x + box.w / 2, h - 8, { align: 'center', size: 12, color: TEAL });
-    text(ctx, 'net uptake of', box.x - 8, box.y + 16, { align: 'right', size: 11 });
-    text(ctx, 'carbon dioxide', box.x - 8, box.y + 30, { align: 'right', size: 11 });
+    text(ctx, 'net uptake of', box.x - 8, box.y + 18, { align: 'right', size: 11 });
+    text(ctx, 'carbon dioxide', box.x - 8, box.y + 32, { align: 'right', size: 11 });
     text(ctx, '二氧化碳淨吸收', box.x - 8, box.y + 46, { align: 'right', size: 11, color: TEAL });
-    text(ctx, 'net release of', box.x - 8, yR - 20, { align: 'right', size: 11 });
-    text(ctx, 'carbon dioxide', box.x - 8, yR - 6, { align: 'right', size: 11 });
+    text(ctx, 'net release of', box.x - 8, yR - 18, { align: 'right', size: 11 });
+    text(ctx, 'carbon dioxide', box.x - 8, yR - 4, { align: 'right', size: 11 });
     text(ctx, '二氧化碳淨放出', box.x - 8, yR + 10, { align: 'right', size: 11, color: TEAL });
-    hot({ id: 'plot', x: box.x, y: box.y, w: box.w, h: box.h });
   }
   function co2At(hour) {
     const sigma = 4.3;
@@ -1442,14 +1508,14 @@
   }
   function drawDay(ctx, w, h, t) {
     const hour = t * 24;
-    const gap = 36;
-    const topH = (h - gap - 20) * 0.56;
+    const gap = 26;
+    const topH = (h - gap - 32) * 0.52;
     const plots = [
-      { y: 8, h: topH, vmin: -22, vmax: 72, title: 'CO₂', unit: 'mg h⁻¹', fn: hr => co2At(hr), color: '#c04545', base: -10, up: 'uptake 吸收', down: 'release 放出' },
-      { y: 8 + topH + gap, h: h - topH - gap - 28, vmin: -72, vmax: 22, title: 'O₂', fn: hr => -co2At(hr), color: '#176eaa', base: 10, up: 'uptake 吸收', down: 'release 放出' }
+      { y: 8, h: topH, vmin: -24, vmax: 74, title: 'CO₂ (mg h⁻¹)', fn: hr => co2At(hr), color: '#c04545', base: -10, up: 'uptake 吸收', down: 'release 放出' },
+      { y: 8 + topH + gap, h: h - topH - gap - 34, vmin: -74, vmax: 36, title: 'O₂', fn: hr => -co2At(hr), color: '#176eaa', base: 10, up: 'uptake 吸收', down: 'release 放出' }
     ];
     plots.forEach(p => {
-      const box = { x: 48, y: p.y, w: w - 64, h: p.h, vmin: p.vmin, vmax: p.vmax };
+      const box = { x: 42, y: p.y, w: w - 54, h: p.h, vmin: p.vmin, vmax: p.vmax };
       plotFrame(ctx, box);
       zeroLine(ctx, box);
       const yB = yPix(box, p.base);
@@ -1475,58 +1541,70 @@
       const px = xPix(box, t);
       const yCurve = yPix(box, p.fn(hour));
       if (Math.abs(yB - yCurve) > 16) doubleArrow(ctx, px, yB, px, yCurve, '#6b2d8a');
-      text(ctx, p.title, box.x + 8, box.y + 14, { size: 13, weight: '700' });
-      text(ctx, p.up, box.x + box.w - 8, box.y + 14, { align: 'right', size: 11, color: TEAL });
-      text(ctx, p.down, box.x + box.w - 8, box.y + box.h - 8, { align: 'right', size: 11, color: TEAL });
-      if (p.title === 'CO₂' && Math.abs(yB - yCurve) > 28) {
-        labelBox(ctx, Math.min(px + 8, box.x + box.w - 130), (yB + yCurve) / 2 - 16, ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
+      ctx.beginPath();
+      ctx.fillStyle = p.color;
+      ctx.arc(px, yCurve, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      text(ctx, p.title, box.x + 8, box.y + 13, { size: 12, weight: '700' });
+      text(ctx, p.up, box.x + box.w - 8, box.y + 13, { align: 'right', size: 11, color: TEAL });
+      text(ctx, p.down, box.x + box.w - 8, box.y + box.h - 9, { align: 'right', size: 11, color: TEAL });
+      if (p.title.indexOf('CO₂') === 0 && Math.abs(yB - yCurve) > 28) {
+        const lx = px + 146 < box.x + box.w ? px + 10 : Math.max(box.x + 6, px - 148);
+        labelBox(ctx, lx, clamp((yB + yCurve) / 2 - 18, box.y + 22, box.y + box.h - 42), ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
       }
-      if (p.title === 'O₂') labelBox(ctx, box.x + box.w - 118, yB - 28, ['Respiration only', '只有呼吸作用'], '#3d6a8a');
+      if (p.title === 'O₂') {
+        labelBox(ctx, box.x + box.w - 118, Math.max(box.y + 20, yB - 4), ['Respiration only', '只有呼吸作用'], '#3d6a8a');
+      }
       hot({ id: 'dayplot', x: box.x, y: box.y, w: box.w, h: box.h });
     });
     text(ctx, 'time 時間', w / 2, h - 6, { align: 'center', size: 12, color: TEAL });
-    text(ctx, '06:00', xPix({ x: 48, w: w - 64 }, 6 / 24), h - 18, { align: 'center', size: 11 });
-    text(ctx, '12:00', xPix({ x: 48, w: w - 64 }, 0.5), h - 18, { align: 'center', size: 11 });
-    text(ctx, '18:00', xPix({ x: 48, w: w - 64 }, 18 / 24), h - 18, { align: 'center', size: 11 });
+    text(ctx, '06:00', xPix({ x: 42, w: w - 54 }, 6 / 24), h - 19, { align: 'center', size: 11 });
+    text(ctx, '12:00', xPix({ x: 42, w: w - 54 }, 0.5), h - 19, { align: 'center', size: 11 });
+    text(ctx, '18:00', xPix({ x: 42, w: w - 54 }, 18 / 24), h - 19, { align: 'center', size: 11 });
   }
   function drawWrite(ctx, w, h) {
-    const mini = { x: 16, y: 12, w: Math.min(220, w * 0.34), h: h - 28, vmin: -1.3, vmax: 2.4 };
-    if (w > 560) {
+    const showMini = w > 430;
+    const mini = { x: 12, y: 12, w: Math.min(180, w * 0.34), h: h - 24, vmin: -1.3, vmax: 2.5 };
+    if (showMini) {
       plotFrame(ctx, mini);
       zeroLine(ctx, mini);
-      strokeFn(ctx, mini, lightNet, '#c04545', 2);
+      strokeFn(ctx, mini, lightNet, '#c04545', 2.2);
       const zx = xPix(mini, 0.84);
+      const zy = yPix(mini, lightNet(0.84));
       ctx.beginPath();
       ctx.fillStyle = BLUE;
-      ctx.arc(zx, yPix(mini, lightNet(0.84)), 5, 0, Math.PI * 2);
+      ctx.arc(zx, zy, 5.5, 0, Math.PI * 2);
       ctx.fill();
-      text(ctx, 'Z', zx + 8, yPix(mini, lightNet(0.84)) - 8, { size: 13, color: BLUE, weight: '700' });
+      text(ctx, 'Z', zx - 14, zy + 16, { size: 14, color: BLUE, weight: '700' });
+      text(ctx, 'High light 高光強', mini.x + mini.w / 2, mini.y + 14, { align: 'center', size: 11, weight: '700', color: TEAL });
     }
-    const x = w > 560 ? mini.x + mini.w + 16 : 16;
+    const x = showMini ? mini.x + mini.w + 12 : 12;
     const cw = w - x - 12;
     const steps = [
       ['1', 'Compare the rates', '比較兩種速率', 'photosynthesis > respiration'],
-      ['2', 'Compare gases and food', '比較氣體和食物', 'CO₂ in · O₂ out · food builds up'],
+      ['2', 'Compare gases & food', '比較氣體和食物', 'CO₂ in · O₂ out · food builds up'],
       ['3', 'State the net change', '說明淨變化', 'dry mass increases 乾質量增加']
     ];
-    const bh = Math.min(78, (h - 24) / 3);
+    const gap = 8;
+    const bh = Math.min(82, (h - 24 - gap * 2) / 3);
+    const startY = Math.max(12, (h - (bh * 3 + gap * 2)) / 2);
     steps.forEach((s, i) => {
-      const y = 12 + i * (bh + 8);
+      const y = startY + i * (bh + gap);
       roundRect(ctx, x, y, cw, bh, 10);
       fillStroke(ctx, '#fff', '#d9e4e1', 1.5);
       ctx.beginPath();
       ctx.fillStyle = BLUE;
-      ctx.arc(x + 22, y + bh / 2, 12, 0, Math.PI * 2);
+      ctx.arc(x + 20, y + bh / 2, 11, 0, Math.PI * 2);
       ctx.fill();
-      text(ctx, s[0], x + 22, y + bh / 2, { align: 'center', size: 14, weight: '700', color: '#fff' });
-      text(ctx, s[1], x + 42, y + 18, { size: 14, weight: '700' });
-      text(ctx, s[2], x + 42, y + 36, { size: 13, color: TEAL });
-      text(ctx, s[3], x + 42, y + 56, { size: 13, color: BLUE });
+      text(ctx, s[0], x + 20, y + bh / 2, { align: 'center', size: 13, weight: '700', color: '#fff' });
+      fitText(ctx, s[1], x + 38, y + bh * 0.25, cw - 46, 14, 11, { weight: '700', color: INK });
+      fitText(ctx, s[2], x + 38, y + bh * 0.52, cw - 46, 12, 10, { weight: '600', color: TEAL });
+      fitText(ctx, s[3], x + 38, y + bh * 0.78, cw - 46, 12, 10, { weight: '700', color: BLUE });
     });
   }
   function speciesPhoto(x, pmax, k) { return pmax * (1 - Math.exp(-x / k)); }
   function drawSpecies(ctx, w, h, focus) {
-    const box = { x: 78, y: 18, w: Math.max(120, w - 96), h: Math.max(80, h - 48), vmin: -6, vmax: 13 };
+    const box = { x: 78, y: 18, w: Math.max(120, w - 96), h: Math.max(80, h - 48), vmin: -6, vmax: 13.5 };
     plotFrame(ctx, box);
     const shown = focus === 'Q' ? 2 : 4;
     const y0 = yPix(box, 0);
@@ -1555,25 +1633,27 @@
       const cx = -sp.k * Math.log(1 - sp.resp / sp.pmax);
       crossMark(ctx, xPix(box, cx / 50), yPix(box, 0), '#c04545');
       const endNet = speciesPhoto(48, sp.pmax, sp.k) - sp.resp;
-      text(ctx, sp.id, xPix(box, 0.9), yPix(box, endNet) - 12, { size: 13, weight: '700', color: sp.color });
+      if (sp.id === 'P') {
+        text(ctx, 'P', xPix(box, 0.56), yPix(box, speciesPhoto(28, sp.pmax, sp.k) - sp.resp) - 12, { size: 13, weight: '700', color: sp.color });
+        text(ctx, 'M', xPix(box, 35 / 50), yPix(box, speciesPhoto(35, sp.pmax, sp.k) - sp.resp) - 14, { align: 'center', size: 12, weight: '700', color: GREEN });
+        text(ctx, 'N', xPix(box, 48 / 50), yPix(box, endNet) - 14, { align: 'center', size: 12, weight: '700', color: GREEN });
+      } else {
+        text(ctx, 'Q', xPix(box, 0.92), yPix(box, endNet) - 12, { size: 13, weight: '700', color: sp.color });
+      }
       for (let i = 0; i < 8; i++) {
         const light = ((i + 0.5) / 8) * 50;
         const py = yPix(box, speciesPhoto(light, sp.pmax, sp.k) - sp.resp);
         hot({ id: sp.id, x: xPix(box, i / 8), y: py - 16, w: box.w / 8, h: 32 });
       }
-      if (sp.id === 'P') {
-        text(ctx, 'M', xPix(box, 35 / 50), yPix(box, speciesPhoto(35, sp.pmax, sp.k) - sp.resp) - 14, { align: 'center', size: 12, weight: '700', color: GREEN });
-        text(ctx, 'N', xPix(box, 48 / 50), yPix(box, endNet) - 14, { align: 'center', size: 12, weight: '700', color: GREEN });
-      }
       if (focus === sp.id) {
         const net = speciesPhoto(42, sp.pmax, sp.k) - sp.resp;
         const ax = xPix(box, 42 / 50);
         doubleArrow(ctx, ax, yPix(box, -sp.resp), ax, yPix(box, net), '#6b2d8a');
-        labelBox(ctx, Math.min(ax + 8, box.x + box.w - 148), yPix(box, (net - sp.resp) / 2) - 16, ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
-        labelBox(ctx, box.x + 8, yPix(box, -sp.resp) + 6, ['Respiration of ' + sp.id, sp.id + ' 的呼吸作用'], '#3d6a8a');
+        labelBox(ctx, clamp(ax - 154, box.x + 8, box.x + box.w - 150), clamp(yPix(box, (net - sp.resp) / 2) - 18, box.y + 24, y0 - 40), ['TOTAL photosynthesis', '總光合作用'], '#6b2d8a');
+        labelBox(ctx, box.x + 8, Math.min(box.y + box.h - 40, yPix(box, -sp.resp) + 6), ['Respiration of ' + sp.id, sp.id + ' 的呼吸作用'], '#3d6a8a');
       }
     });
-    text(ctx, 'P solid · Q dashed', box.x + 8, box.y + 14, { size: 12, weight: '700' });
+    text(ctx, 'P solid (sun) · Q dashed (shade)', box.x + 8, box.y + 14, { size: 12, weight: '700' });
     text(ctx, 'light intensity 光強', box.x + box.w / 2, h - 8, { align: 'center', size: 12, color: TEAL });
     text(ctx, 'CO₂ uptake', box.x - 8, box.y + 4, { align: 'right', size: 11 });
     text(ctx, '淨吸收', box.x - 8, box.y + 18, { align: 'right', size: 11, color: TEAL });
@@ -1582,22 +1662,22 @@
   }
 
   const MINERALS = [
-    { id: 'N', symbol: 'N', zhName: '氮', symptom: 'Yellow leaves 黃葉', opt: { yellow: true, short: true }, en: 'Nitrogen', zh: '氮', fn: 'Nitrate and ammonium ions are used to make proteins and chlorophyll. Without them the plant grows poorly and the leaves turn yellow.', fnZh: '硝酸鹽和銨離子用於合成蛋白質和葉綠素。缺乏時生長不良，葉片變黃。', rows: [
+    { id: 'N', symbol: 'N', zhName: '氮', symptomEn: 'Yellow leaves', symptomZh: '黃葉', opt: { yellow: true, short: true }, en: 'Nitrogen', zh: '氮', fn: 'Nitrate and ammonium ions are used to make proteins and chlorophyll. Without them the plant grows poorly and the leaves turn yellow.', fnZh: '硝酸鹽和銨離子用於合成蛋白質和葉綠素。缺乏時生長不良，葉片變黃。', rows: [
       { en: 'Form in soil: nitrate (NO₃⁻) and ammonium ion (NH₄⁺).', zh: '土壤中的形態：硝酸鹽（NO₃⁻）和銨離子（NH₄⁺）。' },
       { en: 'Function: synthesis of proteins and chlorophyll.', zh: '功能：合成蛋白質和葉綠素。' },
       { en: 'Deficiency: poor growth and yellow leaves.', zh: '缺乏病徵：生長不良、葉片變黃。' }
     ] },
-    { id: 'P', symbol: 'P', zhName: '磷', symptom: 'Poor roots · purple 根差 · 紫斑', opt: { short: true, tinyRoot: true, purple: true }, en: 'Phosphorus', zh: '磷', fn: 'Phosphate is used to make nucleic acids and in some enzymatic reactions. Without it, growth is poor, especially the roots, and purple patches appear on the leaves.', fnZh: '磷酸鹽用於合成核酸，也參與一些酶促反應。缺乏時生長不良，尤其是根，葉片出現紫色斑塊。', rows: [
+    { id: 'P', symbol: 'P', zhName: '磷', symptomEn: 'Poor roots · purple', symptomZh: '根差 · 紫斑', opt: { short: true, tinyRoot: true, purple: true }, en: 'Phosphorus', zh: '磷', fn: 'Phosphate is used to make nucleic acids and in some enzymatic reactions. Without it, growth is poor, especially the roots, and purple patches appear on the leaves.', fnZh: '磷酸鹽用於合成核酸，也參與一些酶促反應。缺乏時生長不良，尤其是根，葉片出現紫色斑塊。', rows: [
       { en: 'Form in soil: phosphate (PO₄³⁻).', zh: '土壤中的形態：磷酸鹽（PO₄³⁻）。' },
       { en: 'Function: synthesis of nucleic acids, and some enzymatic reactions.', zh: '功能：合成核酸，以及一些酶促反應。' },
       { en: 'Deficiency: poor growth, particularly of roots, and purple patches on leaves.', zh: '缺乏病徵：生長不良，尤其是根，葉片有紫色斑塊。' }
     ] },
-    { id: 'K', symbol: 'K', zhName: '鉀', symptom: 'Curled dark edges 捲曲深邊', opt: { short: true, curl: true, darkEdge: true }, en: 'Potassium', zh: '鉀', fn: 'Potassium ions promote photosynthesis and transport in the plant, and are used in some enzymatic reactions. Without them the plant grows poorly, and the leaves curl up with dark-coloured edges.', fnZh: '鉀離子促進光合作用和植物內的運輸，也參與一些酶促反應。缺乏時生長不良，葉片捲曲，邊緣呈深色。', rows: [
+    { id: 'K', symbol: 'K', zhName: '鉀', symptomEn: 'Curled dark edges', symptomZh: '捲曲深邊', opt: { short: true, curl: true, darkEdge: true }, en: 'Potassium', zh: '鉀', fn: 'Potassium ions promote photosynthesis and transport in the plant, and are used in some enzymatic reactions. Without them the plant grows poorly, and the leaves curl up with dark-coloured edges.', fnZh: '鉀離子促進光合作用和植物內的運輸，也參與一些酶促反應。缺乏時生長不良，葉片捲曲，邊緣呈深色。', rows: [
       { en: 'Form in soil: potassium ion (K⁺).', zh: '土壤中的形態：鉀離子（K⁺）。' },
       { en: 'Function: promotes photosynthesis and transport, and some enzymatic reactions.', zh: '功能：促進光合作用和運輸，以及一些酶促反應。' },
       { en: 'Deficiency: poor growth, and curled-up leaves with dark-coloured edges.', zh: '缺乏病徵：生長不良，葉片捲曲且邊緣深色。' }
     ] },
-    { id: 'Mg', symbol: 'Mg', zhName: '鎂', symptom: 'Yellow leaves 黃葉', opt: { yellow: true, short: true }, en: 'Magnesium', zh: '鎂', fn: 'Magnesium ions are used to make chlorophyll. Without them the plant grows poorly and the leaves turn yellow.', fnZh: '鎂離子用於合成葉綠素。缺乏時生長不良，葉片變黃。', rows: [
+    { id: 'Mg', symbol: 'Mg', zhName: '鎂', symptomEn: 'Yellow leaves', symptomZh: '黃葉', opt: { yellow: true, short: true }, en: 'Magnesium', zh: '鎂', fn: 'Magnesium ions are used to make chlorophyll. Without them the plant grows poorly and the leaves turn yellow.', fnZh: '鎂離子用於合成葉綠素。缺乏時生長不良，葉片變黃。', rows: [
       { en: 'Form in soil: magnesium ion (Mg²⁺).', zh: '土壤中的形態：鎂離子（Mg²⁺）。' },
       { en: 'Function: synthesis of chlorophyll.', zh: '功能：合成葉綠素。' },
       { en: 'Deficiency: poor growth and yellow leaves.', zh: '缺乏病徵：生長不良、葉片變黃。' }
@@ -1605,7 +1685,7 @@
   ];
 
   const LIGHT_ITEMS = [
-    { id: 'A', t: 0.02, en: 'A · respiration only', zh: '只有呼吸作用', fn: 'At A there is no light, so only respiration happens. There is no photosynthesis.', fnZh: 'A 點沒有光，所以只有呼吸作用，沒有光合作用。', rows: [
+    { id: 'A', t: 0, en: 'A · respiration only', zh: '只有呼吸作用', fn: 'At A there is no light, so only respiration happens. There is no photosynthesis.', fnZh: 'A 點沒有光，所以只有呼吸作用，沒有光合作用。', rows: [
       { en: 'Carbon dioxide is released by respiration.', zh: '呼吸作用放出二氧化碳。' },
       { en: 'Oxygen is taken up by respiration.', zh: '呼吸作用吸收氧。' },
       { en: 'Food is consumed.', zh: '食物被消耗。' },
@@ -1629,7 +1709,7 @@
       { en: 'More food is made than is used, so food builds up and dry mass increases.', zh: '製造的食物多於消耗的，所以食物積累，乾質量增加。' },
       { en: 'Indicator turns from red to purple, because CO₂ falls below 0.04%.', zh: '指示劑由紅變紫，因為二氧化碳低於 0.04%。' }
     ] },
-    { id: 'CD', t: 0.84, en: 'C–D · rate levels off', zh: '速率趨於平穩', fn: 'From C to D, photosynthesis is still faster than respiration, so the gas and food changes match B to D. The photosynthetic rate no longer rises.', fnZh: '由 C 到 D，光合作用仍然快於呼吸作用，所以氣體和食物的變化與 B 至 D 相同。光合作用速率不再上升。', rows: [
+    { id: 'CD', t: 0.84, en: 'C–D · rate levels off', zh: '速率趨於平穩', fn: 'From C to D, photosynthesis is still faster than respiration, so the gas and food changes match B to C. The photosynthetic rate no longer rises.', fnZh: '由 C 到 D，光合作用仍然快於呼吸作用，所以氣體和食物的變化與 B 至 C 相同。光合作用速率不再上升。', rows: [
       { en: 'Net uptake of CO₂, net release of oxygen, and food builds up.', zh: '二氧化碳淨吸收、氧淨放出、食物積累。' },
       { en: 'Indicator is purple (CO₂ below 0.04%).', zh: '指示劑呈紫色（二氧化碳低於 0.04%）。' },
       { en: 'From C to D the photosynthetic rate levels off.', zh: '由 C 到 D，光合作用速率趨於平穩。' },
@@ -1646,9 +1726,9 @@
     fnZh: '在較高光強、Z 點，分三步寫：比較兩種速率，比較每種氣體和食物，然後說明淨變化。',
     rows: [
       { en: '1. The rate of photosynthesis is higher than the rate of respiration.', zh: '1. 光合作用速率高於呼吸作用速率。' },
-      { en: '2. CO₂: more is absorbed by photosynthesis than is released by respiration.', zh: '2. 二氧化碳：光合作用吸收的多於呼吸作用放出的。' },
-      { en: '2. O₂: more is released by photosynthesis than is absorbed by respiration.', zh: '2. 氧：光合作用放出的多於呼吸作用吸收的。' },
-      { en: '2. Food: more is produced by photosynthesis than is used by respiration.', zh: '2. 食物：光合作用製造的多於呼吸作用消耗的。' },
+      { en: '2a. CO₂: more is absorbed by photosynthesis than is released by respiration.', zh: '2a. 二氧化碳：光合作用吸收的多於呼吸作用放出的。' },
+      { en: '2b. O₂: more is released by photosynthesis than is absorbed by respiration.', zh: '2b. 氧：光合作用放出的多於呼吸作用吸收的。' },
+      { en: '2c. Food: more is produced by photosynthesis than is used by respiration.', zh: '2c. 食物：光合作用製造的多於呼吸作用消耗的。' },
       { en: '3. Net uptake of CO₂, net release of O₂, net buildup of food, and a net increase in dry mass.', zh: '3. 二氧化碳淨吸收、氧淨放出、食物淨積累，乾質量淨增加。' }
     ]
   };
@@ -1691,6 +1771,33 @@
   ];
   GAS_IN.forEach((s, i) => { s.id = 'in' + i; s.t = i / GAS_IN.length; });
   GAS_OUT.forEach((s, i) => { s.id = 'out' + i; s.t = i / GAS_OUT.length; });
+  const STOMA_STEPS = [
+    { en: '1 · Pore closed', zh: '氣孔關閉', fn: 'Pores flanked by paired guard cells. The pore is closed.', fnZh: '氣孔兩旁是成對的保衛細胞。氣孔關閉。', rows: [
+      { en: 'Pores flanked by paired guard cells', zh: '氣孔兩旁是成對的保衛細胞' },
+      { en: 'Contain chloroplasts', zh: '含有葉綠體' },
+      { en: 'Inner walls are thicker than their outer walls', zh: '內壁比外壁厚' }
+    ] },
+    { en: '2 · Water content rises', zh: '含水量上升', fn: 'Open and close due to water content (osmosis). Water enters the guard cells, so the water content rises.', fnZh: '因含水量（滲透）而開關。水進入保衛細胞，含水量上升。', rows: [
+      { en: 'Open and close due to water content (osmosis)', zh: '因含水量（滲透）而開關' },
+      { en: 'Water enters the guard cells by osmosis', zh: '水藉滲透進入保衛細胞' }
+    ] },
+    { en: '3 · Pore opens', zh: '氣孔張開', fn: 'Inner walls are thicker than their outer walls, so the inner walls bend less. The guard cells curve and the pore opens.', fnZh: '內壁比外壁厚，所以內壁彎得較少。保衛細胞彎曲，氣孔張開。', rows: [
+      { en: 'Inner walls are thicker than their outer walls', zh: '內壁比外壁厚' },
+      { en: 'The inner walls bend less, so the pore opens', zh: '內壁彎得較少，氣孔張開' }
+    ] },
+    { en: '4 · Stomata open wider', zh: '氣孔開得較大', fn: 'Stomata open wider, so there are more spaces for gases to diffuse through. Guard cells regulate the size of the stomata (rate of gas exchange).', fnZh: '氣孔開得較大，氣體有更多空間擴散通過。保衛細胞調節氣孔大小（氣體交換速率）。', rows: [
+      { en: 'Stomata open wider', zh: '氣孔開得較大' },
+      { en: 'More spaces for gases to diffuse through', zh: '氣體有更多空間擴散通過' },
+      { en: 'Regulating size of stomata (rate of gas exchange)', zh: '調節氣孔大小（氣體交換速率）' },
+      { en: 'Allow gas exchange', zh: '讓氣體交換' }
+    ] },
+    { en: '5 · Pore closes', zh: '氣孔關閉', fn: 'Open and close due to water content (osmosis). Water leaves the guard cells, the pore closes, and the rate of gas exchange falls.', fnZh: '因含水量（滲透）而開關。水離開保衛細胞，氣孔關閉，氣體交換速率下降。', rows: [
+      { en: 'Open and close due to water content (osmosis)', zh: '因含水量（滲透）而開關' },
+      { en: 'Water leaves the guard cells by osmosis', zh: '水藉滲透離開保衛細胞' },
+      { en: 'Regulating size of stomata (rate of gas exchange)', zh: '調節氣孔大小（氣體交換速率）' }
+    ] }
+  ];
+  STOMA_STEPS.forEach((s, i) => { s.id = 'st' + i; s.t = i / STOMA_STEPS.length; });
 
   const RATES = [
     { id: 'thin', en: 'Thin leaf', zh: '薄葉', fn: 'Thin leaves have a short diffusion distance, so carbon dioxide and water vapour diffuse faster.', fnZh: '葉片薄，擴散距離短，所以二氧化碳和水汽擴散較快。', gas: 'CO₂ and water vapour · 二氧化碳和水汽' },
@@ -1747,9 +1854,9 @@
       { en: 'Includes the water used in photosynthesis', zh: '包括光合作用所用的水' }
     ] },
     { id: 'phloem', en: 'Phloem', zh: '韌皮部', fn: 'Organic food transport (translocation)', fnZh: '有機養料運輸（轉運 translocation）', rows: [
-      { en: 'Vessels of living cells', zh: '由活細胞組成的管道' }
+      { en: 'Sieve tubes and companion cells (living cells)', zh: '由活細胞組成的篩管及伴細胞' }
     ], adapt: [
-      { en: 'Living cells carry food from the leaf to other parts', zh: '活細胞把養料從葉片運到其他部分' }
+      { en: 'Living sieve tubes carry organic food from the leaf to other parts', zh: '活篩管把有機養料從葉片運到其他部分' }
     ] },
     { id: 'stomata', en: 'Stomata', zh: '氣孔', fn: 'Allow gas exchange', fnZh: '讓氣體交換', rows: [
       { en: 'Pore flanked by a pair of guard cells', zh: '由一對保衛細胞包圍的孔' }
@@ -1761,7 +1868,7 @@
       { en: 'Open and close by osmosis as water content changes', zh: '含水量藉滲透改變 → 氣孔開關' },
       { en: 'Contain chloroplasts', zh: '有葉綠體' }
     ], adapt: [
-      { en: 'Water-content change bends the thicker inner wall', zh: '含水量改變 → 較厚的內壁彎曲' },
+      { en: 'When turgid, the thinner outer wall stretches more than the thicker inner wall, curving the cell to open the pore', zh: '細胞膨脹時，較薄的外壁比厚內壁伸展更多，使細胞彎曲、氣孔張開' },
       { en: 'Pore opens or closes → gas-exchange rate changes', zh: '氣孔開或關 → 氣體交換速率改變' }
     ] }
   ];
@@ -1785,6 +1892,10 @@
     en: 'The curve shows net carbon dioxide exchange. Total photosynthesis is the purple arrow from the respiration-only line up to the curve.',
     zh: '曲線表示二氧化碳的淨交換。總光合作用是紫色箭咀，由「只有呼吸作用」的線指到曲線。'
   };
+  const DAY_ARROW_NOTE = {
+    en: 'During daylight, the purple arrow between the respiration-only line and each curve shows total photosynthesis (upward for CO₂ uptake, downward for O₂ release).',
+    zh: '日間時，「只有呼吸作用」的線與曲線之間的紫色箭咀代表總光合作用（二氧化碳向上表示吸收，氧向下表示放出）。'
+  };
 
   const ALL_TOPICS = [
     {
@@ -1803,20 +1914,20 @@
     {
       id: 'experiment', label: 'Experiment 實驗', title: 'Nitrate deficiency experiment 硝酸鹽缺乏實驗',
       tags: [
-        { id: 'solutions', label: 'Two solutions 兩組溶液', hint: 'Click a flask, the foil, or the air tube · 點選瓶子、鋁箔或氣管', items: [{ id: 'solutions', en: 'Complete solution against no nitrate', zh: '完全培養液對沒有硝酸鹽', fn: 'To test nitrate, the experimental group gets a complete nutrient solution. The control gets every nutrient except nitrate. It is not a solution of nitrate only.', fnZh: '要測試硝酸鹽，實驗組用完全培養液。對照組用含全部養分但沒有硝酸鹽的溶液。不是只有硝酸鹽的溶液。', rows: [
-          { en: 'Experimental group, with the factor being tested: complete nutrient solution.', zh: '實驗組（有被測試的因素）：完全培養液。' },
-          { en: 'Control group, without that factor: all nutrients but no nitrate.', zh: '對照組（沒有該因素）：全部養分，但沒有硝酸鹽。' },
-          { en: 'Nitrate is the only difference, so it explains the result.', zh: '兩組只有硝酸鹽不同，所以結果可歸因於硝酸鹽。' }
+        { id: 'solutions', label: 'Two solutions 兩組溶液', hint: 'Click a flask, the foil, or the air tube · 點選瓶子、鋁箔或氣管', items: [{ id: 'solutions', en: 'Complete solution against no nitrate', zh: '完全培養液對沒有硝酸鹽', fn: 'To test nitrate deficiency, Set-up (1) is the control with a complete nutrient solution for normal growth. Set-up (2) is the experimental set-up with every nutrient except nitrate.', fnZh: '要測試硝酸鹽缺乏的影響，裝置 (1) 是對照組，使用完全培養液作正常生長的基準；裝置 (2) 是實驗組，含全部養分但沒有硝酸鹽。', rows: [
+          { en: 'Control set-up (1): complete nutrient solution (shows normal healthy growth for comparison).', zh: '對照組裝置 (1)：完全培養液（顯示正常健康生長以作比較）。' },
+          { en: 'Experimental set-up (2): all nutrients except nitrate (tests the effect of nitrate deficiency).', zh: '實驗組裝置 (2)：含全部養分但沒有硝酸鹽（測試缺乏硝酸鹽的影響）。' },
+          { en: 'Nitrate is the only difference, so any difference in growth is due to nitrate.', zh: '兩組只有硝酸鹽不同，所以生長差異可歸因於硝酸鹽。' }
         ] }], draw(ctx, w, h, api) { drawExperiment(ctx, w, h, 'solutions', api.time); } },
         { id: 'foil', label: 'Foil 鋁箔', items: [{ id: 'foil', en: 'Aluminium foil', zh: '鋁箔', fn: 'Aluminium foil stops light reaching the mineral solution.', fnZh: '鋁箔阻止光線到達培養液。', rows: [
           { en: 'It prevents light entering the conical flask.', zh: '阻止光線進入錐形瓶。' },
           { en: 'It stops algae growing. Algae would compete with the plant for nutrients.', zh: '抑制藻類生長。藻類會與植物爭奪養分。' },
-          { en: 'Without the foil the result is less accurate, and validity falls.', zh: '沒有鋁箔，結果較不準確，效度會降低。' }
+          { en: 'Without the foil, algal competition becomes a confounding factor and experimental validity falls.', zh: '沒有鋁箔時，藻類爭奪養分會成為混淆變項，降低實驗效度。' }
         ] }], draw(ctx, w, h, api) { drawExperiment(ctx, w, h, 'foil', api.time); } },
         { id: 'air', label: 'Air 打氣', items: [{ id: 'air', en: 'Pumping air', zh: '打氣', fn: 'Air is pumped in to give the roots dissolved oxygen.', fnZh: '打氣是為了向根提供溶解氧。', rows: [
-          { en: 'Root hair cells need oxygen for respiration, which provides energy.', zh: '根毛細胞需要氧進行呼吸作用，呼吸作用提供能量。' },
+          { en: 'Root hair cells need oxygen for aerobic respiration, which releases energy (ATP).', zh: '根毛細胞需要氧進行需氧呼吸，釋放能量（ATP）。' },
           { en: 'That energy is used for active transport of minerals.', zh: '這些能量用於主動運輸以吸收礦物質。' },
-          { en: 'Without oxygen, roots absorb minerals by diffusion only.', zh: '沒有氧時，根只能靠擴散吸收礦物質。' }
+          { en: 'Without oxygen, aerobic respiration stops, so less ATP is available for active transport of minerals.', zh: '沒有氧時，需氧呼吸停止，可用於主動運輸吸收礦物質的能量（ATP）減少。' }
         ] }], draw(ctx, w, h, api) { drawExperiment(ctx, w, h, 'air', api.time); } },
         { id: 'result', label: 'Result 結果', hint: 'The two seedlings after the test · 實驗後的兩株幼苗', items: [{ id: 'result', en: 'Result of the nitrate test', zh: '硝酸鹽測試的結果', fn: 'Set-up (1) grows normally. Set-up (2) shows the nitrate deficiency.', fnZh: '裝置 (1) 生長正常。裝置 (2) 出現硝酸鹽缺乏的病徵。', rows: [
           { en: 'Set-up (1), complete nutrient solution: normal growth, green leaves.', zh: '裝置 (1)，完全培養液：生長正常，葉片綠色。' },
@@ -1830,10 +1941,11 @@
       tags: [{ id: 'section', label: 'Section', picker: true, hint: 'Click the model, or choose a part · 點選模型或選擇部位', items: LEAF_PARTS, draw(ctx, w, h, api) { drawLeaf(ctx, w, h, api.focus); } }]
     },
     {
-      id: 'gas', label: 'Gases 氣體', title: 'Flow of gases 氣體的流動',
+      id: 'gas', label: 'Gases 氣體', title: 'Gas exchange 氣體交換',
       tags: [
-        { id: 'in', label: 'Gas in 進入', video: true, duration: 16, steps: GAS_IN, hint: 'Play, or jump to a step · 播放，或跳到某一步', draw(ctx, w, h, api) { drawGas(ctx, w, h, 'in', api.step, api.time, api.t); } },
-        { id: 'out', label: 'Gas out 離開', video: true, duration: 12, steps: GAS_OUT, hint: 'Play, or jump to a step · 播放，或跳到某一步', draw(ctx, w, h, api) { drawGas(ctx, w, h, 'out', api.step, api.time, api.t); } }
+        { id: 'in', label: 'Gas in 進入', chain: true, video: true, duration: 16, steps: GAS_IN, hint: 'Play, or jump to a step · 播放，或跳到某一步', draw(ctx, w, h, api) { drawGas(ctx, w, h, 'in', api.step, api.time, api.t); } },
+        { id: 'out', label: 'Gas out 離開', chain: true, video: true, duration: 12, steps: GAS_OUT, hint: 'Play, or jump to a step · 播放，或跳到某一步', draw(ctx, w, h, api) { drawGas(ctx, w, h, 'out', api.step, api.time, api.t); } },
+        { id: 'stoma', label: 'Stomata 氣孔', video: true, duration: 18, steps: STOMA_STEPS, hint: 'Play, or step through opening and closing · 播放，或逐步看氣孔開關', draw(ctx, w, h, api) { drawStomaMotion(ctx, w, h, api.time, api.t); } }
       ]
     },
     {
@@ -1848,10 +1960,10 @@
       id: 'curve', label: 'Curve 補償點', title: 'Compensation curve 補償曲線',
       tags: [
         { id: 'light', label: 'Light curve 光強曲線', video: true, duration: 20, table: 'gas', items: LIGHT_ITEMS, write: WRITE_ITEM, hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', region: lightRegion, note: ARROW_NOTE, draw(ctx, w, h, api) { drawLight(ctx, w, h, api.t, api.focus === 'write'); } },
-        { id: 'day', label: 'Over a day 一日', video: true, duration: 18, table: 'gas', items: [dayItem('night'), dayItem('shoulder'), dayItem('am'), dayItem('day'), dayItem('pm')], hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', region: dayRegion, note: ARROW_NOTE, draw(ctx, w, h, api) { drawDay(ctx, w, h, api.t); } },
+        { id: 'day', label: 'Over a day 一日', video: true, duration: 18, table: 'day', items: [dayItem('night'), dayItem('shoulder'), dayItem('am'), dayItem('day'), dayItem('pm')], hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', region: dayRegion, note: DAY_ARROW_NOTE, draw(ctx, w, h, api) { drawDay(ctx, w, h, api.t); } },
         { id: 'pq', label: 'P and Q 兩種植物', items: [
-          { id: 'P', en: 'Species P', zh: '植物 P', fn: 'P has the larger respiration and the larger photosynthetic capacity. Its compensation point is at a higher light intensity. From M to N the rate levels off.', fnZh: 'P 的呼吸作用和光合作用能力都較大。補償點在較高光強。由 M 到 N，速率趨於平穩。', note: ARROW_NOTE },
-          { id: 'Q', en: 'Species Q', zh: '植物 Q', fn: 'Q is a smaller plant, so its respiration and its photosynthesis are both smaller. Less light is needed for photosynthesis to balance respiration, so the compensation point is lower.', fnZh: 'Q 是較小的植物，呼吸作用和光合作用的能力都較小。較少光就能使兩者平衡，所以補償點較低。', note: ARROW_NOTE }
+          { id: 'P', en: 'Species P (sun plant)', zh: '植物 P（陽生植物）', fn: 'P is a sun plant with a higher respiration rate and higher maximum photosynthetic capacity. Its compensation point is at a higher light intensity, so it thrives in strong light. From M to N the rate levels off.', fnZh: 'P 是陽生植物，呼吸作用速率和最大光合作用能力都較高，補償點在較高光強，適合強光環境。由 M 到 N，速率趨於平穩。', note: ARROW_NOTE },
+          { id: 'Q', en: 'Species Q (shade plant)', zh: '植物 Q（陰生植物）', fn: 'Q is a shade plant with a lower respiration rate and lower maximum photosynthetic rate. Less light is needed for photosynthesis to balance respiration, so its compensation point is lower and it can survive in shady habitats.', fnZh: 'Q 是陰生植物，呼吸作用速率和最大光合作用速率都較低。較少光便足以令光合作用平衡呼吸作用，因此補償點較低，能在陰暗環境生存。', note: ARROW_NOTE }
         ], hint: 'Click P or Q · 點選 P 或 Q', draw(ctx, w, h, api) { drawSpecies(ctx, w, h, api.focus); } }
       ]
     }
@@ -1861,9 +1973,10 @@
   const PART_IDS = {
     structure: ['leaf'],
     process: ['gas'],
-    classroom: ['minerals', 'experiment', 'curve']
+    classroom: ['minerals', 'experiment', 'curve', 'photo', 'rates', 'stomata']
   };
-  const TOPICS = ALL_TOPICS.filter(topic => (PART_IDS[PART] || PART_IDS.classroom).indexOf(topic.id) >= 0);
+  const order = PART_IDS[PART] || PART_IDS.classroom;
+  const TOPICS = order.map(id => ALL_TOPICS.find(topic => topic.id === id)).filter(Boolean);
   if (PART === 'classroom') {
     const ions = TOPICS.find(topic => topic.id === 'minerals');
     if (ions) {
@@ -1955,7 +2068,9 @@
     $('videoBar').hidden = !video;
     $('labelHead').hidden = !showButtons;
     $('labels').hidden = !showButtons;
-    $('hint').textContent = tg.hint || (video ? 'Play the steps · 播放步驟' : 'Click a part · 點選部位');
+    $('hint').textContent = (tg.choose && act)
+      ? 'Click the card to show all, or pick another ion · 點選卡片返回全部，或選擇其他離子'
+      : (tg.hint || (video ? 'Play the steps · 播放步驟' : 'Click a part · 點選部位'));
     const chooseLabel = $('chooseLabel');
     if (chooseLabel && chooseLabel.firstChild) {
       chooseLabel.firstChild.nodeValue = tg.picker ? '點選模型或選擇 ' : (tg.choose ? 'Ion 離子 ' : 'Choose 選擇 ');
@@ -1993,20 +2108,19 @@
       : (act ? '<p class="lesson">' + esc(act.fn) + '</p><p class="zh">' + esc(act.fnZh) + '</p>' : '');
     const cell = (en, zh) => esc(en) + '<span class="zh">' + esc(zh) + '</span>';
     const gasRows = [
-      { ids: ['A', 'night'], mark: 'A', rate: 'Resp ONLY', rateZh: '只有呼吸', co2: 'Release', co2Zh: '放出', o2: 'Uptake', o2Zh: '吸收', food: 'consume', foodZh: '消耗', ind: 'Red to yellow', indZh: '> 0.04% CO₂' },
-      { ids: ['AB', 'shoulder'], mark: 'A–B', rate: 'Resp > Photo', rateZh: '呼吸較快', co2: 'Release', co2Zh: '放出', o2: 'Uptake', o2Zh: '吸收', food: 'consume', foodZh: '消耗', ind: 'Red to yellow', indZh: '> 0.04% CO₂' },
-      { ids: ['B', 'am', 'pm'], mark: 'B', rate: 'Resp = Photo', rateZh: '補償點', co2: 'Release = uptake', co2Zh: '放出 = 吸收', o2: 'Release = uptake', o2Zh: '放出 = 吸收', food: 'No net', foodZh: '沒有淨變化', ind: 'Remains red', indZh: '= 0.04% CO₂' },
-      { ids: ['BC', 'CD', 'day'], mark: 'B–D', rate: 'Resp < Photo', rateZh: '光合較快', co2: 'Uptake', co2Zh: '吸收', o2: 'Release', o2Zh: '放出', food: 'buildup', foodZh: '積累', ind: 'Red to purple', indZh: '< 0.04% CO₂' }
+      { ids: ['A', 'night'], mark: tg.table === 'day' ? cell('Night', '夜間') : 'A', rate: 'Resp ONLY', rateZh: '只有呼吸', co2: 'Release', co2Zh: '放出', o2: 'Uptake', o2Zh: '吸收', food: 'consume', foodZh: '消耗', ind: 'Red to yellow', indZh: '> 0.04% CO₂' },
+      { ids: ['AB', 'shoulder'], mark: tg.table === 'day' ? cell('Dawn/Dusk', '晨昏') : 'A–B', rate: 'Resp > Photo', rateZh: '呼吸較快', co2: 'Release', co2Zh: '放出', o2: 'Uptake', o2Zh: '吸收', food: 'consume', foodZh: '消耗', ind: 'Red to yellow', indZh: '> 0.04% CO₂' },
+      { ids: ['B', 'am', 'pm'], mark: tg.table === 'day' ? cell('06:00', '18:00') : 'B', rate: 'Resp = Photo', rateZh: '補償點', co2: 'Release = uptake', co2Zh: '放出 = 吸收', o2: 'Release = uptake', o2Zh: '放出 = 吸收', food: 'No net', foodZh: '沒有淨變化', ind: 'Remains red', indZh: '= 0.04% CO₂' },
+      { ids: ['BC', 'CD', 'day'], mark: tg.table === 'day' ? cell('Daytime', '日間') : 'B–D', rate: 'Resp < Photo', rateZh: '光合較快', co2: 'Uptake', co2Zh: '吸收', o2: 'Release', o2Zh: '放出', food: 'buildup', foodZh: '積累', ind: 'Red to purple', indZh: '< 0.04% CO₂' }
     ];
     const rowId = act && act.id === 'write' && tg.region ? tg.region(state.playT || 0).id : (act && act.id);
-    const tableHtml = tg.table === 'gas'
+    const hasTable = tg.table === 'gas' || tg.table === 'day';
+    const tableHtml = hasTable
       ? '<table class="notes"><thead><tr><th></th><th>Rates 速率</th><th>CO₂</th><th>O₂</th><th>Net food 淨食物</th><th>Indicator 指示劑</th></tr></thead><tbody>'
         + gasRows.map(row => '<tr class="' + (row.ids.indexOf(rowId) >= 0 ? 'on' : '') + '"><th>' + row.mark + '</th><td>' + cell(row.rate, row.rateZh) + '</td><td>' + cell(row.co2, row.co2Zh) + '</td><td>' + cell(row.o2, row.o2Zh) + '</td><td>' + cell(row.food, row.foodZh) + '</td><td>' + cell(row.ind, row.indZh) + '</td></tr>').join('')
         + '</tbody></table>'
       : '';
-    const map = (!tg.select && !tg.picker && !tg.choose && !tg.steps && !tg.table && !(act && act.id === 'write') && items.length > 1)
-      ? '<ul class="map">' + items.map(item => '<li class="' + (act && item.id === act.id ? 'on' : '') + '">' + esc(item.en) + ' · ' + esc(item.zh) + '</li>').join('') + '</ul>'
-      : '';
+    const map = '';
     const panel = $('textPanel');
     const sc = panel.scrollTop;
     const key = state.topic + ':' + state.tag + ':' + (act ? act.id : '');
@@ -2019,7 +2133,7 @@
     $('lessonText').innerHTML = act
       ? fieldHtml + '<h2>' + esc(act.en) + ' <span>' + esc(act.zh) + '</span></h2>' + featureHtml + functionHtml + adaptHtml + extra + noteHtml + opposite + map
       : '<h2>Please select <span>請選擇</span></h2><p class="lesson">Choose one ion: nitrogen, phosphorus, potassium, or magnesium.</p><p class="zh">請選擇一種離子：氮、磷、鉀或鎂。</p>' + map;
-    if ($('tableText')) $('tableText').innerHTML = tg.table === 'gas' ? tableHtml : '';
+    if ($('tableText')) $('tableText').innerHTML = hasTable ? tableHtml : '';
     panel.scrollTop = reset ? 0 : sc;
     shownId = act ? act.id : '';
     syncPlayhead();
@@ -2034,15 +2148,25 @@
     if (!currentTag().video || !$('stageCount')) return;
     const items = currentTag().steps || currentTag().items || [];
     const act = activeItem();
-    const idx = Math.max(0, items.findIndex(item => item.id === act.id));
+    if (act && act.id === 'write') {
+      $('stageCount').textContent = 'Guide 寫法';
+      return;
+    }
+    const idx = Math.max(0, items.findIndex(item => act && item.id === act.id));
     $('stageCount').textContent = (idx + 1) + ' / ' + items.length;
   }
   function goStep(index) {
-    const n = (currentTag().steps || []).length || 1;
-    state.playT = clamp((index + 0.001) / n, 0, 0.999);
+    const tg = currentTag();
+    const n = (tg.steps || []).length || 1;
+    state.playT = (tg.id === 'stoma' && index === n - 1) ? 0.98 : clamp((index + 0.001) / n, 0, 0.999);
     state.playing = false;
     renderLabels();
     paint();
+  }
+  function canChain(dir) {
+    const tags = currentTopic().tags;
+    const next = tags[state.tag + dir];
+    return !!(currentTag().chain && next && next.chain);
   }
   function nudgeStep(dir) {
     const n = (currentTag().steps || []).length;
@@ -2052,17 +2176,18 @@
       goStep(i);
       return;
     }
-    if (dir > 0 && state.tag < currentTopic().tags.length - 1) {
+    if (dir > 0 && canChain(1)) {
       openAt(state.topic, state.tag + 1);
       return;
     }
-    if (dir < 0 && state.tag > 0) {
+    if (dir < 0 && canChain(-1)) {
       openAt(state.topic, state.tag - 1);
       goStep((currentTag().steps || []).length - 1);
     }
   }
   function tableAvailable() {
-    return !!(currentTag() && currentTag().table === 'gas' && $('tablePanel'));
+    const t = currentTag() && currentTag().table;
+    return !!((t === 'gas' || t === 'day') && $('tablePanel'));
   }
   function panelShown(id) {
     if (id === 'table') return tableAvailable() && !!state.panels.table;
@@ -2079,7 +2204,7 @@
       btn.setAttribute('aria-pressed', String(!!state.panels[btn.dataset.panel]));
     });
     const n = [state.panels.model, state.panels.text, showTable].filter(Boolean).length;
-    $('workspace').style.gridTemplateColumns = n <= 1 ? '1fr' : n === 2 ? '1.12fr 0.88fr' : '1.2fr 0.72fr 1.08fr';
+    $('workspace').style.gridTemplateColumns = n <= 1 ? '1fr' : n === 2 ? '1.12fr 0.88fr' : 'minmax(0, 1.15fr) minmax(0, 0.92fr) minmax(0, 0.98fr)';
   }
   function render() {
     renderTopics();
@@ -2142,6 +2267,7 @@
   };
   if ($('replayBtn')) $('replayBtn').onclick = () => {
     if (!currentTag().video) return;
+    if (state.label === 'write') state.label = null;
     state.playT = 0;
     state.playing = true;
     shownId = '';
@@ -2169,16 +2295,30 @@
   });
   if ($('prevTopic')) $('prevTopic').onclick = () => openAt((state.topic + TOPICS.length - 1) % TOPICS.length, 0);
   if ($('nextTopic')) $('nextTopic').onclick = () => openAt((state.topic + 1) % TOPICS.length, 0);
+  let draggingPlot = null;
+  function scrubPlot(clientX) {
+    if (!draggingPlot) return;
+    const rect = canvas.getBoundingClientRect();
+    state.playT = clamp((clientX - rect.left - draggingPlot.x) / draggingPlot.w, 0, 1);
+    state.playing = false;
+    if (state.label === 'write') state.label = null;
+    renderLabels();
+    paint();
+  }
   canvas.addEventListener('pointerdown', e => {
     const rect = canvas.getBoundingClientRect();
     const hit = pickAt(e.clientX - rect.left, e.clientY - rect.top);
     if (!hit) return;
-    if (hit.id === 'plot' || hit.id === 'dayplot') {
-      state.playT = clamp((e.clientX - rect.left - hit.x) / hit.w, 0, 1);
-      state.playing = false;
-      if (state.label === 'write') state.label = null;
+    if (hit.id === '__all__') {
+      state.label = null;
       renderLabels();
       paint();
+      return;
+    }
+    if (hit.id === 'plot' || hit.id === 'dayplot') {
+      draggingPlot = { x: hit.x, w: hit.w };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* optional */ }
+      scrubPlot(e.clientX);
       return;
     }
     if (typeof hit.tag === 'number') {
@@ -2199,6 +2339,17 @@
       paint();
     }
   });
+  canvas.addEventListener('pointermove', e => {
+    if (!draggingPlot) return;
+    scrubPlot(e.clientX);
+  });
+  function stopDrag(e) {
+    if (!draggingPlot) return;
+    draggingPlot = null;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* optional */ }
+  }
+  canvas.addEventListener('pointerup', stopDrag);
+  canvas.addEventListener('pointercancel', stopDrag);
   window.addEventListener('resize', paint);
 
   let lastNow = 0;
@@ -2208,7 +2359,7 @@
     animTime += dt;
     if (state.playing && currentTag().video) {
       state.playT = Math.min(1, (state.playT || 0) + dt / (currentTag().duration || 12));
-      if (state.playT >= 1 && PART === 'process' && state.tag < currentTopic().tags.length - 1) {
+      if (state.playT >= 1 && PART === 'process' && canChain(1)) {
         state.tag += 1;
         state.playT = 0;
         shownId = '';

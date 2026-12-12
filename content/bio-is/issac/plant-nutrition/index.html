@@ -21,7 +21,7 @@
   .lead { margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 40em; }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 42px; }
   a.card {
-    display: block; background: var(--card); border: 1px solid #eef3f0; border-radius: 22px;
+    display: flex; flex-direction: column; background: var(--card); border: 1px solid #eef3f0; border-radius: 22px;
     padding: 32px 28px 28px; text-decoration: none; color: inherit;
     box-shadow: 0 10px 30px rgba(32, 59, 55, .05); min-height: 280px;
     transition: transform .18s ease, box-shadow .18s ease;
@@ -32,7 +32,7 @@
   h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
   h2 span { display: block; margin-top: 4px; font-size: 18px; font-weight: 650; }
   .blurb { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
-  .open { margin: 22px 0 0; font-size: 15px; font-weight: 700; color: var(--green); }
+  .open { margin: auto 0 0; padding-top: 22px; font-size: 15px; font-weight: 700; color: var(--green); }
   .foot { margin: 28px 2px 0; color: #8aa39c; font-size: 13px; }
   @media (max-width: 980px) {
     .wrap { padding: 40px 20px 48px; }
@@ -64,7 +64,7 @@
           <path d="M26 14v16M20 24l6 6 6-6" stroke="#3d8a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <h2>Gas exchange journey<span>氣體交換過程</span></h2>
-        <p class="blurb">Walk gas in, then gas out. One click is one step.<br>先走氣體進入，再走氣體離開。一按走一步。</p>
+        <p class="blurb">Walk gas in, then gas out. Stomata open and close on their own tab.<br>先走氣體進入，再走氣體離開。氣孔開關在另一個分頁。</p>
         <p class="open">Open webapp 開啟 →</p>
       </a>
       <a class="card" href="classroom/index.html">
@@ -73,8 +73,8 @@
           <rect x="8" y="12" width="36" height="28" rx="4" stroke="#3d6a8a" stroke-width="2.4"/>
           <path d="M14 32c4-8 8-12 12-12s8 4 12 12" stroke="#3d6a8a" stroke-width="2.2" fill="none"/>
         </svg>
-        <h2>Ions, experiment, graphs<span>離子、實驗與曲線</span></h2>
-        <p class="blurb">Four ions, the nitrate experiment, and the compensation graphs.<br>四種離子、硝酸鹽實驗，以及補償曲線。</p>
+        <h2>Classroom topics<span>課室專題</span></h2>
+        <p class="blurb">Ions, the nitrate experiment, compensation graphs, photosynthesis, rates, and stomata distribution.<br>離子、硝酸鹽實驗、補償曲線、光合作用、氣體交換速率及氣孔分佈。</p>
         <p class="open">Open webapp 開啟 →</p>
       </a>
     </div>

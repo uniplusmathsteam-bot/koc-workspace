@@ -63,7 +63,7 @@ KOC.works('bio-is', 'issac', [
     tags: ['Interactive', 'Plants', 'Gas exchange', 'Minerals'],
     elements: ['wood'],
     src: 'content/bio-is/issac/plant-nutrition/index.html',
-    notes: 'Three webapps: leaf structure, the gas-exchange journey, and the classroom for four ions, the nitrate experiment, and compensation graphs.'
+    notes: 'Three webapps: leaf structure, the gas-exchange journey (with stomata opening/closing), and the classroom for ions, the nitrate experiment, compensation graphs, photosynthesis, rates, and stomata distribution.'
   },
   {
     id: 'cell-division-classroom',

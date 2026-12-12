@@ -3,6 +3,7 @@
 html, body { margin:0; height:100%; background:var(--paper); color:var(--ink); font-family:Arial,"PingFang HK","Microsoft JhengHei",sans-serif; }
 body { display:flex; flex-direction:column; overflow:hidden; }
 button, a.btn, select { font:inherit; color:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 11px; cursor:pointer; text-decoration:none; }
+a.btn { white-space:nowrap; }
 button[aria-pressed=true], button.active { color:#fff; background:var(--green); border-color:var(--green); }
 button:focus-visible, select:focus-visible, a:focus-visible { outline:3px solid #d59139; outline-offset:2px; }
 header { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 10px; gap:12px; flex:none; }
@@ -17,7 +18,7 @@ h1 span { font-size:18px; color:var(--muted); font-weight:600; margin-left:8px; 
 .toolbar { margin:0 24px 10px; display:flex; align-items:center; gap:6px; padding:8px 12px; background:#fff; border:1px solid var(--line); border-radius:12px; font-size:12px; flex:none; }
 .toolbar > span:first-child { font-size:10px; letter-spacing:.1em; margin-right:6px; }
 #workspace { display:grid; grid-template-columns:1.12fr 0.88fr; gap:12px; margin:0 24px; flex:1; min-height:0; }
-.panel { min-width:0; min-height:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fff; overflow:auto; display:flex; flex-direction:column; box-shadow:0 8px 28px #183e3408; }
+.panel { min-width:0; min-height:0; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; overflow:auto; display:flex; flex-direction:column; box-shadow:0 8px 28px #183e3408; }
 .panel-label { font-size:10px; letter-spacing:.1em; color:#38766a; font-weight:700; flex:none; }
 h2 { font-size:20px; margin:8px 0 10px; flex:none; }
 h3 { font-size:16px; margin:14px 0 8px; }
@@ -26,6 +27,7 @@ p, li { font-size:var(--size); line-height:1.55; }
 [hidden] { display:none !important; }
 .tag-row, .label-row { display:flex; flex-wrap:wrap; gap:6px; flex:none; }
 .tag-row { margin-bottom:8px; }
+.tag-row button { font-size:14px; padding:6px 10px; }
 .selection { display:flex; align-items:center; margin:0 0 8px; flex:none; }
 .selection label { display:flex; align-items:center; gap:8px; font-size:15px; flex-wrap:wrap; width:100%; }
 .selection select { min-height:40px; flex:1; min-width:220px; max-width:100%; background:#fff; }
@@ -43,7 +45,7 @@ p, li { font-size:var(--size); line-height:1.55; }
 #modelPanel { overflow:auto; }
 #textPanel { overflow:auto; }
 .field-name { font-size:13px; letter-spacing:.08em; color:var(--muted); font-weight:700; margin-bottom:6px; }
-body.part-structure #modelStage { min-height:480px; }
+body.part-structure #modelStage { min-height:220px; flex:1 1 0; }
 body.part-process #modelPanel { overflow:hidden; }
 body.part-process #modelStage { min-height:0; flex:1 1 auto; }
 body.part-process .model-label { display:none; }
@@ -65,11 +67,11 @@ body.part-structure #lessonText.tight li { margin:0 0 2px; }
 #lessonText li.on { color:#176eaa; }
 #lessonText .map { margin-top:14px; }
 .note { margin-top:12px; padding:10px 12px; background:#eef5ef; border-radius:8px; }
-table.notes { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
-table.notes th, table.notes td { border:1px solid var(--line); padding:4px 4px; text-align:left; vertical-align:top; }
-table.notes thead th { background:#eef5ef; font-size:13px; }
-table.notes tbody th { white-space:nowrap; }
-table.notes .zh { font-size:13px; }
+table.notes { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; table-layout:auto; }
+table.notes th, table.notes td { border:1px solid var(--line); padding:4px 4px; text-align:left; vertical-align:top; overflow-wrap:anywhere; }
+table.notes thead th { background:#eef5ef; font-size:11px; }
+table.notes tbody th { white-space:normal; font-size:11px; }
+table.notes .zh { font-size:11px; }
 table.notes tr.on th, table.notes tr.on td { background:#d6efff; color:#176eaa; }
 footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--muted); flex:none; }
 @media (max-width:900px) {
