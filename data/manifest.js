@@ -21,7 +21,7 @@ KOC.manifest([
   'content/phy/winnie/works.js',
   'content/phy/jerry/works.js',
 
-  'content/bio-is/jeff/works.js?v=20261207-phagocytosis',
+  'content/bio-is/jeff/works.js?v=20261213-transport',
   'content/bio-is/issac/works.js?v=20261211-human',
   'content/bio-is/javin/works.js?v=20261012a'
 ]);

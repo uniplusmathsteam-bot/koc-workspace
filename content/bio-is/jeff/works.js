@@ -10,8 +10,8 @@ KOC.works('bio-is', 'jeff', [
     submitted: '2026-12-07',
     tags: ['Interactive', 'Phagocytosis', 'Cell membrane'],
     elements: ['wood'],
-    src: 'content/bio-is/jeff/phagocytosis/index.html',
-    notes: 'The membrane folds into pseudopodia and encloses a particle. The cell rounds back to a sphere, a lysosome fuses with the vacuole and digests the particle, and the products diffuse into the cytoplasm.'
+    src: 'content/bio-is/jeff/phagocytosis/index.html?v=20261213',
+    notes: 'Three linked labs: diffusion, active transport, and phagocytosis. The phagocytosis page opens first. Switch with the buttons at the top.'
   },
   {
     id: 'cell-membrane',
