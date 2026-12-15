@@ -19,10 +19,9 @@
   </div>
 </header>
 <nav class="transport" aria-label="Play and step">
-  <button id="stepBack" type="button" aria-label="Previous step">◀</button>
-  <select id="stepSelect" aria-label="Choose this step 選擇這一步"></select>
-  <button id="stepFwd" type="button" aria-label="Next step">▶</button>
-  <button id="playBtn" type="button">Play 播放</button>
+  <button id="stepBack" type="button" aria-label="Previous step">‹</button>
+  <button id="playBtn" type="button">▶ Play</button>
+  <button id="stepFwd" type="button" aria-label="Next step">›</button>
 </nav>
 <nav id="topics" aria-label="Knowledge points" hidden></nav>
 <section class="toolbar">
@@ -43,20 +42,21 @@
     <div class="label-head" id="labelHead">STEP · 步驟</div>
     <div class="label-row" id="labels" aria-label="Steps"></div>
     <p class="hint" id="hint">One step at a time · 一次一步</p>
+    <div id="modelStage"><canvas id="modelCanvas" aria-label="Transpiration stream"></canvas></div>
     <div class="video-bar" id="videoBar">
-      <button id="animateBtn" type="button">▶ Animate 動畫</button>
-      <button id="replayBtn" type="button">↻ Replay 重播</button>
-      <label>Speed 速度
+      <button id="animateBtn" type="button">▶ Animate</button>
+      <button id="replayBtn" type="button">↻ Replay</button>
+      <label>Speed
         <select id="speed" aria-label="Speed 速度">
           <option value="0.5">0.5×</option>
           <option value="1" selected>1×</option>
           <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
         </select>
       </label>
       <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
       <span id="stageCount"></span>
     </div>
-    <div id="modelStage"><canvas id="modelCanvas" aria-label="Transpiration stream"></canvas></div>
     <div class="model-label" id="modelLabel"></div>
   </section>
   <section class="panel" id="textPanel">
@@ -66,6 +66,6 @@
 </main>
 <footer>Three parts of the stream · 三段過程：葉的蒸騰、蒸騰拉力、礦物質與吸水。◀ ▶ 換一步，Play 播放整段過程</footer>
 <script>window.WATER_PART = 'process';</script>
-<script src="../classroom/app.js?v=39"></script>
+<script src="../classroom/app.js?v=145"></script>
 </body>
 </html>

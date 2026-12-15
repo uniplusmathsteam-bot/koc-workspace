@@ -32,6 +32,11 @@
   let drag = null;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function fillStroke(ctx, fill, stroke, width) {
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); }
+  }
   function esc(s) {
     return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   }
@@ -316,12 +321,17 @@
       [P('Holds the testes', '承托睪丸')],
       [P('Keeps the testes slightly cooler than body temperature', '使睪丸溫度比體溫略低')],
       [P('Slightly cooler → sperm can develop', '溫度略低 → 精子可以形成')]),
+    part('erectile', 'Erectile tissue', '勃起組織',
+      [P('Spongy columns inside the penis', '陰莖內的海綿狀柱體')],
+      [P('Richly supplied with blood spaces', '佈滿血竇')],
+      [P('Fills with blood during sexual arousal so the penis becomes erect and firm to transfer semen into the vagina', '受刺激時充血，使陰莖勃起變硬，以便把精液送入陰道')],
+      [P('Spongy blood spaces → fills rapidly with blood for erection', '海綿狀血竇 → 迅速充血勃起')]),
     part('epididymis', 'Epididymis', '附睪',
       [P('A coiled tube on each testis', '每顆睪丸上的一條盤曲細管')],
       [P('Highly coiled', '高度盤曲')],
       [P('Sperm become mature here', '精子在此成熟'), P('Sperm are stored here for a short time', '精子在此短暫貯存')],
       [P('Coiled tube → space to store sperm', '管子盤曲 → 有空間貯存精子')]),
-    part('duct', 'Sperm duct', '輸精管',
+    part('duct', 'Vas deferens (Sperm duct)', '輸精管',
       [P('From the epididymis to the urethra', '由附睪到尿道')],
       [P('Also called the vas deferens', '英文又稱 vas deferens'), P('Muscular wall', '管壁有肌肉'), P('A pair of ducts', '一對')],
       [P('Carries sperm from the epididymis to the urethra', '把精子從附睪運到尿道')],
@@ -2419,12 +2429,284 @@
     if (step >= 2) text(ctx, 'vagina 陰道', g.p(640, 560)[0], g.p(640, 560)[1], { size: 13, weight: '700', color: BLUE });
     if (step === 3) text(ctx, 'placenta detaches 胎盤脫離', c[0], diskY - 28, { align: 'center', size: 13, weight: '700', color: BLUE });
   }
+  function drawPlacentaProcess(ctx, w, h, step, local, time) {
+    // 4 COMPLETELY DISTINCT animated scenes (one per step) driven by local (0 -> 1)
+    const p = clamp(local, 0, 1);
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#fff8f9');
+    bg.addColorStop(1, '#f4f8fc');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+
+    if (step === 0) {
+      // STEP 1: Embryo implants into thickened uterine lining & early villi sprout
+      const liningY = h * 0.58;
+      // Thickened spongy uterine lining
+      ctx.fillStyle = '#e8a2b4';
+      ctx.fillRect(0, liningY, w, h - liningY);
+      ctx.strokeStyle = '#b45872';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(0, liningY);
+      ctx.lineTo(w, liningY);
+      ctx.stroke();
+
+      // Blastocyst physically sinking from uterine cavity into lining as p: 0 -> 1
+      const embY = lerp(h * 0.24, liningY + 26, p);
+      const embR = 34;
+      // Sprouting finger-like chorionic villi around sinking embryo
+      if (p > 0.35) {
+        const vLen = (p - 0.35) / 0.65 * 26;
+        ctx.strokeStyle = '#c45b78';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 7; i++) {
+          const a = Math.PI * 0.15 + (i / 6) * Math.PI * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * embR, embY + Math.sin(a) * embR);
+          ctx.lineTo(cx + Math.cos(a) * (embR + vLen), embY + Math.sin(a) * (embR + vLen));
+          ctx.stroke();
+        }
+      }
+      // Embryo sphere + inner cell mass
+      ctx.beginPath();
+      ctx.arc(cx, embY, embR, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde6ec';
+      ctx.fill();
+      ctx.strokeStyle = '#a84e68';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, embY + 6, 15, 0, Math.PI * 2);
+      ctx.fillStyle = '#f29eb4';
+      ctx.fill();
+      text(ctx, 'Embryo embeds into thick uterine lining 胚胎植入子宮內膜', cx, 24, { align: 'center', size: 13, weight: '700', color: '#8f3f54' });
+      text(ctx, 'Uterine lining 子宮內膜', cx, h - 20, { align: 'center', size: 12, weight: '700', color: '#7a3048' });
+    } else if (step === 1) {
+      // STEP 2: Anatomically accurate crescent/disc-shaped placenta with chorionic villi embedded in uterine wall
+      const wallX = w * 0.22;
+      const fetusX = w * 0.74;
+      // Uterine wall curve on left
+      ctx.beginPath();
+      ctx.moveTo(0, 20);
+      ctx.quadraticCurveTo(wallX + 26, cy, 0, h - 20);
+      ctx.closePath();
+      ctx.fillStyle = '#d9849c';
+      ctx.fill();
+      ctx.strokeStyle = '#a44a66';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Anatomically accurate crescent-disc placenta embedded along the uterine wall (expands naturally along wall)
+      const span = lerp(38, h * 0.30, p);
+      const thick = lerp(18, 34, p);
+      const baseX = wallX + 10;
+      // Finger-like chorionic villi anchoring into uterine wall on maternal side
+      ctx.fillStyle = '#b84868';
+      for (let i = -3; i <= 3; i++) {
+        const vy = cy + (i / 3.4) * span * 0.88;
+        ctx.beginPath();
+        ctx.ellipse(baseX - 8, vy, 12, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Curved disc body (flat/concave against uterine wall, gently domed on fetal side)
+      ctx.beginPath();
+      ctx.moveTo(baseX - 4, cy - span);
+      ctx.quadraticCurveTo(baseX + thick * 1.35, cy, baseX - 4, cy + span);
+      ctx.quadraticCurveTo(baseX + 8, cy, baseX - 4, cy - span);
+      ctx.closePath();
+      ctx.fillStyle = '#c95c7a';
+      ctx.fill();
+      ctx.strokeStyle = '#8a304a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Umbilical cord physically growing from center of fetal surface to fetus
+      const cordStartX = baseX + thick * 0.65;
+      const cordEndX = lerp(cordStartX + 12, fetusX - 44, p);
+      // Fanning chorionic vessels on fetal face of placenta
+      ctx.strokeStyle = '#d93b4b';
+      ctx.lineWidth = 2;
+      [-0.55, 0, 0.55].forEach(f => {
+        ctx.beginPath();
+        ctx.moveTo(cordStartX, cy);
+        ctx.quadraticCurveTo(baseX + thick * 0.3, cy + f * span * 0.6, baseX + 4, cy + f * span * 0.78);
+        ctx.stroke();
+      });
+      ctx.strokeStyle = '#e7b5c4';
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cordStartX, cy);
+      ctx.bezierCurveTo(cx - 24, cy - 36, cx + 24, cy + 36, cordEndX, cy);
+      ctx.stroke();
+      // Oxygenated red umbilical vein & deoxygenated blue arteries pulsing
+      ctx.strokeStyle = '#d93b4b';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(cordStartX, cy - 3);
+      ctx.bezierCurveTo(cx - 24, cy - 39, cx + 24, cy + 33, cordEndX, cy - 3);
+      ctx.stroke();
+      ctx.strokeStyle = '#4272b8';
+      ctx.beginPath();
+      ctx.moveTo(cordStartX, cy + 3);
+      ctx.bezierCurveTo(cx - 24, cy - 33, cx + 24, cy + 39, cordEndX, cy + 3);
+      ctx.stroke();
+      // Fetus silhouette on right
+      ctx.beginPath();
+      ctx.ellipse(fetusX, cy, 42, 54, 0.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#fce8ee';
+      ctx.fill();
+      ctx.strokeStyle = '#c47a90';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      text(ctx, 'Fetus 胎兒', fetusX, cy, { align: 'center', size: 13, weight: '700', color: '#8f3f54' });
+      text(ctx, 'Placenta 胎盤', baseX + 12, cy - span - 14, { align: 'center', size: 12, weight: '700', color: '#8a304a' });
+      text(ctx, 'Umbilical cord connects fetus to placenta 臍帶連接胎兒與胎盤', cx, 24, { align: 'center', size: 13, weight: '700', color: BLUE });
+    } else if (step === 2) {
+      // STEP 3: Magnified cross-section of material exchange by diffusion (bloods never mix)
+      const midY = cy;
+      // Top half: Maternal blood space
+      ctx.fillStyle = '#fde0e7';
+      ctx.fillRect(24, 42, w - 48, midY - 46);
+      // Bottom half: Fetal capillary blood
+      ctx.fillStyle = '#e4f1fc';
+      ctx.fillRect(24, midY + 4, w - 48, h - midY - 46);
+      // Thin semi-permeable placental membrane
+      ctx.fillStyle = '#c46c86';
+      ctx.fillRect(24, midY - 4, w - 48, 8);
+      text(ctx, 'Maternal Blood 母血', 40, 62, { size: 12, weight: '700', color: '#9e3b54' });
+      text(ctx, 'Fetal Blood 胎兒血 (Does NOT mix 不混合)', 40, h - 56, { size: 12, weight: '700', color: '#1d5b8a' });
+      // Distinct shapes & colors diffusing DOWN (Mother -> Fetus):
+      // 1) Oxygen (O2): orange circle
+      // 2) Nutrients (food/glucose): green block
+      // 3) Antibody: orange Y-shape
+      const u1 = (p + 0.0) % 1;
+      const u2 = (p + 0.33) % 1;
+      const u3 = (p + 0.66) % 1;
+      // Oxygen (orange circle)
+      const oxX = w * 0.18;
+      const oxY = lerp(76, h - 76, u1);
+      ctx.beginPath();
+      ctx.arc(oxX, oxY, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#f08024';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      text(ctx, 'O₂', oxX, oxY, { align: 'center', size: 8, weight: '700', color: '#fff' });
+
+      // Nutrients (green rounded block)
+      const nuX = w * 0.31;
+      const nuY = lerp(76, h - 76, u2);
+      roundRect(ctx, nuX - 8, nuY - 8, 16, 16, 3);
+      ctx.fillStyle = '#1b8a5a';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Antibody (orange Y-shape)
+      const abX = w * 0.44;
+      const abY = lerp(76, h - 76, u3);
+      ctx.strokeStyle = '#d96818';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(abX, abY + 8);
+      ctx.lineTo(abX, abY);
+      ctx.lineTo(abX - 7, abY - 7);
+      ctx.moveTo(abX, abY);
+      ctx.lineTo(abX + 7, abY - 7);
+      ctx.stroke();
+
+      // Distinct shapes diffusing UP (Fetus -> Mother):
+      // 4) CO2: steel-blue circle
+      const coX = w * 0.66;
+      const coY = lerp(h - 76, 76, u2);
+      ctx.beginPath();
+      ctx.arc(coX, coY, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#4a7aa8';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      text(ctx, 'CO₂', coX, coY, { align: 'center', size: 7, weight: '700', color: '#fff' });
+
+      // 5) Urea: purple diamond
+      const urX = w * 0.80;
+      const urY = lerp(h - 76, 76, u1);
+      ctx.beginPath();
+      ctx.moveTo(urX, urY - 9);
+      ctx.lineTo(urX + 9, urY);
+      ctx.lineTo(urX, urY + 9);
+      ctx.lineTo(urX - 9, urY);
+      ctx.closePath();
+      ctx.fillStyle = '#7a4ea3';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      text(ctx, '● O₂  ■ Food  Y Antibody ↓', w * 0.31, 24, { align: 'center', size: 11, weight: '700', color: '#c45b18' });
+      text(ctx, '● CO₂  ◆ Urea ↑', w * 0.74, 24, { align: 'center', size: 11, weight: '700', color: '#4a6494' });
+    } else {
+      // STEP 4: Protection — amniotic fluid cushions fetus + placental barrier blocks pathogens
+      const barrierX = w * 0.36;
+      // Maternal side (left)
+      ctx.fillStyle = '#fde4ea';
+      ctx.fillRect(16, 40, barrierX - 16, h - 64);
+      // Placental barrier shield
+      ctx.fillStyle = '#2a7a68';
+      ctx.fillRect(barrierX, 40, 12, h - 64);
+      // Incoming pathogens bouncing off the barrier!
+      for (let i = 0; i < 3; i++) {
+        const phase = (p * 2 + i * 0.33) % 1;
+        const hit = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+        const px = lerp(42, barrierX - 10, hit);
+        const py = h * 0.30 + i * (h * 0.20);
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#7a3b8c';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      // Amniotic sac with gently pulsing cushioning fluid around fetus (right)
+      const sacX = w * 0.68;
+      const pulse = Math.sin(p * Math.PI * 4) * 6;
+      ctx.beginPath();
+      ctx.ellipse(sacX, cy, 86 + pulse, 72 + pulse * 0.8, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#d6eefc';
+      ctx.fill();
+      ctx.strokeStyle = '#2c82b8';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      // Gently floating fetus inside fluid
+      const floatY = cy + Math.sin(p * Math.PI * 2) * 8;
+      ctx.beginPath();
+      ctx.ellipse(sacX, floatY, 38, 46, 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = '#fce4ec';
+      ctx.fill();
+      ctx.strokeStyle = '#b86882';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      text(ctx, 'Fetus 胎兒', sacX, floatY, { align: 'center', size: 12, weight: '700', color: '#8f3f54' });
+      text(ctx, 'Pathogens blocked 阻隔病原體', barrierX * 0.5, 24, { align: 'center', size: 12, weight: '700', color: '#7a3b8c' });
+      text(ctx, 'Amniotic fluid cushions fetus 羊水緩衝保護', sacX, 24, { align: 'center', size: 12, weight: '700', color: '#1d5b8a' });
+    }
+  }
   function drawJourney(ctx, w, h, phase, step, time, t) {
     const steps = currentTag().steps || [];
     const n = steps.length || 1;
     const local = clamp((t || 0) * n - step, 0, 0.999);
     if (phase === 'fert') drawFert(ctx, w, h, step, local, time);
     else if (phase === 'implant') drawImplant(ctx, w, h, step, local);
+    else if (phase === 'placenta') drawPlacentaProcess(ctx, w, h, step, local, time);
     else drawBirth(ctx, w, h, step, local, time);
   }
 
@@ -2943,6 +3225,7 @@
       { id: 'ovulation', label: 'Ovulation 排卵', video: true, duration: 14, steps: OVU_PROC, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawOvulation(ctx, w, h, api.step, api.time, api.t); } },
       { id: 'fert', label: 'Fertilisation 受精', video: true, duration: 16, steps: FERT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'fert', api.step, api.time, api.t); } },
       { id: 'implant', label: 'Implantation 著床', video: true, duration: 12, steps: IMPLANT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'implant', api.step, api.time, api.t); } },
+      { id: 'placenta', label: 'Placenta 胎盤交換', video: true, duration: 16, steps: PLACENTA, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'placenta', api.step, api.time, api.t); } },
       { id: 'birth', label: 'Birth 分娩', video: true, duration: 16, steps: BIRTH, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'birth', api.step, api.time, api.t); } }
     ] },
     { id: 'hormones', label: 'Hormones 激素', title: 'Four hormones 四種激素', tags: [
@@ -3429,8 +3712,22 @@
   if ($('playBtn')) $('playBtn').onclick = () => {
     if (!currentTag().video) return;
     if (!state.playing && state.playT >= 0.999) state.playT = 0;
+    state.playTarget = null;
     state.playing = !state.playing;
     syncPlay();
+  };
+  if ($('animateBtn')) $('animateBtn').onclick = () => {
+    if (!currentTag().video) return;
+    const steps = currentTag().steps || [];
+    const n = steps.length || 1;
+    const cur = Math.min(n - 1, Math.floor((state.playT || 0) * n));
+    state.playT = cur / n;
+    state.playTarget = Math.min(1, (cur + 1) / n - 0.001);
+    state.playing = true;
+    syncPlay();
+  };
+  if ($('speed')) $('speed').onchange = e => {
+    state.speed = Number(e.target.value) || 1;
   };
   if ($('replayBtn')) $('replayBtn').onclick = () => {
     if (!currentTag().video) return;
@@ -3496,14 +3793,23 @@
     animTime += dt;
     const tg = currentTag();
     if (state.playing && tg.video) {
-      state.playT = Math.min(1, (state.playT || 0) + dt / (tg.duration || 12));
-      if (state.playT >= 1 && PART === 'process' && state.tag < currentTopic().tags.length - 1) {
-        state.tag += 1;
-        state.playT = 0;
-        shownId = '';
-        render();
-        state.playing = true;
-      } else if (state.playT >= 1) state.playing = false;
+      const cap = state.playTarget == null ? 1 : state.playTarget;
+      state.playT = Math.min(cap, (state.playT || 0) + dt * (state.speed || 1) / (tg.duration || 12));
+      if (state.playT >= cap - 0.0005) {
+        state.playT = cap;
+        if (state.playTarget != null) {
+          state.playing = false;
+          state.playTarget = null;
+        } else if (PART === 'process' && state.tag < currentTopic().tags.length - 1) {
+          state.tag += 1;
+          state.playT = 0;
+          shownId = '';
+          render();
+          state.playing = true;
+        } else {
+          state.playing = false;
+        }
+      }
       syncPlay();
       const act = activeItem();
       const id = act ? act.id : '';

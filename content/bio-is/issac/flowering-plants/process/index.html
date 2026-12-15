@@ -20,6 +20,8 @@
 </header>
 <nav class="transport" aria-label="Play and step">
   <button id="stepBack" type="button" aria-label="Previous step">‹</button>
+  <button id="topPlayBtn" type="button">▶ Play 連播</button>
+  <button id="playOneBtn" type="button">▶ 1 Step 播一步</button>
   <button id="stepFwd" type="button" aria-label="Next step">›</button>
 </nav>
 <nav id="topics" aria-label="Knowledge points" hidden></nav>
@@ -43,7 +45,9 @@
     <p class="hint" id="hint">One step at a time · 一次一步</p>
     <div id="modelStage"><canvas id="modelCanvas" aria-label="From pollen to a seedling"></canvas></div>
     <div class="video-bar" id="videoBar">
-      <button id="playBtn" type="button">▶ Animate 動畫</button>
+      <button id="prevStepBtn" type="button" aria-label="Previous step">‹</button>
+      <button id="playBtn" type="button">▶ Play 播放</button>
+      <button id="nextStepBtn" type="button" aria-label="Next step">›</button>
       <button id="replayBtn" type="button">↻ Replay 重播</button>
       <label class="speed">Speed 速度
         <select id="speed" aria-label="Speed">
@@ -65,6 +69,6 @@
 </main>
 <footer>Vegetative propagation, self-pollination, cross-pollination, then fertilisation · ‹ › 走一步，Animate 連續播放</footer>
 <script>window.FLOWER_PART = 'process';</script>
-<script src="../classroom/app.js?v=15"></script>
+<script src="../classroom/app.js?v=117"></script>
 </body>
 </html>

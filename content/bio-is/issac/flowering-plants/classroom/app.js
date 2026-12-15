@@ -1504,7 +1504,8 @@
       'Food moves in  養料運入'
     ];
     question(ctx, w, captions[step] || captions[0]);
-    const ground = Math.min(h * 0.52, h - 150);
+    const topSafe = 38;
+    const ground = Math.max(topSafe + 92, Math.min(h * 0.54, h - 125));
     ctx.fillStyle = '#e7f0e4';
     ctx.fillRect(0, 28, w, Math.max(0, ground - 28));
     ctx.fillStyle = '#efe2c8';
@@ -1515,11 +1516,32 @@
     ctx.moveTo(0, ground);
     ctx.lineTo(w, ground);
     ctx.stroke();
-    const cx = w * 0.38;
+    const compact = w < 420;
+    const fs = compact ? 11 : 12;
+    const cx = w * (compact ? 0.34 : 0.38);
     const dry = step === 4 ? local : step > 4 ? 1 : 0;
-    const ow = 72 * (1 - dry * 0.62);
-    const oh = 32 * (1 - dry * 0.55);
-    const oy = ground + 46;
+    const scaleX = Math.min(1, w / 460);
+    const ow = Math.max(24, 64 * scaleX) * (1 - dry * 0.58);
+    const oh = Math.max(12, 28 * scaleX) * (1 - dry * 0.5);
+    const oy = ground + Math.min(48, (h - ground) * 0.42);
+    function pillLabel(str, x, y, opts) {
+      const o = opts || {};
+      const size = o.size || fs;
+      const align = o.align || 'left';
+      ctx.save();
+      ctx.font = '700 ' + size + 'px ' + FONT;
+      const tw = ctx.measureText(str).width;
+      const padX = 6;
+      const boxH = size + 8;
+      let bx = align === 'center' ? x - tw / 2 - padX : (align === 'right' ? x - tw - padX : x - padX);
+      bx = clamp(bx, 6, Math.max(6, w - tw - padX * 2 - 6));
+      const by = clamp(y - boxH / 2, topSafe, h - boxH - 4);
+      roundRect(ctx, bx, by, tw + padX * 2, boxH, 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.fill();
+      text(ctx, str, bx + padX, by + boxH / 2, { align: 'left', size: size, weight: '700', color: o.color || TEAL });
+      ctx.restore();
+    }
     ctx.beginPath();
     ctx.ellipse(cx, oy, Math.max(16, ow), Math.max(10, oh), 0, 0, Math.PI * 2);
     ctx.fillStyle = dry > 0.45 ? '#cbb48a' : '#e2b15a';
@@ -1527,24 +1549,35 @@
     ctx.strokeStyle = '#8a7048';
     ctx.lineWidth = 2;
     ctx.stroke();
-    text(ctx, 'storage organ 貯存器官', cx, oy + Math.max(10, oh) + 16, { align: 'center', size: 12, weight: '700', color: TEAL });
+    pillLabel('storage organ 貯存器官', cx, Math.min(h - 14, oy + Math.max(10, oh) + 22), { align: 'center', color: TEAL });
     if (step === 0) {
+      const deadH = Math.min(58, ground - topSafe - 24);
       ctx.strokeStyle = '#8a7048';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx, ground);
-      ctx.lineTo(cx - 10, ground - 62);
-      ctx.moveTo(cx - 10, ground - 62);
-      ctx.lineTo(cx - 28, ground - 78);
+      ctx.lineTo(cx - 10, ground - deadH);
+      ctx.moveTo(cx - 10, ground - deadH);
+      ctx.lineTo(cx - 26, ground - deadH - 14);
       ctx.stroke();
-      text(ctx, 'aerial part dies 地上部分死亡', cx + 18, ground - 36, { size: 12, weight: '700', color: '#8a7048' });
-      text(ctx, 'dormant 休眠', cx, oy - oh - 10, { align: 'center', size: 12, weight: '700', color: TEAL });
-      disk(ctx, cx + 22, oy - 6, 5, '#8fce7a', SEPAL_LINE, 1.2);
-      text(ctx, 'bud 芽', cx + 40, oy - 16, { size: 12, weight: '700', color: TEAL });
+      pillLabel('aerial part dies 地上部分死亡', cx + 16, ground - deadH * 0.65, { color: '#8a7048' });
+      pillLabel('dormant 休眠', cx - ow - 8, oy, { align: 'right', color: TEAL });
+      disk(ctx, cx + ow * 0.35, oy - 5, 5, '#8fce7a', SEPAL_LINE, 1.2);
+      pillLabel('bud 芽', cx + ow + 10, oy - 8, { color: TEAL });
     }
     const shoot = step === 0 ? 0 : step === 1 ? Math.max(0.15, local) : 1;
     if (shoot > 0) {
-      const tall = (step >= 5 ? 118 : step >= 3 ? 96 : 64) * shoot;
+      const maxTall = Math.max(54, ground - topSafe - 26);
+      const tall = Math.min(maxTall, (step >= 5 ? 108 : step >= 3 ? 88 : 60)) * shoot;
+      const baseStemY = oy - Math.max(10, oh) * 0.78;
+      // Underground stem connecting storage organ bud to ground
+      ctx.strokeStyle = '#6c8c58';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, baseStemY);
+      ctx.lineTo(cx, ground);
+      ctx.stroke();
+      // Aerial green shoot rising from ground
       ctx.strokeStyle = SEPAL_LINE;
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -1563,9 +1596,10 @@
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
-      if (step === 1) text(ctx, 'new aerial shoot 新的地上枝條', cx + 24, ground - tall - 8, { size: 12, weight: '700', color: TEAL });
-      if (step >= 3 && step < 5) text(ctx, 'new plant 新植株', cx + 18, ground - tall - 8, { size: 12, weight: '700', color: TEAL });
-      if (step >= 5) text(ctx, 'green leaves 綠葉', cx + 22, ground - tall - 8, { size: 12, weight: '700', color: TEAL });
+      const shootLabelY = Math.max(topSafe + 10, ground - tall - 10);
+      if (step === 1) pillLabel('new aerial shoot 新的地上枝條', cx + 22, shootLabelY, { color: TEAL });
+      if (step >= 3 && step < 5) pillLabel('new plant 新植株', cx + 22, shootLabelY, { color: TEAL });
+      if (step >= 5) pillLabel('green leaves 綠葉', cx + 22, shootLabelY, { color: TEAL });
     }
     if (step >= 2) {
       ctx.strokeStyle = '#a89070';
@@ -1573,28 +1607,28 @@
       [-18, 0, 16].forEach((dx, i) => {
         ctx.beginPath();
         ctx.moveTo(cx + dx * 0.3, oy + 4);
-        ctx.quadraticCurveTo(cx + dx, oy + 18, cx + dx, oy + 28 + i * 4);
+        ctx.quadraticCurveTo(cx + dx, oy + 16, cx + dx, oy + 24 + i * 3);
         ctx.stroke();
       });
-      if (step === 2) text(ctx, 'adventitious roots 不定根', cx + ow + 8, oy + 8, { size: 12, weight: '700', color: TEAL });
+      if (step === 2) pillLabel('adventitious roots 不定根', cx + ow + 10, oy + 4, { color: TEAL });
     }
     if (step >= 3) {
       ctx.strokeStyle = '#6b4e2e';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(cx, ground + 4);
-      ctx.lineTo(cx - 26, ground + 36);
+      ctx.lineTo(cx - 24, ground + 32);
       ctx.moveTo(cx, ground + 4);
-      ctx.lineTo(cx + 22, ground + 34);
+      ctx.lineTo(cx + 22, ground + 30);
       ctx.stroke();
-      if (step === 3) text(ctx, 'true roots later 真根稍後形成', cx + 36, ground + 28, { size: 12, weight: '700', color: '#6b4e2e' });
+      if (step === 3) pillLabel('true roots later 真根稍後形成', cx + 32, ground + 22, { color: '#6b4e2e' });
     }
-    if (step === 4) text(ctx, 'starch hydrolyzed 澱粉被水解', cx, ground - 8, { align: 'center', size: 12, weight: '700', color: BLUE });
+    if (step === 4) pillLabel('starch hydrolyzed 澱粉被水解', cx + ow + 10, ground - 16, { color: BLUE });
     if (step >= 5) {
-      const leaf = { x: cx + 22, y: ground - (step >= 5 ? 78 : 60) };
+      const leaf = { x: cx + 22, y: ground - Math.min(72, ground - topSafe - 34) };
       const neck = { x: cx + 8, y: ground + 8 };
-      const dest = { x: cx + 78, y: oy };
-      const path = [leaf, { x: cx, y: ground - 36 }, neck, dest];
+      const dest = { x: Math.min(w - 58, cx + Math.max(66, 78 * scaleX)), y: oy };
+      const path = [leaf, { x: cx, y: ground - 34 }, neck, dest];
       const flow = step === 5 ? local : Math.min(1, 0.35 + local);
       const grow = step === 5 ? local * 0.22 : local;
       ctx.strokeStyle = '#c4a46a';
@@ -1611,13 +1645,13 @@
       }
       if (grow > 0.04) {
         ctx.beginPath();
-        ctx.ellipse(dest.x, dest.y, 30 * grow, 16 * grow, 0, 0, Math.PI * 2);
+        ctx.ellipse(dest.x, dest.y, 26 * grow, 14 * grow, 0, 0, Math.PI * 2);
         ctx.fillStyle = '#e2b15a';
         ctx.fill();
         ctx.strokeStyle = '#8a7048';
         ctx.lineWidth = 2;
         ctx.stroke();
-        if (step === 6) text(ctx, 'new 新', dest.x + 36, dest.y, { size: 12, weight: '700', color: TEAL });
+        if (step === 6) pillLabel('new 新', dest.x, dest.y - 24, { align: 'center', color: TEAL });
       }
     }
   }
@@ -1980,7 +2014,7 @@
     {
       id: 'journey', label: 'Cycles 週期', title: 'Reproduction cycles 繁殖週期',
       tags: [
-        { id: 'veg', label: 'Vegetative 營養繁殖', title: 'Vegetative propagation 營養繁殖', kind: 'step', video: true, pointForm: true, duration: 21, steps: VEG_STEPS, hint: '‹ › one point · Animate runs the storage-organ cycle', draw: function (ctx, w, h, api) { drawVeg(ctx, w, h, api); } },
+        { id: 'veg', label: 'Vegetative 營養繁殖', title: 'Vegetative propagation 營養繁殖', kind: 'step', video: true, duration: 21, steps: VEG_STEPS, hint: '‹ › one step · Play runs the storage-organ cycle', draw: function (ctx, w, h, api) { drawVeg(ctx, w, h, api); } },
         { id: 'self', label: 'Self 自花', title: 'Self-pollination cycle 自花傳粉的循環', kind: 'step', video: true, duration: 12, steps: SELF_CYCLE, hint: '‹ › one step · Play runs the cycle', draw: function (ctx, w, h, api) { drawSelfCycle(ctx, w, h, api); } },
         { id: 'cross', label: 'Cross 異花', title: 'Cross-pollination cycle 異花傳粉的循環', kind: 'step', video: true, duration: 12, steps: CROSS_CYCLE, hint: '‹ › one step · Play runs the cycle', draw: function (ctx, w, h, api) { drawCrossCycle(ctx, w, h, api); } },
         { id: 'fruit', label: 'Fertilise 受精', title: 'Pollination and fertilisation 傳粉與受精', kind: 'step', video: true, duration: 18, steps: TO_FRUIT, hint: '‹ › one step · on the last frame, point at a part', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, api); } }
@@ -2310,6 +2344,40 @@
     state.label = $('itemSelect').value || null;
     renderLabels();
     paint();
+  };
+  if ($('topPlayBtn')) $('topPlayBtn').onclick = () => {
+    if (!currentTag().video) return;
+    state.playTarget = null;
+    if (!state.playing && state.playT >= 0.999) state.playT = 0;
+    state.playing = !state.playing;
+    syncPlay();
+  };
+  if ($('playOneBtn')) $('playOneBtn').onclick = () => {
+    if (!currentTag().video) return;
+    const n = stepCount() || 1;
+    const s = stepIndex();
+    state.playT = s / n;
+    state.playTarget = Math.min(1, (s + 1) / n - 0.001);
+    state.playing = true;
+    syncPlay();
+  };
+  if ($('prevStepBtn')) $('prevStepBtn').onclick = () => {
+    const n = stepCount();
+    if (!n) return;
+    const prev = (stepIndex() - 1 + n) % n;
+    state.playing = false;
+    state.playT = prev / n;
+    syncPlay();
+    render();
+  };
+  if ($('nextStepBtn')) $('nextStepBtn').onclick = () => {
+    const n = stepCount();
+    if (!n) return;
+    const next = (stepIndex() + 1) % n;
+    state.playing = false;
+    state.playT = next / n;
+    syncPlay();
+    render();
   };
   if ($('playBtn')) $('playBtn').onclick = () => {
     if (!currentTag().video) return;

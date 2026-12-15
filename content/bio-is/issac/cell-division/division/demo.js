@@ -36,235 +36,309 @@
   const PHI = 1.618;
 
   const P = 'assets/photos/';
-  const PV = '?v=6';
+  const PV = '?v=32';
   function photoSrc(path) { return path + (path.includes('?') ? '' : PV); }
   const PHOTOS = {
     mitosis: {
-      g1: { lead: 'Interphase nucleus. Chromatin is dispersed, so separate chromosomes are not visible. · 間期細胞核：染色質散開，看不見一條條染色體。', shots: [
-        [P + 'onion-interphase.png', 'Onion W · interphase · Intensive p.13'],
-        [P + 'chromatin-stage-a.png', 'Stage A chromatin · Intensive 2015 p.10']
-      ]},
-      s: { lead: 'S phase looks the same under the microscope. DNA replication is more likely while chromatin is still loose (stage A). · S 期外觀仍是鬆散染色質，這時較可能進行複製。', shots: [
-        [P + 'chromatin-stage-a.png', 'Stage A · replication more likely · Intensive answer'],
-        [P + 'root-interphase-a.png', 'Root-tip cell A · grainy nucleus · Ch12 p.8']
-      ]},
-      g2: { lead: 'G2 is still a grainy nucleus. Chromosomes have not condensed into threads yet. · G2 仍是顆粒狀核，染色體尚未濃縮成線。', shots: [
-        [P + 'root-interphase-a.png', 'Cell A · still chromatin · Ch12 p.8'],
-        [P + 'onion-interphase.png', 'Onion W · nucleus intact · Intensive p.13']
-      ]},
-      pro: { lead: 'Prophase: chromosomes become visible threads. · 前期：染色體變成可見的線。', shots: [
-        [P + 'mit-prophase.png', 'Plant cell ×1000 · prophase · Ch12 p.7'],
-        [P + 'chromosomes-stage-b.png', 'Stage B · chromosomes visible · Intensive p.10']
-      ]},
-      meta: { lead: 'Metaphase: chromosomes line up at the equator. Onion X is 2n = 16, so 16 chromosomes and 32 chromatids. · 中期：染色體排在赤道。洋蔥 X：16 條染色體、32 條染色單體。', shots: [
-        [P + 'mit-metaphase.png', 'Plant cell ×1000 · metaphase · Ch12 p.7'],
-        [P + 'onion-metaphase.png', 'Onion X · metaphase · Intensive p.13–15']
-      ]},
-      ana: { lead: 'Anaphase: sister chromatids are pulled to opposite poles. Onion Z: 32 chromosomes, 0 chromatids. · 後期：姊妹被拉向兩極。洋蔥 Z：32 條染色體、0 條染色單體。', shots: [
-        [P + 'mit-anaphase.png', 'Plant cell ×1000 · anaphase · Ch12 p.7'],
-        [P + 'onion-anaphase.png', 'Onion Z · anaphase · Intensive p.13–15']
-      ]},
-      telo: { lead: 'Telophase: a nucleus reforms at each pole. · 末期：兩極重新形成細胞核。', shots: [
-        [P + 'mit-telophase.png', 'Plant cell ×1000 · telophase · Ch12 p.7'],
-        [P + 'root-telophase-b.png', 'Cell B · two nuclei · Ch12 p.8']
-      ]},
-      cyto: { lead: 'These real frames are plant cells. A cell plate forms between the two nuclei (onion V). Animal cleavage furrow is described in Ch12 p.8, not photographed in this set. · 實拍是植物細胞：細胞板（洋蔥 V）。動物分裂溝見 Ch12 文字，這套圖沒有動物實拍。', shots: [
-        [P + 'onion-telophase.png', 'Onion V · two nuclei + cell plate · Intensive p.13'],
-        [P + 'root-telophase-b.png', 'Cell B · two daughter nuclei · Ch12 p.8']
-      ]}
+      g1: {
+        lead: 'Interphase nucleus. Chromatin is dispersed, so separate chromosomes are not visible. · 間期細胞核：染色質散開，看不見一條條染色體。', shots: [
+          [P + 'onion-interphase.png', 'Onion W · interphase · Intensive p.13']
+        ]
+      },
+      s: {
+        lead: 'S phase looks the same under the microscope. DNA replication is more likely while chromatin is still loose (stage A). · S 期外觀仍是鬆散染色質，這時較可能進行複製。', shots: [
+          [P + 'plant-s-phase.png', 'Root-tip cell · S phase chromatin · Ch12 p.8']
+        ]
+      },
+      g2: {
+        lead: 'G2 is still a grainy nucleus. Chromosomes have not condensed into threads yet. · G2 仍是顆粒狀核，染色體尚未濃縮成線。', shots: [
+          [P + 'plant-g2-phase.png', 'Onion root tip · G2 nucleus · Intensive p.13']
+        ]
+      },
+      pro: {
+        lead: 'Prophase: chromosomes become visible threads. · 前期：染色體變成可見的線。', shots: [
+          [P + 'mit-prophase.png', 'Plant cell ×1000 · prophase · Ch12 p.7']
+        ]
+      },
+      meta: {
+        lead: 'Metaphase: chromosomes line up at the equator. Onion X is 2n = 16, so 16 chromosomes and 32 chromatids. · 中期：染色體排在赤道。洋蔥 X：16 條染色體、32 條染色單體。', shots: [
+          [P + 'mit-metaphase.png', 'Plant cell ×1000 · metaphase · Ch12 p.7']
+        ]
+      },
+      ana: {
+        lead: 'Anaphase: sister chromatids are pulled to opposite poles. Onion Z: 32 chromosomes, 0 chromatids. · 後期：姊妹被拉向兩極。洋蔥 Z：32 條染色體、0 條染色單體。', shots: [
+          [P + 'mit-anaphase.png', 'Plant cell ×1000 · anaphase · Ch12 p.7']
+        ]
+      },
+      telo: {
+        lead: 'Telophase: a nucleus reforms at each pole. · 末期：兩極重新形成細胞核。', shots: [
+          [P + 'mit-telophase.png', 'Plant cell ×1000 · telophase · Ch12 p.7']
+        ]
+      },
+      cyto: {
+        lead: 'These real frames are plant cells. A cell plate forms between the two nuclei (onion V). Animal cleavage furrow is described in Ch12 p.8, not photographed in this set. · 實拍是植物細胞：細胞板（洋蔥 V）。動物分裂溝見 Ch12 文字，這套圖沒有動物實拍。', shots: [
+          [P + 'plant-cytokinesis.png', 'Onion V · two daughter cells + cell plate · Intensive p.13']
+        ]
+      }
     },
     meiosis: {
-      g1: { lead: 'Before meiosis the nucleus looks like any interphase nucleus. · 減數分裂前，細胞核外觀與一般間期相同。', shots: [
-        [P + 'onion-interphase.png', 'Interphase nucleus · Intensive p.13 W'],
-        [P + 'chromatin-stage-a.png', 'Dispersed chromatin · Intensive p.10 stage A']
-      ]},
-      s: { lead: 'DNA is copied once, but the microscope still shows loose chromatin. It is not copied again before meiosis II. · DNA 只複製一次，顯微鏡下仍是鬆散染色質。', shots: [
-        [P + 'chromatin-stage-a.png', 'Stage A · loose chromatin · Intensive p.10']
-      ]},
-      g2: { lead: 'G2 is still chromatin. Homologous pairing has not started. · G2 仍是染色質，同源配對尚未開始。', shots: [
-        [P + 'root-interphase-a.png', 'Grainy nucleus · Ch12 p.8 cell A']
-      ]},
-      pro1: { lead: 'Prophase I in a flower. Event W is crossing over (chiasma). · 花的前期 I。事件 W 是交叉互換。', shots: [
-        [P + 'mei-x-prophase1.png', 'Photomicrograph X · crossing over · Intensive p.11, answer p.14']
-      ]},
-      meta1: { lead: 'Meiosis I. Homologous chromosomes are paired at the equator (not single file). · 減數第一次分裂：同源染色體配對排在赤道，不是單行。', shots: [
-        [P + 'mei-y-meiosis1.png', 'Photomicrograph Y · meiosis I · Intensive p.11, answer p.14']
-      ]},
-      ana1: { lead: 'Same meiosis I frame: homologues pair and then separate. These notes do not print a separate anaphase I micrograph. · 同一張減數 I 實拍。筆記沒有另印一張後期 I。', shots: [
-        [P + 'mei-y-meiosis1.png', 'Photomicrograph Y · first division · homologues']
-      ]},
-      telo1: { lead: 'No separate telophase I photomicrograph in these booklets. Nearest real frame is still meiosis I (Y). · 這三份筆記沒有末期 I 專圖，最近的是減數 I 的 Y。', shots: [
-        [P + 'mei-y-meiosis1.png', 'Nearest · photomicrograph Y · meiosis I']
-      ]},
-      cyto1: { lead: 'No separate cytokinesis I photomicrograph. Y is still the meiosis I evidence in the notes. · 沒有胞質分裂 I 專圖。', shots: [
-        [P + 'mei-y-meiosis1.png', 'Nearest · photomicrograph Y · meiosis I']
-      ]},
-      pro2: { lead: 'No separate prophase II photomicrograph. The next real frame in the notes is meiosis II (Z), which is later than this stop. · 沒有前期 II 專圖。筆記下一張實拍是較後的減數 II（Z）。', shots: [
-        [P + 'mei-z-meiosis2.png', 'Later frame · photomicrograph Z · meiosis II']
-      ]},
-      meta2: { lead: 'No separate metaphase II photomicrograph. Z is the meiosis II frame (sister separation), not the equator line-up. · 沒有中期 II 專圖。Z 是減數 II，顯示姊妹分開。', shots: [
-        [P + 'mei-z-meiosis2.png', 'Nearest later frame · Z · meiosis II']
-      ]},
-      ana2: { lead: 'Meiosis II. Sister chromatids separate. The answer key says Z is not the first division. · 減數第二次分裂：姊妹染色單體分開。答案指 Z 不是第一次分裂。', shots: [
-        [P + 'mei-z-meiosis2.png', 'Photomicrograph Z · meiosis II · Intensive p.11, answer p.14']
-      ]},
-      telo2: { lead: 'No separate telophase II photomicrograph. Z is the anaphase II frame just before new nuclei form. · 沒有末期 II 專圖。Z 是形成新核之前的後期 II。', shots: [
-        [P + 'mei-z-meiosis2.png', 'Nearest · Z · anaphase of meiosis II']
-      ]},
-      cyto2: { lead: 'No separate four-cell photomicrograph. Z shows meiosis II in the anther; the four haploid products follow this step. · 沒有四分體專圖。Z 是花藥裡的減數 II。', shots: [
-        [P + 'mei-z-meiosis2.png', 'Nearest · Z · meiosis II in a flower']
-      ]}
+      g1: {
+        lead: 'Before meiosis the nucleus looks like any interphase nucleus. · 減數分裂前，細胞核外觀與一般間期相同。', shots: [
+          [P + 'onion-interphase.png', 'Interphase nucleus · Intensive p.13 W']
+        ]
+      },
+      s: {
+        lead: 'DNA is copied once, but the microscope still shows loose chromatin. It is not copied again before meiosis II. · DNA 只複製一次，顯微鏡下仍是鬆散染色質。', shots: [
+          [P + 'plant-s-phase.png', 'Stage A · loose chromatin · Intensive p.10']
+        ]
+      },
+      g2: {
+        lead: 'G2 is still chromatin. Homologous pairing has not started. · G2 仍是染色質，同源配對尚未開始。', shots: [
+          [P + 'plant-g2-phase.png', 'Grainy nucleus · Ch12 p.8 cell A']
+        ]
+      },
+      pro1: {
+        lead: 'Prophase I in a flower. Event W is crossing over (chiasma). · 花的前期 I。事件 W 是交叉互換。', shots: [
+          [P + 'mei-x-prophase1.png', 'Photomicrograph X · crossing over · Intensive p.11, answer p.14']
+        ]
+      },
+      meta1: {
+        lead: 'Meiosis I. Homologous chromosomes are paired at the equator (not single file). · 減數第一次分裂：同源染色體配對排在赤道，不是單行。', shots: [
+          [P + 'mei-meta1.png', 'Plant cell ×1000 · metaphase I · homologous pairs at equator']
+        ]
+      },
+      ana1: {
+        lead: 'Anaphase I: homologous chromosomes separate to opposite poles. · 後期 I：同源染色體分開移向兩極。', shots: [
+          [P + 'mei-y-meiosis1.png', 'Plant cell ×1000 · anaphase I · homologues separating']
+        ]
+      },
+      telo1: {
+        lead: 'Telophase I: two haploid nuclei reform at opposite poles. · 末期 I：兩極重新形成兩個單倍體細胞核。', shots: [
+          [P + 'mei-telo1.png', 'Plant cell ×1000 · telophase I · two haploid nuclei']
+        ]
+      },
+      cyto1: {
+        lead: 'Cytokinesis I: a cell plate forms between the two haploid nuclei. · 胞質分裂 I：兩個單倍體核之間形成細胞板。', shots: [
+          [P + 'mei-telo1.png', 'Plant cell ×1000 · cytokinesis I · cell plate forming']
+        ]
+      },
+      pro2: {
+        lead: 'Prophase II: chromosomes condense again in each of the two haploid daughter cells. · 前期 II：兩個單倍體子細胞內的染色體再次濃縮。', shots: [
+          [P + 'mei-pro2.png', 'Plant cells ×1000 · prophase II · two haploid cells']
+        ]
+      },
+      meta2: {
+        lead: 'Metaphase II: chromosomes align in single file along the equator of each haploid cell. · 中期 II：染色體在每個單倍體細胞的赤道排成單行。', shots: [
+          [P + 'mei-meta2.png', 'Plant cells ×1000 · metaphase II · equator alignment']
+        ]
+      },
+      ana2: {
+        lead: 'Meiosis II. Sister chromatids separate. The answer key says Z is not the first division. · 減數第二次分裂：姊妹染色單體分開。答案指 Z 不是第一次分裂。', shots: [
+          [P + 'mei-z-meiosis2.png', 'Plant cells ×1000 · anaphase II · sister chromatids separating']
+        ]
+      },
+      telo2: {
+        lead: 'Telophase II: four haploid nuclei reform at opposite poles as cell plates begin forming. · 末期 II：兩極形成四個單倍體細胞核，細胞板開始形成。', shots: [
+          [P + 'mei-telo2.png', 'Plant cells ×1000 · telophase II · four reforming nuclei']
+        ]
+      },
+      cyto2: {
+        lead: 'Cytokinesis II: cell plates complete, producing four genetically distinct haploid daughter cells (tetrad). · 胞質分裂 II：形成四個單倍體子細胞（四分體）。', shots: [
+          [P + 'mei-cyto2.png', 'Plant cells ×1000 · cytokinesis II · four haploid cells (tetrad)']
+        ]
+      }
     }
   };
 
   const MITOSIS = [
-    { id: 'g1', mark: 'G1', zh: '生長期', en: 'G1 growth', title: 'G1 · growth', badge: 'Interphase 間期', ref: REV + ' · Intensive p.1 · Ch12 p.6',
+    {
+      id: 'g1', mark: 'G1', zh: '生長期', en: 'G1 growth', title: 'G1 · growth', badge: 'Interphase 間期', ref: REV + ' · Intensive p.1 · Ch12 p.6',
       status: ['chromatin', 'one', 'dip'], dna: '2N', chr: '4 · 2n', ctd: '0', image: 'chromatin', motion: 'g1',
       facts: [
         ['Function → growth, repair, asexual reproduction; zygote grows by mitosis', '功能 → 生長、修補、無性生殖；受精卵靠有絲長大'],
         ['Advantage → two identical diploid cells (2n → 2n), genetic stability', '優點 → 兩個相同二倍體（2n → 2n），遺傳穩定'],
         ['Chromatin → separate chromosomes not yet visible', '染色質 → 尚未看見一條條染色體'],
         ['DNA → 2N', 'DNA → 2N']
-      ] },
-    { id: 's', mark: 'S', zh: '複製期', en: 'S replication', title: 'S · DNA replication', badge: 'Interphase 間期', ref: REV + ' · Intensive p.4',
+      ]
+    },
+    {
+      id: 's', mark: 'S', zh: '複製期', en: 'S replication', title: 'S · DNA replication', badge: 'Interphase 間期', ref: REV + ' · Intensive p.4',
       status: ['chromatin', 'two', 'dip'], dna: '2N → 4N', chr: '4 · 2n', ctd: '8', image: 'duplicated chromatin', motion: 's',
       facts: [
         ['DNA replicates → 2N to 4N', 'DNA 複製 → 2N 至 4N'],
         ['Chromosome number unchanged', '染色體數目不變'],
         ['Chromosomes become duplicated', '染色體變成雙倍']
-      ] },
-    { id: 'g2', mark: 'G2', zh: '準備期', en: 'G2 prepare', title: 'G2 · prepare', badge: 'Interphase 間期', ref: REV + ' · Ch12 p.6',
+      ]
+    },
+    {
+      id: 'g2', mark: 'G2', zh: '準備期', en: 'G2 prepare', title: 'G2 · prepare', badge: 'Interphase 間期', ref: REV + ' · Ch12 p.6',
       status: ['chromatin', 'two', 'dip'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'chromatin', motion: 'g2',
       facts: [
         ['Still interphase → DNA already 4N', '仍是間期 → DNA 已是 4N'],
         ['Chromosomes duplicated; still chromatin', '染色體已雙倍；仍是染色質']
-      ] },
-    { id: 'pro', mark: 'Pro', zh: '前期', en: 'Prophase', title: 'Prophase', badge: 'Mitosis · 2n → 2n', ref: REV + ' · Intensive p.1',
+      ]
+    },
+    {
+      id: 'pro', mark: 'Pro', zh: '前期', en: 'Prophase', title: 'Prophase', badge: 'Mitosis · 2n → 2n', ref: REV + ' · Intensive p.1',
       status: ['chromosome', 'two', 'x', 'dip'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'visible chromosomes', motion: 'pro',
       facts: [
         ['Chromatin → visible chromosomes', '染色質 → 可見染色體'],
         ['Nuclear membrane starts to break down', '核膜開始瓦解'],
         ['Mitosis separates sister chromatids (2n → 2n)', '有絲分裂拆散姊妹（2n → 2n）']
-      ] },
-    { id: 'meta', mark: 'Meta', zh: '中期', en: 'Metaphase', title: 'Metaphase', badge: 'On the equator', ref: REV + ' · Intensive p.15',
+      ]
+    },
+    {
+      id: 'meta', mark: 'Meta', zh: '中期', en: 'Metaphase', title: 'Metaphase', badge: 'On the equator', ref: REV + ' · Intensive p.15',
       status: ['chromosome', 'two', 'x', 'dip'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'on the equator', motion: 'meta',
       facts: [
         ['Chromosomes line up along the equator', '染色體沿赤道排列'],
         ['Spindle fibres → centromeres', '紡錘絲 → 著絲點'],
         ['Onion X → 16 chromosomes, 32 chromatids', '洋蔥 X → 16 條染色體、32 條染色單體']
-      ] },
-    { id: 'ana', mark: 'Ana', zh: '後期', en: 'Anaphase', title: 'Anaphase', badge: '2n → 2n', ref: REV + ' · Intensive p.15',
+      ]
+    },
+    {
+      id: 'ana', mark: 'Ana', zh: '後期', en: 'Anaphase', title: 'Anaphase', badge: '2n → 2n', ref: REV + ' · Intensive p.15',
       status: ['chromosome', 'one', 'v', 'dip'], dna: '4N', chr: '8 in this drawing', ctd: '0', image: 'sisters to poles', motion: 'ana',
       facts: [
         ['Spindle fibres contract', '紡錘絲收縮'],
         ['Sister chromatids → opposite poles', '姊妹染色單體 → 兩極'],
         ['Cytoplasm starts to divide', '細胞質開始分裂'],
         ['Onion Z → 32 chromosomes, 0 chromatids', '洋蔥 Z → 32 條染色體、0 條染色單體']
-      ] },
-    { id: 'telo', mark: 'Telo', zh: '末期', en: 'Telophase', title: 'Telophase', badge: 'Two diploid nuclei', ref: REV,
+      ]
+    },
+    {
+      id: 'telo', mark: 'Telo', zh: '末期', en: 'Telophase', title: 'Telophase', badge: 'Two diploid nuclei', ref: REV,
       status: ['chromatin', 'one', 'dip'], dna: '2N each nucleus', chr: '2n each nucleus', ctd: '0', image: 'two nuclei', motion: 'telo',
       facts: [
         ['New nuclear membrane around each group', '每一組外形成新核膜'],
         ['Chromosomes uncoil → chromatin', '染色體解螺旋 → 染色質'],
         ['2 daughter nuclei → diploid, same as parent', '兩個子核 → 二倍體，與親代相同']
-      ] },
-    { id: 'cyto', mark: 'Cyto', zh: '胞質分裂', en: 'Cytokinesis', title: 'Cytokinesis', badge: 'Animal ≠ plant', ref: REV + ' · Ch12 p.8',
+      ]
+    },
+    {
+      id: 'cyto', mark: 'Cyto', zh: '胞質分裂', en: 'Cytokinesis', title: 'Cytokinesis', badge: 'Animal ≠ plant', ref: REV + ' · Ch12 p.8',
       status: ['chromatin', 'one', 'dip'], dna: '2N', chr: '2n each cell', ctd: '0', image: 'two cells', motion: 'cyto',
       facts: [
         ['Animal → cleavage furrow inwards', '動物 → 分裂溝向內'],
         ['Plant → cell plate outwards', '植物 → 細胞板向外'],
         ['Result → two diploid daughter cells, same as parent', '結果 → 兩個二倍體子細胞，與親代相同'],
         ['Advantage → chromosome number of the body stays 2n', '優點 → 身體染色體數目維持 2n']
-      ] }
+      ]
+    }
   ];
 
   const MEIOSIS = [
-    { id: 'g1', mark: 'G1', zh: '生長期', en: 'G1', title: 'G1 · before meiosis', badge: 'Interphase 間期', ref: REV + ' · Intensive p.1',
+    {
+      id: 'g1', mark: 'G1', zh: '生長期', en: 'G1', title: 'G1 · before meiosis', badge: 'Interphase 間期', ref: REV + ' · Intensive p.1',
       status: ['chromatin', 'one', 'dip'], dna: '2N', chr: '4 · 2n', ctd: '0', image: 'chromatin', motion: 'g1',
       facts: [
         ['Function → make haploid gametes for sexual reproduction', '功能 → 產生單倍體配子，供有性生殖'],
         ['Advantage → variation; fertilization restores 2n of the species', '優點 → 產生變異；受精後物種回復 2n'],
         ['Diploid chromatin → DNA 2N', '二倍體染色質 → DNA 2N']
-      ] },
-    { id: 's', mark: 'S', zh: '複製期', en: 'S', title: 'S · copied once', badge: 'Interphase 間期', ref: REV + ' · Ch12 p.17',
+      ]
+    },
+    {
+      id: 's', mark: 'S', zh: '複製期', en: 'S', title: 'S · copied once', badge: 'Interphase 間期', ref: REV + ' · Ch12 p.17',
       status: ['chromatin', 'two', 'dip'], dna: '2N → 4N', chr: '4 · 2n', ctd: '8', image: 'duplicated chromatin', motion: 's',
       facts: [
         ['DNA replicates once → 2N to 4N', 'DNA 只複製一次 → 2N 至 4N'],
         ['No DNA duplication before meiosis II', '減數 II 前不再複製 DNA']
-      ] },
-    { id: 'g2', mark: 'G2', zh: '準備期', en: 'G2', title: 'G2 · duplicated', badge: 'Interphase 間期', ref: REV,
+      ]
+    },
+    {
+      id: 'g2', mark: 'G2', zh: '準備期', en: 'G2', title: 'G2 · duplicated', badge: 'Interphase 間期', ref: REV,
       status: ['chromatin', 'two', 'dip'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'chromatin', motion: 'g2',
       facts: [
         ['DNA already 4N; still chromatin', 'DNA 已是 4N；仍是染色質'],
         ['Homologue pairing comes next', '下一步才是同源配對']
-      ] },
-    { id: 'pro1', mark: 'P-I', zh: '前期 I', en: 'Prophase I', title: 'Prophase I', badge: 'Meiosis I · 2n → n', ref: REV + ' · Intensive p.14',
+      ]
+    },
+    {
+      id: 'pro1', mark: 'P-I', zh: '前期 I', en: 'Prophase I', title: 'Prophase I', badge: 'Meiosis I · 2n → n', ref: REV + ' · Intensive p.14',
       status: ['chromosome', 'two', 'x', 'dip', 'pair'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'pairing', motion: 'pro1',
       facts: [
         ['Chromatin → visible chromosomes', '染色質 → 可見染色體'],
         ['Homologous chromosomes pair up', '同源染色體配對'],
         ['Crossing over → non-sister chromatids at a chiasma', '交叉互換 → 非姊妹在交叉點'],
         ['Nuclear membrane breaks down', '核膜瓦解']
-      ] },
-    { id: 'meta1', mark: 'M-I', zh: '中期 I', en: 'Metaphase I', title: 'Metaphase I', badge: 'Independent assortment', ref: REV + ' · Intensive p.2',
+      ]
+    },
+    {
+      id: 'meta1', mark: 'M-I', zh: '中期 I', en: 'Metaphase I', title: 'Metaphase I', badge: 'Independent assortment', ref: REV + ' · Intensive p.2',
       status: ['chromosome', 'two', 'x', 'dip', 'pair'], dna: '4N', chr: '4 · 2n', ctd: '8', image: 'pairs on equator', motion: 'meta1',
       facts: [
         ['Homologous pairs → random line-up on the equator', '同源對 → 沿赤道隨機排列'],
         ['Independent assortment', '獨立分配'],
         ['Centromeres not on the equator plate', '著絲點不在赤道板'],
         ['Spindle fibres → centromeres', '紡錘絲 → 著絲點']
-      ] },
-    { id: 'ana1', mark: 'A-I', zh: '後期 I', en: 'Anaphase I', title: 'Anaphase I', badge: 'Homologues separate', ref: REV + ' · Intensive p.1',
+      ]
+    },
+    {
+      id: 'ana1', mark: 'A-I', zh: '後期 I', en: 'Anaphase I', title: 'Anaphase I', badge: 'Homologues separate', ref: REV + ' · Intensive p.1',
       status: ['chromosome', 'two', 'x', 'hap'], dna: '4N', chr: '2 per pole', ctd: '4 / pole', image: 'homologues apart', motion: 'ana1',
       facts: [
         ['Spindle fibres contract', '紡錘絲收縮'],
         ['Homologous pair → opposite poles', '同源染色體 → 兩極'],
         ['Sister chromatids stay joined', '姊妹染色單體仍連在一起'],
         ['Cytoplasm starts to divide', '細胞質開始分裂']
-      ] },
-    { id: 'telo1', mark: 'T-I', zh: '末期 I', en: 'Telophase I', title: 'Telophase I', badge: 'Haploid nuclei', ref: REV + ' · Intensive p.14',
+      ]
+    },
+    {
+      id: 'telo1', mark: 'T-I', zh: '末期 I', en: 'Telophase I', title: 'Telophase I', badge: 'Haploid nuclei', ref: REV + ' · Intensive p.14',
       status: ['chromosome', 'two', 'x', 'hap'], dna: '2N each nucleus', chr: 'n each nucleus', ctd: '4', image: 'two nuclei', motion: 'telo1',
       facts: [
         ['New nuclear membrane around each group', '每一組外形成新核膜'],
         ['Meiosis I → haploid nuclei (2N to 1N)', '減數 I → 單倍體核（2N 至 1N）']
-      ] },
-    { id: 'cyto1', mark: 'Cy-I', zh: '胞質 I', en: 'Cytokinesis I', title: 'Cytokinesis I', badge: '1 → 2 cells', ref: REV + ' · Intensive p.1',
+      ]
+    },
+    {
+      id: 'cyto1', mark: 'Cy-I', zh: '胞質 I', en: 'Cytokinesis I', title: 'Cytokinesis I', badge: '1 → 2 cells', ref: REV + ' · Intensive p.1',
       status: ['chromosome', 'two', 'x', 'hap'], dna: '2N', chr: 'n each cell', ctd: '4', image: 'two cells', motion: 'cyto1',
       facts: [
         ['Animal → cleavage furrow inwards', '動物 → 分裂溝向內'],
         ['Plant → cell plate outwards', '植物 → 細胞板向外'],
         ['1 cell → 2 haploid cells', '1 個細胞 → 2 個單倍體細胞']
-      ] },
-    { id: 'pro2', mark: 'P-II', zh: '前期 II', en: 'Prophase II', title: 'Prophase II', badge: 'Meiosis II · n → n', ref: REV + ' · Intensive p.3',
+      ]
+    },
+    {
+      id: 'pro2', mark: 'P-II', zh: '前期 II', en: 'Prophase II', title: 'Prophase II', badge: 'Meiosis II · n → n', ref: REV + ' · Intensive p.3',
       status: ['chromosome', 'two', 'x', 'hap'], dna: '2N', chr: 'n each cell', ctd: '4', image: 'two cells', motion: 'pro2',
       facts: [
         ['Nuclear membranes break down again', '核膜再次瓦解'],
         ['No DNA duplication', '不再複製 DNA'],
         ['Starts and ends haploid (n → n)', '由單倍體開始，也以單倍體結束']
-      ] },
-    { id: 'meta2', mark: 'M-II', zh: '中期 II', en: 'Metaphase II', title: 'Metaphase II', badge: 'On the equator', ref: REV,
+      ]
+    },
+    {
+      id: 'meta2', mark: 'M-II', zh: '中期 II', en: 'Metaphase II', title: 'Metaphase II', badge: 'On the equator', ref: REV,
       status: ['chromosome', 'two', 'x', 'hap'], dna: '2N', chr: 'n each cell', ctd: '4', image: 'on the equator', motion: 'meta2',
       facts: [
         ['Chromosomes line up along the equator', '染色體沿赤道排列'],
         ['New spindle fibres → centromeres', '新紡錘絲 → 著絲點'],
         ['Centromeres on the equator plate', '著絲點在赤道板上']
-      ] },
-    { id: 'ana2', mark: 'A-II', zh: '後期 II', en: 'Anaphase II', title: 'Anaphase II', badge: 'Sisters · n → n', ref: REV + ' · Intensive p.1',
+      ]
+    },
+    {
+      id: 'ana2', mark: 'A-II', zh: '後期 II', en: 'Anaphase II', title: 'Anaphase II', badge: 'Sisters · n → n', ref: REV + ' · Intensive p.1',
       status: ['chromosome', 'one', 'v', 'hap'], dna: '2N', chr: 'doubled in this drawing', ctd: '0', image: 'sisters to poles', motion: 'ana2',
       facts: [
         ['Spindle fibres contract', '紡錘絲收縮'],
         ['Sister chromatids → opposite poles', '姊妹染色單體 → 兩極'],
         ['Cytoplasm starts to divide', '細胞質開始分裂'],
         ['Already haploid → like mitotic anaphase', '已是單倍體 → 像有絲後期']
-      ] },
-    { id: 'telo2', mark: 'T-II', zh: '末期 II', en: 'Telophase II', title: 'Telophase II', badge: '4 haploid nuclei', ref: REV,
+      ]
+    },
+    {
+      id: 'telo2', mark: 'T-II', zh: '末期 II', en: 'Telophase II', title: 'Telophase II', badge: '4 haploid nuclei', ref: REV,
       status: ['chromatin', 'one', 'hap'], dna: 'N', chr: 'n each nucleus', ctd: '0', image: 'four nuclei', motion: 'telo2',
       facts: [
         ['New nuclear membrane around each group', '每一組外形成新核膜'],
         ['Chromosomes uncoil → chromatin', '染色體解螺旋 → 染色質'],
         ['4 daughter nuclei → haploid', '四個子核 → 單倍體']
-      ] },
-    { id: 'cyto2', mark: 'Cy-II', zh: '胞質 II', en: 'Cytokinesis II', title: 'Cytokinesis II', badge: '2 → 4 cells', ref: REV + ' · Intensive p.1',
+      ]
+    },
+    {
+      id: 'cyto2', mark: 'Cy-II', zh: '胞質 II', en: 'Cytokinesis II', title: 'Cytokinesis II', badge: '2 → 4 cells', ref: REV + ' · Intensive p.1',
       status: ['chromatin', 'one', 'hap'], dna: 'N', chr: 'n each cell', ctd: '0', image: 'four cells', motion: 'cyto2',
       facts: [
         ['Animal → cleavage furrow inwards', '動物 → 分裂溝向內'],
@@ -272,7 +346,8 @@
         ['2 cells → 4 haploid cells', '2 個細胞 → 4 個單倍體細胞'],
         ['Animals → only one ovum', '動物 → 只形成一個卵'],
         ['Advantage → haploid gametes; 2n restored at fertilization', '優點 → 單倍體配子；受精回復 2n']
-      ] }
+      ]
+    }
   ];
 
   const state = {
@@ -317,11 +392,11 @@
       }
     } else if (state.playing) {
       state.t += dt * 0.55 * state.speed;
-        if (state.t >= 1) {
-          if (state.journeyPlay && state.index < list().length - 1) {
-            state.index += 1;
-            state.t = 0;
-          } else {
+      if (state.t >= 1) {
+        if (state.journeyPlay && state.index < list().length - 1) {
+          state.index += 1;
+          state.t = 0;
+        } else {
           state.t = 1;
           stopMotion();
           renderStops();
@@ -980,7 +1055,7 @@
         { cx: EX, cy: CY, rx: 108, ry: 100 }
       ];
       [{ cx: WX, specs: pair.west, xs: [REST.lp[0], REST.sw[0]], ys: [REST.lp[1], REST.sw[1]], seed: 21 },
-        { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]], ys: [REST.lm[1], REST.se[1]], seed: 22 }].forEach((cell) => {
+      { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]], ys: [REST.lm[1], REST.se[1]], seed: 22 }].forEach((cell) => {
         const nuc = lining ? 0 : 1 - t;
         scene.nuclei.push({ cx: cell.cx, cy: CY, rx: 62, ry: 64, o: nuc });
         const poleO = lining ? 1 : clamp((t - 0.2) / 0.45);
@@ -990,7 +1065,7 @@
         cell.specs.forEach((spec, i) => {
           const x = cell.xs[i];
           const y = lerp(cell.ys[i], CY, k);
-          scene.chroms.push(c(spec, cell.cx + '-' + i, x, y, 'x', { len: i === 0 ? LEN_L : LEN_S, tip: xTip(spec) }));
+          scene.chroms.push(c(spec, cell.cx + '-' + i, x, y, 'x', { len: i === 0 ? LEN_L : LEN_S, tip: i === 0 ? xTip(spec) : null }));
           if ((lining || t > 0.45) && poleO > 0.2) {
             scene.extras.push(spindle(cell.cx, 82, x, y), spindle(cell.cx, 230, x, y));
           }
@@ -1004,14 +1079,14 @@
       ];
       const pull = ease(t);
       [{ cx: WX, specs: pair.west, xs: [REST.lp[0], REST.sw[0]] },
-        { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
+      { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
         addPole(scene, cell.cx, 82, 'v', 1);
         addPole(scene, cell.cx, 230, 'v', 1);
         scene.extras.push('<text x="' + cell.cx + '" y="308" text-anchor="middle" font-size="14" fill="#245b50">n</text>');
         cell.specs.forEach((spec, i) => {
           const len0 = i === 0 ? LEN_L : LEN_S;
           if (pull < 0.06) {
-            scene.chroms.push(c(spec, cell.cx + 'X' + i, cell.xs[i], CY, 'x', { len: len0, tip: xTip(spec) }));
+            scene.chroms.push(c(spec, cell.cx + 'X' + i, cell.xs[i], CY, 'x', { len: len0, tip: i === 0 ? xTip(spec) : null }));
             scene.extras.push(spindle(cell.cx, 82, cell.xs[i], CY), spindle(cell.cx, 230, cell.xs[i], CY));
             return;
           }
@@ -1019,8 +1094,8 @@
           const xS = cell.xs[i] + lerp(0, 4, pull);
           const yN = lerp(CY, 112, pull);
           const yS = lerp(CY, 200, pull);
-          scene.chroms.push(c(spec, cell.cx + 'N' + i, xN, yN, 'v', { up: true, len: 12, tip: vTip(spec, 'N') }));
-          scene.chroms.push(c(spec, cell.cx + 'S' + i, xS, yS, 'v', { up: false, len: 12, tip: vTip(spec, 'S') }));
+          scene.chroms.push(c(spec, cell.cx + 'N' + i, xN, yN, 'v', { up: true, len: 12, tip: i === 0 ? vTip(spec, 'N') : null }));
+          scene.chroms.push(c(spec, cell.cx + 'S' + i, xS, yS, 'v', { up: false, len: 12, tip: i === 0 ? vTip(spec, 'S') : null }));
           scene.extras.push(spindle(cell.cx, 82, xN, yN), spindle(cell.cx, 230, xS, yS));
         });
       });
@@ -1032,7 +1107,7 @@
       const gather = ease(t) * 0.7;
       const coil = clamp((t - 0.2) / 0.8) * 0.42;
       [{ cx: WX, specs: pair.west, xs: [REST.lp[0], REST.sw[0]] },
-        { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
+      { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
         scene.nuclei.push({ cx: cell.cx, cy: 112, rx: 48, ry: 18, o: t }, { cx: cell.cx, cy: 200, rx: 48, ry: 18, o: t });
         gatherPair(scene, cell.cx, cell.specs, cell.xs, gather, coil, String(cell.cx));
       });
@@ -1043,7 +1118,7 @@
       const fade = t < 0.45 ? 1 : 1 - u;
       const joined = ease(clamp(t / 0.62));
       [{ cx: WX, specs: pair.west, xs: [REST.lp[0], REST.sw[0]] },
-        { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
+      { cx: EX, specs: pair.east, xs: [REST.lm[0], REST.se[0]] }].forEach((cell) => {
         const parent = { cx: cell.cx, cy: CY, rx: 108, ry: 100, opacity: 1 - u };
         if (parent.opacity > 0.02) scene.cells.push(parent);
         addSplit(scene, { cx: cell.cx, cy: CY, rx: 108, ry: 100 }, 'h', grow, fade);
@@ -1078,7 +1153,7 @@
       cx: lerp(a.cx, b.cx, eu), cy: lerp(a.cy, b.cy, eu), rx: lerp(a.rx, b.rx, eu), ry: lerp(a.ry, b.ry, eu),
       opacity: lerp(a.opacity == null ? 1 : a.opacity, b.opacity == null ? 1 : b.opacity, eu)
     }), (a, eu2) => Object.assign({}, a, { opacity: (a.opacity == null ? 1 : a.opacity) * (1 - eu2) }),
-    (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
+      (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
     const pairChrom = (a, b) => ({
       id: a.id || b.id,
       spec: eu < 0.45 ? a.spec : b.spec,
@@ -1108,12 +1183,12 @@
       x: lerp(a.x, b.x, eu), y: lerp(a.y, b.y, eu), axis: eu < 0.5 ? a.axis : b.axis, on: true,
       opacity: lerp(a.opacity == null ? 1 : a.opacity, b.opacity == null ? 1 : b.opacity, eu)
     }), (a, eu2) => Object.assign({}, a, { opacity: (a.opacity == null ? 1 : a.opacity) * (1 - eu2) }),
-    (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
+      (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
     out.equators = blendList(A.equators, B.equators, eu, (a, b) => ({
       x1: lerp(a.x1, b.x1, eu), y1: lerp(a.y1, b.y1, eu), x2: lerp(a.x2, b.x2, eu), y2: lerp(a.y2, b.y2, eu),
       opacity: lerp(a.opacity == null ? 1 : a.opacity, b.opacity == null ? 1 : b.opacity, eu)
     }), (a, eu2) => Object.assign({}, a, { opacity: (a.opacity == null ? 1 : a.opacity) * (1 - eu2) }),
-    (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
+      (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
     out.clouds = blendList(A.clouds, B.clouds, eu, (a, b) => ({
       cx: lerp(a.cx, b.cx, eu), cy: lerp(a.cy, b.cy, eu), rx: lerp(a.rx, b.rx, eu), ry: lerp(a.ry, b.ry, eu),
       n: lerp(a.n, b.n, eu), o: lerp(a.o, b.o, eu), seed: eu < 0.5 ? a.seed : b.seed,
@@ -1129,7 +1204,7 @@
       cx: lerp(a.cx || 0, b.cx || 0, eu), cy: lerp(a.cy || 0, b.cy || 0, eu),
       rx: lerp(a.rx || 0, b.rx || 0, eu), ry: lerp(a.ry || 0, b.ry || 0, eu)
     }), (a, eu2) => Object.assign({}, a, { opacity: (a.opacity == null ? 1 : a.opacity) * (1 - eu2) }),
-    (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
+      (b, eu2) => Object.assign({}, b, { opacity: (b.opacity == null ? 1 : b.opacity) * eu2 }));
     if (A.chiasma || B.chiasma) {
       const a = A.chiasma || { x: B.chiasma.x, y: B.chiasma.y, o: 0 };
       const b = B.chiasma || { x: A.chiasma.x, y: A.chiasma.y, o: 0 };
@@ -1317,7 +1392,32 @@
   }
 
   function renderPhoto() {
-    const pack = (PHOTOS[state.mode] || {})[stage().id];
+    const ANIMAL_SHOTS = {
+      g1: [P + 'animal-interphase.png', 'Animal cell ×1000 · irregular rounded interphase cell'],
+      s: [P + 'animal-interphase.png', 'Animal cell ×1000 · S phase chromatin'],
+      g2: [P + 'animal-interphase.png', 'Animal cell ×1000 · G2 nucleus before division'],
+      meta: [P + 'animal-metaphase.png', 'Animal cell ×1000 · metaphase with spindle asters'],
+      telo: [P + 'animal-telophase.png', 'Animal cell ×1000 · telophase with cleavage furrow'],
+      cyto: [P + 'animal-cytokinesis.png', 'Animal cell ×1000 · cytokinesis two daughter cells']
+    };
+    const ANIMAL_MEIOSIS_SHOTS = {
+      g1: [P + 'animal-interphase.png', 'Animal cell ×1000 · irregular rounded interphase cell'],
+      s: [P + 'animal-interphase.png', 'Animal cell ×1000 · S phase chromatin'],
+      g2: [P + 'animal-interphase.png', 'Animal cell ×1000 · G2 nucleus before meiosis'],
+      pro1: [P + 'animal-mei-pro1.png', 'Animal cell ×1000 · irregular rounded prophase I'],
+      meta1: [P + 'animal-metaphase.png', 'Animal cell ×1000 · metaphase I · chromosomes tightly aligned at equator'],
+      ana1: [P + 'animal-mei-ana1.png', 'Animal cell ×1000 · irregular oval anaphase I'],
+      telo1: [P + 'animal-telophase.png', 'Animal cell ×1000 · telophase I with cleavage furrow'],
+      cyto1: [P + 'animal-cytokinesis.png', 'Animal cell ×1000 · cytokinesis I two haploid daughter cells'],
+      pro2: [P + 'animal-mei-pro2.png', 'Animal cells ×1000 · prophase II · two haploid cells'],
+      meta2: [P + 'animal-mei-meta2.png', 'Animal cells ×1000 · metaphase II · two haploid cells'],
+      ana2: [P + 'animal-mei-ana2.png', 'Animal cells ×1000 · anaphase II · two haploid cells'],
+      telo2: [P + 'animal-mei-telo2.png', 'Animal cells ×1000 · telophase II · two dividing cells (4 nuclei)'],
+      cyto2: [P + 'animal-mei-cyto2.png', 'Animal cells ×1000 · cytokinesis II · four haploid daughter cells']
+    };
+    const rawPack = (PHOTOS[state.mode] || {})[stage().id];
+    const aniHit = !state.plant && (state.mode === 'mitosis' ? ANIMAL_SHOTS[stage().id] : ANIMAL_MEIOSIS_SHOTS[stage().id]);
+    const pack = aniHit ? { lead: rawPack ? rawPack.lead : '', shots: [aniHit] } : rawPack;
     const box = $('photoView');
     if (!pack) { box.innerHTML = ''; return; }
     const n = pack.shots.length;

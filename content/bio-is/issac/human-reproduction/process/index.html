@@ -20,7 +20,7 @@
 </header>
 <nav class="transport" aria-label="Play and step">
   <button id="stepBack" type="button" aria-label="Previous step">‹</button>
-  <button id="playBtn" type="button">Play 播放</button>
+  <button id="playBtn" type="button">▶ Play</button>
   <button id="stepFwd" type="button" aria-label="Next step">›</button>
 </nav>
 <nav id="topics" aria-label="Knowledge points" hidden></nav>
@@ -43,7 +43,16 @@
     <div id="modelStage"><canvas id="modelCanvas" aria-label="Fertilisation to birth"></canvas></div>
     <div class="model-label" id="modelLabel"></div>
     <div class="video-bar" id="videoBar">
-      <button id="replayBtn" type="button">Replay 重播</button>
+      <button id="animateBtn" type="button">▶ Animate</button>
+      <button id="replayBtn" type="button">↻ Replay</button>
+      <label>Speed
+        <select id="speed" aria-label="Speed 速度">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
       <label class="scrub">Stage 進度 <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Animation stage"></label>
       <span id="stageCount"></span>
     </div>
@@ -62,6 +71,6 @@
 </main>
 <footer>‹ › one step · Play continues through the journey · ‹ › 走一步，Play 連續播放</footer>
 <script>window.HUMAN_PART = 'process';</script>
-<script src="../classroom/app.js?v=33"></script>
+<script src="../classroom/app.js?v=139"></script>
 </body>
 </html>

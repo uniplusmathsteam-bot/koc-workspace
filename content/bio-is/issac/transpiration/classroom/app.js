@@ -41,6 +41,7 @@
   let textKey = '';
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
   function esc(s) {
     return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   }
@@ -213,30 +214,77 @@
     const cx = g.cx;
     const cy = g.cy;
     const R = g.R;
-    disk(ctx, cx, cy, R, '#f7fbf8', '#7ea892', 8);
-    disk(ctx, cx, cy, R * 0.42, '#fff', '#d5e4dc', 1.5);
-    text(ctx, 'pith 髓', cx, cy, { align: 'center', size: 13, color: TEAL });
+    // Outer epidermis ring (warm yellow-gold matching textbook diagram)
+    disk(ctx, cx, cy, R, '#c9b24c', '#7a6822', 2.2);
+    // Inner cortex & pith (pale cream-yellow)
+    disk(ctx, cx, cy, R * 0.90, '#f5f1b8', '#8a7628', 1.6);
     const n = 8;
+    const xOn = focus === 'xylem';
+    const pOn = focus === 'phloem';
+    const capLen = R * 0.27;
+    const capRad = R * 0.105;
+    const midR = R * 0.62;
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
-      const ix = cx + Math.cos(a) * R * 0.50;
-      const iy = cy + Math.sin(a) * R * 0.50;
-      const ox = cx + Math.cos(a) * R * 0.70;
-      const oy = cy + Math.sin(a) * R * 0.70;
-      const pr = Math.max(9, R * 0.09);
-      const xin = tissueInk('xylem', focus === 'xylem');
-      const pin = tissueInk('phloem', focus === 'phloem');
-      disk(ctx, ix, iy, pr, xin.fill, xin.edge, xin.width);
-      disk(ctx, ox, oy, pr * 0.92, pin.fill, pin.edge, pin.width);
-      hotCircle('xylem', ix, iy, pr + 3);
-      hotCircle('phloem', ox, oy, pr + 3);
+      const a = -Math.PI / 2 + (i + 0.5) * Math.PI * 2 / n;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(a);
+      // Inner half: xylem (blue capsule half pointing toward pith, matching legend)
+      ctx.beginPath();
+      ctx.arc(midR - capLen * 0.35, 0, capRad, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.lineTo(midR, -capRad);
+      ctx.lineTo(midR, capRad);
+      ctx.closePath();
+      ctx.fillStyle = xOn ? '#176eaa' : '#7cc2ea';
+      ctx.fill();
+      ctx.strokeStyle = xOn ? '#0c3d68' : '#176eaa';
+      ctx.lineWidth = xOn ? 2.8 : 1.8;
+      ctx.stroke();
+      // Outer half: phloem (coral-red capsule half pointing toward epidermis, matching legend)
+      ctx.beginPath();
+      ctx.arc(midR + capLen * 0.35, 0, capRad, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.lineTo(midR, capRad);
+      ctx.lineTo(midR, -capRad);
+      ctx.closePath();
+      ctx.fillStyle = pOn ? '#c4472e' : '#e88b76';
+      ctx.fill();
+      ctx.strokeStyle = pOn ? '#8a2618' : '#c4472e';
+      ctx.lineWidth = pOn ? 2.8 : 1.8;
+      ctx.stroke();
+      ctx.restore();
+      const ix = cx + Math.cos(a) * (midR - capLen * 0.28);
+      const iy = cy + Math.sin(a) * (midR - capLen * 0.28);
+      const ox = cx + Math.cos(a) * (midR + capLen * 0.28);
+      const oy = cy + Math.sin(a) * (midR + capLen * 0.28);
+      hotCircle('xylem', ix, iy, capRad + 3);
+      hotCircle('phloem', ox, oy, capRad + 3);
     }
-    const outside = 'outside 外側';
-    ctx.font = '600 12px ' + FONT;
-    if (cx + R + 12 + ctx.measureText(outside).width > w - 6) {
-      text(ctx, outside, w - 8, 36, { align: 'right', size: 12, color: TEAL });
+    // Clean leader labels on right side
+    const lx = Math.min(w - 8, cx + R + 12);
+    const canRight = cx + R + 78 < w;
+    if (canRight) {
+      ctx.strokeStyle = '#334842';
+      ctx.lineWidth = 1.2;
+      // epidermis
+      ctx.beginPath();
+      ctx.moveTo(cx + R * 0.94, cy - R * 0.38);
+      ctx.lineTo(lx - 4, cy - R * 0.38);
+      ctx.stroke();
+      text(ctx, 'epidermis 表皮', lx, cy - R * 0.38, { size: 11, weight: '600', color: INK });
+      // cortex
+      ctx.beginPath();
+      ctx.moveTo(cx + R * 0.80, cy - R * 0.08);
+      ctx.lineTo(lx - 4, cy - R * 0.08);
+      ctx.stroke();
+      text(ctx, 'cortex 皮層', lx, cy - R * 0.08, { size: 11, weight: '600', color: INK });
+      // pith
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + R * 0.16);
+      ctx.lineTo(lx - 4, cy + R * 0.16);
+      ctx.stroke();
+      text(ctx, 'pith 髓', lx, cy + R * 0.16, { size: 11, weight: '600', color: INK });
     } else {
-      text(ctx, outside, cx + R + 8, cy - R * 0.15, { size: 12, color: TEAL });
+      text(ctx, 'pith 髓', cx, cy, { align: 'center', size: 12, weight: '600', color: '#5c5222' });
     }
     text(ctx, 'Dicot stem 雙子葉莖 · transverse section 横切', w / 2, h - 16, { align: 'center', size: 12, color: TEAL });
   }
@@ -595,73 +643,401 @@
   }
 
   function drawStream(ctx, w, h, api) {
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, w, h);
+    // Distinct, focused full-canvas animated scene for EVERY step (driven by local 0 -> 1)
     const step = api.step || 0;
-    const local = localOf(api.t, step, stepCount() || 1);
+    const p = clamp(localOf(api.t, step, stepCount() || 1), 0, 1);
     const tag = api.tag || 'leaf';
-    const treeW = Math.max(120, Math.min(168, w * 0.22));
-    const tree = { x: 4, y: h * 0.22, w: treeW, h: h * 0.76 };
-    const colX = tree.x + tree.w + 10;
-    const colW = 16;
-    const leaf = { x: colX + colW + 28, y: 6, w: w - colX - colW - 36, h: h * 0.56 };
-    const root = { x: colX + colW + 22, y: leaf.y + leaf.h + 4, w: w - colX - colW - 30, h: h - leaf.y - leaf.h - 10 };
-    drawTemplateTree(ctx, tree, tag);
-    drawTemplateColumn(ctx, { x: colX, y: 10, w: colW, h: h - 18 }, leaf, root, tag, step, local);
-    drawTemplateLeaf(ctx, leaf, tag, step, local);
-    drawTemplateRoot(ctx, root, tag, step, local);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#f4fafd');
+    bg.addColorStop(1, '#eef6f1');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.52;
+
+    // Helper for clean textbook-style directional arrow (matching HKDSE Ch10 animations)
+    function flowArrow(x1, y1, x2, y2, col) {
+      ctx.save();
+      ctx.strokeStyle = col || '#176eaa';
+      ctx.fillStyle = col || '#176eaa';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 10 * Math.cos(ang - 0.45), y2 - 10 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 10 * Math.cos(ang + 0.45), y2 - 10 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (tag === 'leaf' && step === 0) {
+      // STEP 1: Water evaporates from wet mesophyll cell surfaces into air space
+      const cellR = Math.min(w, h) * 0.16;
+      [[cx - cellR * 1.45, cy - 18], [cx + cellR * 1.45, cy - 18], [cx, cy - cellR * 1.1]].forEach(c => {
+        // Shimmering thin water film
+        ctx.beginPath();
+        ctx.arc(c[0], c[1], cellR + 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(78, 168, 224, 0.32)';
+        ctx.fill();
+        // Green spongy mesophyll cell
+        ctx.beginPath();
+        ctx.arc(c[0], c[1], cellR, 0, Math.PI * 2);
+        ctx.fillStyle = '#b9e5b6';
+        ctx.fill();
+        ctx.strokeStyle = '#3f8a4b';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      });
+      // Evaporating vapour droplets rising & filling the central air space
+      for (let i = 0; i < 8; i++) {
+        const u = (p + i * 0.125) % 1;
+        const angle = (i / 8) * Math.PI * 2;
+        const sx = cx + Math.cos(angle) * (cellR * 0.9);
+        const sy = cy - 14 + Math.sin(angle) * (cellR * 0.5);
+        const ex = cx + Math.cos(angle) * 28;
+        const ey = cy + 36 + u * 34;
+        disk(ctx, sx + (ex - sx) * u, sy + (ey - sy) * u, 4.5 + u * 2, 'rgba(23,110,170,' + (0.85 - u * 0.4) + ')', '#fff', 1.2);
+      }
+      text(ctx, 'Water evaporates from thin water film into air space 水分從細胞表面蒸發至氣室', cx, 24, { align: 'center', size: 13, weight: '700', color: '#176eaa' });
+      text(ctx, 'Air space 氣室', cx, h - 22, { align: 'center', size: 12, weight: '700', color: TEAL });
+    } else if (tag === 'leaf' && step === 1) {
+      // STEP 2: Water vapour diffuses out through open stoma into drier outside air
+      const stY = cy + 16;
+      // Lower epidermis left & right
+      roundRect(ctx, 18, stY - 14, cx - 72, 28, 6);
+      ctx.fillStyle = '#fae7d4';
+      ctx.fill();
+      ctx.strokeStyle = '#c89e78';
+      ctx.stroke();
+      roundRect(ctx, cx + 54, stY - 14, w - cx - 72, 28, 6);
+      ctx.fill();
+      ctx.stroke();
+      // Two kidney-shaped guard cells opening wider with p
+      const gap = 14 + p * 12;
+      [-1, 1].forEach(side => {
+        ctx.beginPath();
+        ctx.ellipse(cx + side * (gap + 18), stY, 18, 28, side * 0.12, 0, Math.PI * 2);
+        ctx.fillStyle = '#74c87a';
+        ctx.fill();
+        ctx.strokeStyle = '#245c2e';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      });
+      // Sweeping water vapour plumes funneling STRICTLY through the open stomatal pore tunnel (never through guard cells)
+      flowArrow(cx, 54, cx, stY - 26, 'rgba(45,130,70,0.45)');
+      flowArrow(cx, stY + 28, cx, h - 34, 'rgba(45,130,70,0.65)');
+      for (let i = 0; i < 9; i++) {
+        const u = (p + i * 0.11) % 1;
+        const lane = (i % 3) - 1;
+        const vy = 48 + (h - 72) * u;
+        // Narrow to fit strictly inside the stomatal pore while passing through stY ± 34
+        let spread;
+        if (vy < stY - 34) {
+          spread = 22 * (1 - (vy - 48) / Math.max(1, stY - 82)) + gap * 0.35;
+        } else if (vy <= stY + 34) {
+          spread = gap * 0.35;
+        } else {
+          const outU = (vy - (stY + 34)) / Math.max(1, h - 24 - (stY + 34));
+          spread = gap * 0.35 + outU * 44;
+        }
+        const vx = cx + lane * spread;
+        disk(ctx, vx, vy, 4.8 + u * 2, 'rgba(45,130,70,' + (0.9 - u * 0.45) + ')', '#fff', 1.2);
+      }
+      text(ctx, 'Water vapour diffuses out through open stoma 水汽經氣孔擴散到大氣', cx, 24, { align: 'center', size: 13, weight: '700', color: '#2d8246' });
+      text(ctx, 'Drier outside air 較乾燥的外界大氣', cx, h - 18, { align: 'center', size: 12, weight: '700', color: '#c45b1c' });
+    } else if (tag === 'leaf' && step === 2) {
+      // STEP 3: Mesophyll cell loses water -> vacuole shrinks & water potential drops
+      const cw = Math.min(200, w * 0.34);
+      const ch = Math.min(140, h * 0.44);
+      // Cell wall
+      roundRect(ctx, cx - cw / 2 - 40, cy - ch / 2, cw, ch, 26);
+      ctx.fillStyle = '#c4ebb8';
+      ctx.fill();
+      ctx.strokeStyle = '#3f8a4b';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      // Shrinking blue vacuole as water exits
+      const shrink = 1 - p * 0.42;
+      roundRect(ctx, cx - cw * 0.34 * shrink - 40, cy - ch * 0.32 * shrink, cw * 0.68 * shrink, ch * 0.64 * shrink, 18);
+      ctx.fillStyle = '#6dbbe8';
+      ctx.fill();
+      // Live Water Potential (ψ) meter dropping on the right
+      const gx = cx + cw * 0.5 + 10;
+      const gy = cy - 56;
+      roundRect(ctx, gx, gy, 28, 112, 8);
+      ctx.fillStyle = '#e8f3fb';
+      ctx.fill();
+      ctx.strokeStyle = '#176eaa';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      const fillH = Math.max(12, 100 * (1 - p * 0.72));
+      ctx.fillStyle = p > 0.5 ? '#d97736' : '#176eaa';
+      ctx.fillRect(gx + 4, gy + 106 - fillH, 20, fillH);
+      text(ctx, 'ψ drops 水勢下降', gx + 14, gy - 12, { align: 'center', size: 12, weight: '700', color: '#c45b1c' });
+      text(ctx, 'Mesophyll cell loses water & its water potential drops 葉肉細胞失水，水勢下降', cx, 24, { align: 'center', size: 13, weight: '700', color: '#c45b1c' });
+    } else if (tag === 'leaf' && step === 3) {
+      // STEP 4: Water moves from neighbouring cell (high ψ) to this cell (low ψ) by osmosis
+      const cw = Math.min(140, w * 0.28);
+      const ch = Math.min(120, h * 0.42);
+      const lx = cx - cw * 0.72;
+      const rx = cx + cw * 0.72;
+      // Left neighbour cell (High ψ)
+      roundRect(ctx, lx - cw / 2, cy - ch / 2, cw, ch, 22);
+      ctx.fillStyle = '#bde6f8';
+      ctx.fill();
+      ctx.strokeStyle = '#176eaa';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      text(ctx, 'High ψ 高水勢', lx, cy - ch / 2 - 12, { align: 'center', size: 12, weight: '700', color: '#176eaa' });
+      // Right cell (Low ψ)
+      roundRect(ctx, rx - cw / 2, cy - ch / 2, cw, ch, 22);
+      ctx.fillStyle = '#fae8d8';
+      ctx.fill();
+      ctx.strokeStyle = '#c45b1c';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      text(ctx, 'Low ψ 低水勢', rx, cy - ch / 2 - 12, { align: 'center', size: 12, weight: '700', color: '#c45b1c' });
+      // Animated water molecules streaming across membrane from left -> right
+      flowArrow(lx + cw * 0.25, cy, rx - cw * 0.25, cy, 'rgba(23,110,170,0.55)');
+      for (let i = 0; i < 6; i++) {
+        const u = (p + i * 0.16) % 1;
+        const mx = lx + (rx - lx) * u;
+        const my = cy + ((i % 3) - 1) * 24;
+        disk(ctx, mx, my, 6, '#176eaa', '#fff', 1.6);
+      }
+      text(ctx, 'Water moves from neighbouring cell by osmosis 水分由鄰近細胞經滲透移入', cx, 24, { align: 'center', size: 13, weight: '700', color: '#176eaa' });
+    } else if (tag === 'pull' && step === 0) {
+      // PULL STEP 1: Water drawn up the xylem vessels from roots to leaves
+      const vw = 76;
+      const vTop = 44;
+      const vBot = h - 32;
+      roundRect(ctx, cx - vw / 2 - 10, vTop, vw + 20, vBot - vTop, 10);
+      ctx.fillStyle = '#f2c8d8';
+      ctx.fill();
+      ctx.strokeStyle = '#b85c7e';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      roundRect(ctx, cx - vw / 2, vTop + 4, vw, vBot - vTop - 8, 6);
+      ctx.fillStyle = '#3b9ad9';
+      ctx.fill();
+      for (let i = 0; i < 6; i++) {
+        const u = (p + i / 6) % 1;
+        const my = vBot - 16 - (vBot - vTop - 32) * u;
+        disk(ctx, cx, my, 9, '#ffffff', '#0c3d68', 2);
+      }
+      flowArrow(cx - 56, vBot - 24, cx - 56, vTop + 24, '#176eaa');
+      flowArrow(cx + 56, vBot - 24, cx + 56, vTop + 24, '#176eaa');
+      text(ctx, '1 · Water drawn up xylem vessels from roots to leaves 蒸騰拉力把水沿導管抽上', cx, 24, { align: 'center', size: 12, weight: '700', color: '#176eaa' });
+    } else if (tag === 'pull' && step === 1) {
+      // PULL STEP 2: Water enters xylem from adjacent cortex -> ψ gradient across 3 cortex cells
+      const cw = Math.min(92, w * 0.18);
+      const ch = 72;
+      const x0 = w * 0.12;
+      const psis = [0.88, 0.56, Math.max(0.18, 0.45 - p * 0.25)];
+      for (let i = 0; i < 3; i++) {
+        const bx = x0 + i * (cw + 12);
+        roundRect(ctx, bx, cy - ch / 2, cw, ch, 14);
+        ctx.fillStyle = i === 2 ? '#fae8d8' : '#dceefa';
+        ctx.fill();
+        ctx.strokeStyle = i === 2 ? '#c45b1c' : '#176eaa';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        // Live ψ bar inside each cortex cell
+        const bh = 42 * psis[i];
+        ctx.fillStyle = i === 2 ? '#d97736' : '#176eaa';
+        ctx.fillRect(bx + cw / 2 - 10, cy + 20 - bh, 20, bh);
+        text(ctx, i === 0 ? 'ψ High' : (i === 1 ? 'ψ Mid' : 'ψ Low'), bx + cw / 2, cy - ch / 2 - 10, { align: 'center', size: 11, weight: '700', color: i === 2 ? '#c45b1c' : '#176eaa' });
+      }
+      // Xylem vessel on right receiving water from cortex cell 3
+      const xX = x0 + 3 * (cw + 12) + 12;
+      roundRect(ctx, xX, 46, 56, h - 76, 10);
+      ctx.fillStyle = '#4ea0d8';
+      ctx.fill();
+      ctx.strokeStyle = '#176eaa';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      text(ctx, 'Xylem', xX + 28, h - 18, { align: 'center', size: 11, weight: '700', color: '#176eaa' });
+      disk(ctx, lerp(x0 + 2 * (cw + 12) + cw / 2, xX + 28, p), cy, 7, '#176eaa', '#fff', 1.6);
+      text(ctx, '2 · Water enters xylem → water potential gradient across cortex 形成皮層水勢梯度', cx, 24, { align: 'center', size: 12, weight: '700', color: '#c45b1c' });
+    } else if (tag === 'pull' && (step === 2 || step === 3 || step === 4)) {
+      // PULL STEPS 3, 4, 5: Distinct zoomed pathways across 2 cortex cells (Cytoplasm vs Vacuole vs Cell Wall)
+      const cw = Math.min(180, w * 0.34);
+      const ch = Math.min(130, h * 0.44);
+      const x1 = cx - cw - 4;
+      const x2 = cx + 4;
+      const topY = cy - ch / 2;
+      [x1, x2].forEach(bx => {
+        // Thick cell wall (highlighted in Step 5)
+        roundRect(ctx, bx, topY, cw, ch, 18);
+        ctx.fillStyle = step === 4 ? '#c7e8c4' : '#e6f2e4';
+        ctx.fill();
+        ctx.strokeStyle = step === 4 ? '#176eaa' : '#4a8c54';
+        ctx.lineWidth = step === 4 ? 5 : 3;
+        ctx.stroke();
+        // Cytoplasm layer (highlighted in Step 3)
+        roundRect(ctx, bx + 10, topY + 10, cw - 20, ch - 20, 12);
+        ctx.fillStyle = step === 2 ? '#d4ecfc' : '#f4faf2';
+        ctx.fill();
+        // Central Vacuole (highlighted in Step 4)
+        roundRect(ctx, bx + 32, topY + 28, cw - 64, ch - 56, 14);
+        ctx.fillStyle = step === 3 ? '#8ecdf2' : '#d2e9f7';
+        ctx.fill();
+        ctx.strokeStyle = step === 3 ? '#0c3d68' : '#78b4d8';
+        ctx.lineWidth = step === 3 ? 2.6 : 1.4;
+        ctx.stroke();
+      });
+      if (step === 2) {
+        // STEP 3: Through CYTOPLASM (weaves around vacuoles inside cell membrane)
+        const pts = [[x1 + 18, cy], [x1 + cw * 0.5, topY + 18], [cx, cy - 22], [x2 + cw * 0.5, topY + 18], [x2 + cw - 18, cy]];
+        flowDots(ctx, pts, 7, 0.55, 6);
+        text(ctx, '3 · Pathway 1: Water moves through CYTOPLASM by osmosis 經細胞質滲透', cx, 24, { align: 'center', size: 12, weight: '700', color: '#176eaa' });
+      } else if (step === 3) {
+        // STEP 4: Through VACUOLES (straight across central vacuoles)
+        const pts = [[x1 + 24, cy], [x1 + cw * 0.5, cy], [cx, cy], [x2 + cw * 0.5, cy], [x2 + cw - 24, cy]];
+        flowDots(ctx, pts, 7, 0.55, 6.5);
+        text(ctx, '4 · Pathway 2: Water moves straight through VACUOLES by osmosis 經液泡滲透', cx, 24, { align: 'center', size: 12, weight: '700', color: '#0c3d68' });
+      } else {
+        // STEP 5: Through CELL WALLS (strictly along outer cell wall perimeter)
+        const pts = [[x1 + 6, topY + ch - 12], [x1 + 6, topY + 4], [x1 + cw - 4, topY + 4], [x2 + 4, topY + 4], [x2 + cw - 6, topY + 4], [x2 + cw - 6, topY + ch - 12]];
+        flowDots(ctx, pts, 8, 0.55, 6);
+        text(ctx, '5 · Pathway 3: Water travels freely along CELL WALLS 經細胞壁自由移動', cx, 24, { align: 'center', size: 12, weight: '700', color: '#2d8246' });
+      }
+    } else if (tag === 'pull' && step === 5) {
+      // PULL STEP 6: Water drawn from root hair cell into neighbouring cortex cell -> root hair ψ drops
+      const rhX = w * 0.16;
+      const coX = w * 0.56;
+      // Root hair cell (left) losing water
+      roundRect(ctx, rhX, cy - 36, w * 0.30, 72, 20);
+      ctx.fillStyle = '#fae8d8';
+      ctx.fill();
+      ctx.strokeStyle = '#c45b1c';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      // Cortex cell (right) pulling water
+      roundRect(ctx, coX, cy - 44, w * 0.28, 88, 18);
+      ctx.fillStyle = '#dceefa';
+      ctx.fill();
+      ctx.strokeStyle = '#176eaa';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      disk(ctx, lerp(rhX + w * 0.15, coX + w * 0.14, p), cy, 7, '#176eaa', '#fff', 1.6);
+      text(ctx, 'Root hair ψ drops 根毛水勢下降', rhX + w * 0.15, cy + 54, { align: 'center', size: 11, weight: '700', color: '#c45b1c' });
+      text(ctx, 'Neighbouring cortex 鄰近皮層', coX + w * 0.14, cy + 62, { align: 'center', size: 11, weight: '700', color: '#176eaa' });
+      text(ctx, '6 · Water drawn from root hair to cortex → root hair ψ becomes lower 根毛失水，水勢下降', cx, 24, { align: 'center', size: 12, weight: '700', color: '#c45b1c' });
+    } else {
+      // PULL STEP 7 (From soil into root hair) OR MINERALS (Active transport into root hair)
+      const isMin = tag === 'mineral';
+      roundRect(ctx, 20, 46, w * 0.34, h - 76, 14);
+      ctx.fillStyle = '#dceefa';
+      ctx.fill();
+      // Soil particles with surrounding blue water film (matching Absorption of water in plants)
+      [[0.10, 0.32], [0.22, 0.42], [0.12, 0.68], [0.24, 0.76]].forEach(sp => {
+        disk(ctx, w * sp[0], h * sp[1], 16, 'rgba(78, 168, 224, 0.38)', null);
+        disk(ctx, w * sp[0], h * sp[1], 11, '#b98b56', '#8a6236', 1.6);
+      });
+      // Elongated root hair projection reaching into soil
+      roundRect(ctx, w * 0.28, cy - 22, w * 0.56, 44, 18);
+      ctx.fillStyle = '#f8e6d4';
+      ctx.fill();
+      ctx.strokeStyle = '#b48058';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      // Large central vacuole inside root hair
+      roundRect(ctx, w * 0.34, cy - 12, w * 0.44, 24, 10);
+      ctx.fillStyle = 'rgba(116, 185, 232, 0.42)';
+      ctx.fill();
+      const dotColor = isMin ? '#d97736' : '#176eaa';
+      flowArrow(w * 0.16, cy - 34, w * 0.62, cy - 34, dotColor);
+      for (let i = 0; i < 6; i++) {
+        const u = (p + i * 0.16) % 1;
+        disk(ctx, w * (0.14 + 0.62 * u), cy, 6.5, dotColor, '#fff', 1.5);
+      }
+      text(ctx, 'Soil water film 土壤水膜', w * 0.17, h - 18, { align: 'center', size: 11, weight: '700', color: '#176eaa' });
+      text(ctx, 'Root hair cell 根毛細胞', w * 0.56, cy + 38, { align: 'center', size: 11, weight: '700', color: '#8a5c32' });
+      text(ctx, isMin ? 'Minerals absorbed by active transport → lowers ψ → more osmosis 主動運輸吸收礦物質' : '7 · Soil water (higher ψ) enters root hair cell (lower ψ) by osmosis 土壤水經滲透進入根毛', cx, 24, { align: 'center', size: 12, weight: '700', color: dotColor });
+    }
   }
 
   function drawTemplateTree(ctx, b, tag) {
-    const soilY = b.y + b.h * 0.72;
-    ctx.fillStyle = '#efe2c0';
-    ctx.fillRect(b.x + 10, soilY, b.w - 18, b.y + b.h - soilY - 4);
-    const tx = b.x + b.w * 0.48;
-    ctx.strokeStyle = '#6a3a1c';
-    ctx.lineWidth = 1.8;
+    // Framed vertical plant overview card
+    roundRect(ctx, b.x, b.y, b.w, b.h, 14);
+    const sky = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+    sky.addColorStop(0, '#eef7fd');
+    sky.addColorStop(0.68, '#f8fbf5');
+    sky.addColorStop(0.681, '#e8d7b4');
+    sky.addColorStop(1, '#d8c094');
+    ctx.fillStyle = sky;
+    ctx.fill();
+    ctx.strokeStyle = '#cfe0d8';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    const soilY = b.y + b.h * 0.68;
+    const tx = b.x + b.w * 0.5;
+    // Organic branching roots
+    ctx.strokeStyle = '#7c5330';
     ctx.lineCap = 'round';
-    [[-22, 18], [-8, 26], [10, 24], [24, 16], [-30, 10], [32, 12], [0, 30]].forEach(r => {
+    [[-30, 26, 2.2], [-14, 42, 2.4], [0, 48, 2.6], [16, 40, 2.4], [32, 24, 2.0], [-22, 16, 1.5], [24, 15, 1.5]].forEach(r => {
+      ctx.lineWidth = r[2];
       ctx.beginPath();
       ctx.moveTo(tx, soilY + 2);
-      ctx.quadraticCurveTo(tx + r[0] * 0.4, soilY + r[1] * 0.4, tx + r[0], soilY + r[1]);
+      ctx.quadraticCurveTo(tx + r[0] * 0.45, soilY + r[1] * 0.45, tx + r[0], soilY + r[1]);
       ctx.stroke();
     });
-    ctx.fillStyle = '#6a3a1c';
-    roundRect(ctx, tx - 7, b.y + b.h * 0.28, 14, soilY - (b.y + b.h * 0.28) + 4, 3);
+    // Tapered trunk with bark gradient
+    const trunkTop = b.y + b.h * 0.34;
+    const trunkGrad = ctx.createLinearGradient(tx - 10, 0, tx + 10, 0);
+    trunkGrad.addColorStop(0, '#6e4526');
+    trunkGrad.addColorStop(0.55, '#8c5c36');
+    trunkGrad.addColorStop(1, '#5a361c');
+    ctx.fillStyle = trunkGrad;
+    ctx.beginPath();
+    ctx.moveTo(tx - 6, trunkTop);
+    ctx.lineTo(tx + 6, trunkTop);
+    ctx.lineTo(tx + 10, soilY + 4);
+    ctx.lineTo(tx - 10, soilY + 4);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#2e9a4a';
-    [[0, 0.08, 38, 22], [-22, 0.16, 22, 16], [24, 0.14, 22, 16], [-12, 0.22, 18, 12], [14, 0.24, 16, 11], [0, 0.02, 20, 14]].forEach(c => {
+
+    // Layered lush canopy with depth
+    const crownY = b.y + b.h * 0.23;
+    const puffs = [
+      [-24, 14, 26, 22, '#2d8246'],
+      [24, 14, 26, 22, '#2d8246'],
+      [0, -14, 32, 26, '#399e57'],
+      [-18, -2, 24, 20, '#46b065'],
+      [18, 0, 24, 20, '#3da55b'],
+      [0, 12, 30, 20, '#339250']
+    ];
+    puffs.forEach(p => {
       ctx.beginPath();
-      ctx.ellipse(tx + c[0], b.y + b.h * c[1], c[2], c[3], 0, 0, Math.PI * 2);
+      ctx.ellipse(tx + p[0], crownY + p[1], p[2], p[3], 0, 0, Math.PI * 2);
+      ctx.fillStyle = p[4];
       ctx.fill();
     });
-    ctx.strokeStyle = '#c43838';
-    ctx.fillStyle = '#c43838';
-    ctx.lineWidth = 2.4;
-    const canopyX = tx + 34;
-    const canopyY = b.y + b.h * 0.16;
+
+    // Animated blue water-stream indicator rising inside trunk
+    const streamTop = crownY + 8;
+    const streamBot = soilY + 26;
+    ctx.strokeStyle = 'rgba(30, 125, 200, 0.35)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(tx + 18, canopyY);
-    ctx.quadraticCurveTo(tx + 40, canopyY - 4, canopyX + 8, canopyY - 2);
+    ctx.moveTo(tx, streamBot);
+    ctx.lineTo(tx, streamTop);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(canopyX + 8, canopyY - 2);
-    ctx.lineTo(canopyX - 2, canopyY - 8);
-    ctx.lineTo(canopyX - 2, canopyY + 6);
-    ctx.closePath();
-    ctx.fill();
-    const rootTipX = tx + 28;
-    const rootTipY = soilY + 22;
-    ctx.beginPath();
-    ctx.moveTo(tx + 10, soilY + 8);
-    ctx.quadraticCurveTo(tx + 28, soilY + 18, rootTipX + 6, rootTipY);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(rootTipX + 6, rootTipY);
-    ctx.lineTo(rootTipX - 4, rootTipY - 8);
-    ctx.lineTo(rootTipX - 6, rootTipY + 4);
-    ctx.closePath();
-    ctx.fill();
+    flowDots(ctx, [[tx, streamBot], [tx, streamTop]], 5, 0.35, 2.8);
+
+    // Clean zone indicators
+    text(ctx, 'Transpiration 蒸騰', tx, b.y + 16, { align: 'center', size: 11, weight: '700', color: '#245b38' });
+    text(ctx, 'Water uptake 吸水', tx, b.y + b.h - 14, { align: 'center', size: 11, weight: '700', color: '#6e4e2a' });
   }
 
   function drawTemplateColumn(ctx, col, leaf, root, tag, step, local) {
@@ -707,109 +1083,186 @@
     const y = b.y;
     const w = b.w;
     const h = b.h;
-    const cols = 7;
-    const rows = 5;
-    const cw = w / cols;
-    const ch = h / rows;
-    const vx = x + cw * 1.15;
-    const vy = y + ch * 2.05;
-    const vr = Math.min(cw * 0.95, ch * 1.05);
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const jx = x + c * cw + 1;
-        const jy = y + r * ch + 1;
-        const cx = jx + cw / 2;
-        const cy = jy + ch / 2;
-        if ((cx - vx) * (cx - vx) + (cy - vy) * (cy - vy) < (vr + 6) * (vr + 6)) continue;
-        if (r >= 3 && c >= 4) continue;
-        const hot = on && ((step === 0 && r === 2 && c === 3) || (step === 2 && r === 2 && c === 3) || (step === 3 && r === 2 && c === 2));
-        mesoPack(ctx, jx, jy, cw - 2.5, ch - 2.5, hot);
+    // Background air space inside leaf
+    roundRect(ctx, x, y, w, h, 8);
+    ctx.fillStyle = '#edf6fc';
+    ctx.fill();
+    ctx.strokeStyle = '#9bb8ad';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 1. Upper cuticle & upper epidermis
+    const epiH = Math.max(12, h * 0.11);
+    const epiN = 8;
+    const epiW = w / epiN;
+    for (let i = 0; i < epiN; i++) {
+      roundRect(ctx, x + i * epiW + 0.5, y + 2, epiW - 1, epiH, 3);
+      ctx.fillStyle = '#fae7d4';
+      ctx.fill();
+      ctx.strokeStyle = '#c89e78';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    // 2. Columnar palisade mesophyll layer
+    const palY = y + epiH + 3;
+    const palH = h * 0.29;
+    const palN = 10;
+    const palW = w / palN;
+    for (let i = 0; i < palN; i++) {
+      roundRect(ctx, x + i * palW + 1, palY, palW - 2, palH, 5);
+      ctx.fillStyle = '#b9e3b8';
+      ctx.fill();
+      ctx.strokeStyle = '#4e8f57';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // Chloroplasts along inner wall
+      for (let k = 0; k < 3; k++) {
+        disk(ctx, x + i * palW + 4.5, palY + 6 + k * (palH - 12) / 2, 1.8, '#2f7a3c', null);
+        disk(ctx, x + (i + 1) * palW - 4.5, palY + 6 + k * (palH - 12) / 2, 1.8, '#2f7a3c', null);
       }
     }
+
+    // 3. Irregular rounded spongy mesophyll cells with large intercellular air space above stoma
+    const spongyTop = palY + palH + 4;
+    const lowerY = y + h - epiH - 3;
+    const spH = lowerY - spongyTop;
+    const spongyCells = [
+      [0.34, 0.24, 0.085, 0.22],
+      [0.48, 0.22, 0.095, 0.21],
+      [0.64, 0.24, 0.09, 0.22],
+      [0.82, 0.24, 0.095, 0.22],
+      [0.36, 0.64, 0.09, 0.22],
+      [0.50, 0.56, 0.085, 0.20],
+      [0.86, 0.62, 0.09, 0.22]
+    ];
+    spongyCells.forEach((sc, idx) => {
+      const cx = x + w * sc[0];
+      const cy = spongyTop + spH * sc[1];
+      const rx = w * sc[2];
+      const ry = spH * sc[3];
+      const hotCell = on && ((step === 0 && idx === 5) || (step === 2 && idx === 5) || (step === 3 && idx === 4));
+      // Thin water film around spongy cell
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx + 2.5, ry + 2.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(130, 195, 240, 0.35)';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, (idx % 2 === 0 ? 0.15 : -0.15), 0, Math.PI * 2);
+      ctx.fillStyle = hotCell ? '#dff2ff' : '#cdecc5';
+      ctx.fill();
+      ctx.strokeStyle = hotCell ? BLUE : '#5c9c64';
+      ctx.lineWidth = hotCell ? 2 : 1.3;
+      ctx.stroke();
+      disk(ctx, cx - rx * 0.45, cy - ry * 0.2, 2, '#3a8446', null);
+      disk(ctx, cx + rx * 0.42, cy + ry * 0.25, 2, '#3a8446', null);
+    });
+
+    // 4. Vascular bundle (leaf vein: xylem on top, phloem below)
+    const vx = x + w * 0.16;
+    const vy = spongyTop + spH * 0.48;
+    const vr = Math.min(w * 0.125, spH * 0.46);
     ctx.beginPath();
     ctx.arc(vx, vy, vr, 0, Math.PI * 2);
-    ctx.fillStyle = '#d7ecdc';
+    ctx.fillStyle = '#e2f2e6';
     ctx.fill();
-    ctx.strokeStyle = '#6faf7a';
+    ctx.strokeStyle = '#5c9c64';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(vx, vy, vr * 0.72, Math.PI, 0);
-    ctx.lineTo(vx - vr * 0.72, vy);
+    ctx.arc(vx, vy, vr * 0.74, Math.PI, 0);
+    ctx.lineTo(vx - vr * 0.74, vy);
     ctx.fillStyle = '#f4c2d6';
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(vx, vy, vr * 0.72, 0, Math.PI);
+    ctx.arc(vx, vy, vr * 0.74, 0, Math.PI);
     ctx.fillStyle = '#c9b6e4';
     ctx.fill();
-    for (let i = 0; i < 9; i++) {
-      const a = Math.PI + (i / 8) * Math.PI;
-      disk(ctx, vx + Math.cos(a) * vr * 0.38, vy - 2 + Math.sin(a) * vr * 0.22, 2.2, '#e89bb8', null);
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI + (i / 5) * Math.PI;
+      disk(ctx, vx + Math.cos(a) * vr * 0.38, vy - 2 + Math.sin(a) * vr * 0.24, 2.2, '#e288aa', null);
     }
-    const airX = x + cw * 4.05;
-    const airY = y + ch * 3.05;
-    const airW = cw * 2.7;
-    const airH = ch * 1.7;
-    roundRect(ctx, airX, airY, airW, airH, 6);
-    ctx.fillStyle = '#e8f3fb';
-    ctx.fill();
-    ctx.strokeStyle = '#9bb8ad';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-    const stomaX = airX + airW * 0.55;
-    const stomaY = y + h - 2;
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(stomaX - 7, stomaY - 10, 14, 12);
-    ctx.strokeStyle = '#6faf7a';
-    ctx.strokeRect(stomaX - 7, stomaY - 10, 14, 12);
-    text(ctx, 'xylem', vx, vy - vr * 0.32, { align: 'center', size: 10, weight: '700', color: '#7a3a58' });
-    text(ctx, 'phloem', vx, vy + vr * 0.38, { align: 'center', size: 10, weight: '700', color: '#5a3a78' });
-    text(ctx, 'air space 氣室', airX + airW / 2, airY + 12, { align: 'center', size: 11, color: TEAL });
-    text(ctx, 'stoma 氣孔', stomaX + 18, stomaY - 2, { size: 11, color: TEAL });
-    text(ctx, 'mesophyll 葉肉', x + w - 6, y + 12, { align: 'right', size: 11, color: TEAL });
+
+    // 5. Lower epidermis with realistic kidney-shaped guard cells forming the stoma
+    const stomaX = x + w * 0.67;
+    const stomaY = lowerY + epiH * 0.52;
+    const poreHalf = 7;
+    for (let i = 0; i < epiN; i++) {
+      const ex = x + i * epiW + 0.5;
+      if (ex + epiW > stomaX - 24 && ex < stomaX + 24) continue;
+      roundRect(ctx, ex, lowerY, epiW - 1, epiH, 3);
+      ctx.fillStyle = '#fae7d4';
+      ctx.fill();
+      ctx.strokeStyle = '#c89e78';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    // Left & right kidney-shaped guard cells
+    [-1, 1].forEach(side => {
+      const gx = stomaX + side * (poreHalf + 8);
+      ctx.save();
+      ctx.translate(gx, stomaY);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 8, epiH * 0.58, side * 0.18, 0, Math.PI * 2);
+      ctx.fillStyle = '#7ec87f';
+      ctx.fill();
+      ctx.strokeStyle = '#2d6e38';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // Thickened inner wall facing stomatal pore
+      ctx.beginPath();
+      ctx.arc(-side * 2, 0, epiH * 0.45, side === -1 ? -0.9 : Math.PI - 0.9, side === -1 ? 0.9 : Math.PI + 0.9);
+      ctx.strokeStyle = '#1f5428';
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      disk(ctx, side * 2, -2, 1.6, '#235e2d', null);
+      disk(ctx, side * 2, 2.5, 1.6, '#235e2d', null);
+      ctx.restore();
+    });
+
+    // Clean labels
+    text(ctx, 'xylem', vx, vy - vr * 0.3, { align: 'center', size: 10, weight: '700', color: '#7a3a58' });
+    text(ctx, 'phloem', vx, vy + vr * 0.36, { align: 'center', size: 10, weight: '700', color: '#5a3a78' });
+    text(ctx, 'air space 氣室', stomaX, spongyTop + spH * 0.64, { align: 'center', size: 11, weight: '600', color: TEAL });
+    text(ctx, 'stoma 氣孔', stomaX + 26, lowerY + epiH + 10, { size: 11, weight: '600', color: TEAL });
+    text(ctx, 'palisade 柵狀葉肉', x + w - 6, palY + palH * 0.5, { align: 'right', size: 10, weight: '600', color: '#245b38' });
+
     if (!on) return;
     const p = local;
-    const cellX = x + cw * 2.4;
-    const cellY = y + ch * 1.45;
-    const neighX = x + cw * 3.4;
+    const cellX = x + w * 0.50;
+    const cellY = spongyTop + spH * 0.56;
+    const neighX = x + w * 0.36;
+    const neighY = spongyTop + spH * 0.64;
     if (step === 0) {
-      const n = 10;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < 10; i++) {
         const cycle = (animTime * 0.55 + i * 0.1) % 1;
-        const col = 1.6 + (i % 5) * 0.42;
-        const row = 0.9 + ((i * 3) % 4) * 0.28;
-        const x0 = x + cw * col;
-        const y0 = y + ch * row;
-        const x1 = airX + 10 + (i % 5) * (airW * 0.14);
-        const y1 = airY + 16 + ((i * 2) % 4) * (airH * 0.16);
-        const out = cycle > 0.62;
-        const t2 = out ? (cycle - 0.62) / 0.38 : cycle / 0.62;
+        const x0 = cellX + ((i % 3) - 1) * 14;
+        const y0 = cellY + ((i % 2) - 0.5) * 10;
+        const x1 = stomaX + ((i % 5) - 2) * 8;
+        const y1 = spongyTop + spH * 0.72;
+        const out = cycle > 0.6;
+        const t2 = out ? (cycle - 0.6) / 0.4 : cycle / 0.6;
         const px = out ? x1 + (stomaX - x1) * t2 : x0 + (x1 - x0) * t2;
-        const py = out ? y1 + (stomaY - 6 - y1) * t2 : y0 + (y1 - y0) * t2;
+        const py = out ? y1 + (lowerY + epiH + 6 - y1) * t2 : y0 + (y1 - y0) * t2;
         const fade = cycle < 0.08 ? cycle / 0.08 : (cycle > 0.9 ? (1 - cycle) / 0.1 : 1);
-        disk(ctx, px, py, 2.2 + (i % 3) * 0.7, 'rgba(23,110,170,' + (0.22 + fade * 0.62) + ')', null);
+        disk(ctx, px, py, 2.3 + (i % 3) * 0.6, 'rgba(23,110,170,' + (0.25 + fade * 0.65) + ')', null);
       }
     } else if (step === 1) {
       const path = [
-        [x + cw * 2.6, y + ch * 1.7],
-        [airX + 16, airY + 20],
-        [airX + airW * 0.45, airY + airH * 0.55],
-        [stomaX, stomaY - 4]
+        [cellX + 8, cellY + 4],
+        [stomaX - 6, spongyTop + spH * 0.68],
+        [stomaX, lowerY + epiH + 6]
       ];
       flowDots(ctx, path, 8, 0.5, 3.2);
     } else if (step === 2) {
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.15 + p * 0.45) + ')';
-      roundRect(ctx, cellX, cellY, cw - 2.5, ch - 2.5, 4);
-      ctx.fill();
-      flowDots(ctx, [[cellX + cw * 0.4, cellY + ch * 0.4], [airX + 18, airY + 22]], 6, 0.5, 2.8);
-      psiGauge(ctx, cellX + cw + 4, cellY - 6, 1 - p, p < 0.5 ? 'ψ high 水勢高' : 'ψ low 水勢下降');
+      flowDots(ctx, [[cellX, cellY], [stomaX - 4, spongyTop + spH * 0.68]], 6, 0.5, 2.8);
+      psiGauge(ctx, cellX + 26, cellY - 14, 1 - p, p < 0.5 ? 'ψ high 水勢高' : 'ψ low 水勢下降');
     } else if (step === 3) {
-      psiGauge(ctx, neighX + cw, cellY - 8, 0.85, 'ψ high');
-      psiGauge(ctx, cellX - 22, cellY - 8, 0.22, 'ψ low');
-      flowDots(ctx, [[neighX + 8, cellY + ch * 0.4], [cellX + cw * 0.5, cellY + ch * 0.4]], 7, 0.48, 3);
+      psiGauge(ctx, neighX - 24, neighY - 22, 0.85, 'ψ high');
+      psiGauge(ctx, cellX + 24, cellY - 18, 0.22, 'ψ low');
+      flowDots(ctx, [[neighX + 8, neighY], [cellX - 6, cellY]], 7, 0.48, 3);
     } else {
-      flowDots(ctx, [[vx + vr * 0.35, vy], [cellX + 8, cellY + ch * 0.4], [airX + 16, airY + 22]], 8, 0.42, 3);
-      text(ctx, 'pull 拉力', vx + vr + 6, vy - 10, { size: 12, weight: '700', color: BLUE });
+      flowDots(ctx, [[vx + vr * 0.5, vy], [neighX, neighY], [cellX, cellY], [stomaX, lowerY + epiH + 4]], 9, 0.42, 3);
+      text(ctx, 'transpiration pull 蒸騰拉力', vx + vr + 8, vy - 12, { size: 11, weight: '700', color: BLUE });
     }
   }
 
