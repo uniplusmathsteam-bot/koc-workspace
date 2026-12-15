@@ -1,0 +1,45 @@
+/* Size the teaching toolbar independently of the projection lettering. */
+html body .app{padding:4px 36px 4px 4px!important;gap:4px}
+html body .app .header{min-height:0;gap:4px}
+html body .app .header h1{font-size:16px!important}
+html body .app .lesson-navigation{display:flex;flex-flow:row nowrap;align-items:center;gap:3px;max-width:100%;min-width:0}
+html body .app .header :is(button,select),html body .app .panel-switches button{font-size:clamp(12px,1.6vw,16px)!important;line-height:1.15!important;font-weight:650!important;height:29px!important;min-height:25px!important;min-width:0!important;padding:2px 5px!important;border-radius:5px}
+html body .app .lesson-navigation select{width:auto!important;flex:1 1 8em;order:0}
+html body .app .panel-switches{gap:2px;display:flex;align-items:stretch}
+html body .app .panel-switches button{flex:1 1 22px}
+html body .app #classroomWorkspace{gap:4px!important}
+html body .app .panel-switches,[data-panel]{min-width:0}
+html body :is(.drawing-tools,.ink-dock,.tool-dock,#drawingDock,#inkDock) button{min-height:24px!important;padding:2px;font-size:15px!important}
+#classroomWorkspace.all-fit .classroom-panel.fit-diagram{padding:0!important;overflow:clip!important;scrollbar-gutter:auto}
+#classroomWorkspace .fit-diagram>.all-content{position:absolute!important;transform-origin:top left!important;max-width:none!important;height:auto!important;overflow:visible!important}
+#classroomWorkspace .fit-diagram .all-content,#classroomWorkspace .fit-diagram .all-content :not(svg,svg *){font-size:var(--read-size,16px)!important;line-height:1.22!important;font-weight:650!important;overflow-wrap:break-word}
+#classroomWorkspace .fit-diagram .all-content :is(h2,h3){font-size:calc(var(--read-size)*1.14)!important;margin:0 0 4px!important}
+#classroomWorkspace .fit-diagram .panel-head,#classroomWorkspace .fit-diagram .chart-legend{gap:3px 8px;margin:2px 0!important}
+#classroomWorkspace .fit-diagram .graph-content{display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px}
+#classroomWorkspace .fit-diagram .graph-content.graph-side{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}
+#classroomWorkspace .fit-diagram .graph-content>.panel-head{grid-column:1/-1}
+#classroomWorkspace .fit-diagram .graph-wrap{height:var(--plot-height)!important;min-height:38px!important;margin:1px 0!important;padding:0 0 0 3em!important}
+#classroomWorkspace .fit-diagram #graph{width:100%!important;height:100%!important}
+#classroomWorkspace .fit-diagram .chart-y{inset:0 auto 0 0!important;width:2.9em!important;display:flex;justify-content:space-between;flex-direction:column}
+#classroomWorkspace .fit-diagram .chart-regions{margin-left:3em!important;gap:0;line-height:1.15!important}
+#classroomWorkspace .fit-diagram .chart-regions b{font-size:calc(var(--read-size)*.85)!important}
+#classroomWorkspace .fit-diagram .graph-detail,#classroomWorkspace .fit-diagram .bars{display:grid!important;gap:3px!important;margin:0!important}
+#classroomWorkspace .fit-diagram .bar-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)!important;gap:0 5px!important;align-items:center}
+#classroomWorkspace .fit-diagram .bar-track{height:7px!important;grid-column:2;grid-row:auto}
+#classroomWorkspace .fit-diagram .bar-meta{grid-column:1/-1;font-size:calc(var(--read-size)*.9)!important}
+#classroomWorkspace .fit-diagram #whyBox{padding:4px!important;margin:2px 0!important}
+#classroomWorkspace .fit-diagram :is(.stat,.enzyme-card,.stop){padding:5px!important;margin:0!important;min-height:0!important}
+#classroomWorkspace .fit-diagram :is(.stats,.enzyme-grid){gap:4px!important}
+#classroomWorkspace .fit-diagram .all-content[data-kind=stats]{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#classroomWorkspace .fit-diagram #proportionDiagram{display:block;width:100%;height:auto;max-height:100%}
+@media(max-width:700px){html body .app .header{flex-wrap:nowrap!important}html body .app .lesson-navigation{width:100%;flex-wrap:nowrap!important}html body .app .lesson-navigation select{flex-basis:5em;width:60px!important}html body .app .lesson-navigation button{order:0}html body .app .panel-switches button{width:auto!important}}
+
+html body .teach-dock{width:30px!important;right:2px!important;padding:3px 1px!important;gap:2px!important;box-sizing:border-box}
+html body .teach-dock button{width:25px!important;height:26px!important;min-height:26px!important;min-width:0!important;padding:2px!important;font-size:13px!important}
+html body .teach-dock svg{width:16px!important;height:16px!important}
+html body .teach-dock:has(#dkColors:not([hidden])){width:auto!important}
+@media(max-height:380px){html body .teach-dock{top:auto;bottom:4px;transform:none}}
+#classroomWorkspace #descriptionPanel .reading-controls{position:static;padding:2px!important;margin:2px 0!important}
+#classroomWorkspace #descriptionPanel .reading-controls button{min-height:24px;line-height:1.1}
+#classroomWorkspace #descriptionPanel .notes-sheet :is(td,th){padding:4px!important}
+#classroomWorkspace #descriptionPanel .notes-sheet td::before{font-size:var(--read-size,16px)!important;padding:0;margin:2px 0}

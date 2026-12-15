@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-HK">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐步講解</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#eee9e1;color:#2c2835;font:14px/1.35 "Segoe UI","Microsoft JhengHei",sans-serif}main{height:100%;display:flex;flex-direction:column;padding:clamp(4px,.8vw,12px);gap:6px}h1{font-size:clamp(14px,1.7vw,20px);margin:0;line-height:1.2}h1 small{font:inherit;margin-left:.5em}
+button,select{font:inherit;color:inherit;background:#fcf9f3;border:1px solid #d8d0c6;border-radius:7px;padding:5px 9px;cursor:pointer}button:disabled{opacity:.38;cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #486cad;outline-offset:-2px}.stage{position:relative;display:block;flex:1 1 0;min-height:0;width:100%;overflow:hidden;background:#fcf9f3;padding:0}.stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}[hidden]{display:none!important}
+nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:thin}nav button{flex:1 0 auto;text-align:left;border:0;border-top:3px solid #d8d0c6;background:transparent;border-radius:0;padding:4px 3px}nav button[aria-current=step]{border-color:#933f30;color:#933f30;font-weight:700}
+footer,.actions,#tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}footer{justify-content:space-between}#next{background:#2c2835;color:#fff}#auto[aria-pressed=true]{background:#ecdbcf;border-color:#933f30}output{font-size:12px;color:#66564f}details{position:relative}details summary{cursor:pointer;padding:3px 5px}#tools{position:absolute;bottom:100%;right:0;z-index:2;min-width:220px;padding:8px;border:1px solid #d8d0c6;border-radius:7px;background:#fcf9f3;box-shadow:0 3px 12px #30233626}#scrub{flex-basis:100%;width:100%}
+@media(max-height:350px){main{gap:2px}h1{font-size:12px}h1 small{display:none}button,select{padding:3px 6px}footer{gap:2px}#status{font-size:11px}}
+</style>
+<main>
+<h1><span id="zh"></span><small id="en" lang="en"></small></h1>
+<button class="stage" aria-label="播放第一步"><img id="still" alt=""><video id="clip" playsinline muted hidden></video></button>
+<nav id="builds" aria-label="選擇教學步驟"></nav>
+<footer><div class="actions"><button id="prev" aria-label="上一步結果">←</button><button id="next">播放第一步 →</button><button id="replay">重播本步</button><button id="auto" aria-pressed="false">連播</button><button id="chapter-next" hidden>下一章 ›</button><details><summary aria-label="播放設定">⋯</summary><div id="tools"><button id="pause">暫停</button><select id="speed" aria-label="動畫速度"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option></select><input id="scrub" aria-label="本步進度" type="range" min="0" max="1" step=".01" value="0"></div></details></div><output id="status" aria-live="polite"></output></footer>
+</main><script src="step-deck.js"></script></html>

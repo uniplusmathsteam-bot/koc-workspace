@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reproduction in flowering plants · 有花植物的繁殖</title>
+<style>
+  :root { --paper:#e8f0ed; --ink:#1e3a34; --muted:#6b7f79; --green:#245b50; --card:#fbfcf8; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--paper); color:var(--ink); font-family:"Segoe UI","PingFang HK","Noto Sans TC","Microsoft JhengHei",Arial,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:72px 40px 64px; }
+  .kicker { margin:0; font-size:11px; letter-spacing:.18em; font-weight:700; color:#4a7a6e; text-transform:uppercase; }
+  h1 { margin:18px 0 0; font-size:clamp(40px,5vw,56px); letter-spacing:-.03em; line-height:1.05; font-weight:750; }
+  .zh-title { margin:10px 0 0; font-size:clamp(22px,2.6vw,28px); font-weight:650; }
+  .lead { margin:18px 0 0; color:var(--muted); font-size:16px; line-height:1.6; max-width:40em; }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:42px; }
+  a.card { display:block; background:var(--card); border:1px solid #eef3f0; border-radius:22px; padding:32px 28px 28px; text-decoration:none; color:inherit; box-shadow:0 10px 30px rgba(32,59,55,.05); min-height:280px; transition:transform .18s ease, box-shadow .18s ease; }
+  a.card:hover { transform:translateY(-2px); box-shadow:0 16px 36px rgba(32,59,55,.09); }
+  .num { margin:0; font-size:11px; letter-spacing:.16em; font-weight:700; color:#8aa39c; text-transform:uppercase; }
+  .icon { width:52px; height:52px; margin:22px 0 18px; display:block; }
+  h2 { margin:0; font-size:26px; letter-spacing:-.02em; }
+  h2 span { display:block; margin-top:4px; font-size:18px; font-weight:650; }
+  .blurb { margin:12px 0 0; color:var(--muted); font-size:15px; line-height:1.55; }
+  .open { margin:22px 0 0; font-size:15px; font-weight:700; color:var(--green); }
+  .foot { margin:28px 2px 0; color:#8aa39c; font-size:13px; }
+  @media (max-width:980px) { .wrap { padding:40px 20px 48px; } .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">Biology classroom · Reproduction · 生物教室</p>
+    <h1>Reproduction in flowering plants</h1>
+    <p class="zh-title">有花植物的繁殖</p>
+    <p class="lead">Three parts: the flower in 3D, the reproduction cycles, and the classroom for pollination and dispersal.<br>三個部分：三維花的構造、繁殖週期，以及傳粉與傳播的教室。</p>
+    <div class="grid">
+      <a class="card" href="structure/index.html">
+        <p class="num">01 · Structure</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <path d="M26 40c-8-2-14-8-14-14 0-6 4-8 8-10-1-6 3-12 6-14 3 2 7 8 6 14 4 2 8 4 8 10 0 6-6 12-14 14z" stroke="#3d8a78" stroke-width="2.4" fill="#e7f6ef"/>
+          <circle cx="26" cy="24" r="3" fill="#3d8a78"/>
+        </svg>
+        <h2>The flower<span>花的構造</span></h2>
+        <p class="blurb">Turn a 3D lily, a wind-pollinated flower, and a section of fertilisation. A fourth view names the vegetative organs.<br>轉動三維百合、風媒花和受精的切面。第四個畫面指出營養器官。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+      <a class="card" href="process/index.html">
+        <p class="num">02 · Process</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <circle cx="26" cy="26" r="18" stroke="#3d8a78" stroke-width="2.4"/>
+          <path d="M26 14v16M20 24l6 6 6-6" stroke="#3d8a78" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>Reproduction cycles<span>繁殖週期</span></h2>
+        <p class="blurb">Vegetative propagation, self-pollination, cross-pollination, then pollination and fertilisation. The last frame of the runner compares asexual and sexual reproduction.<br>營養繁殖、自花傳粉、異花傳粉，然後是傳粉與受精。匍匐莖的最後一格比較無性和有性生殖。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+      <a class="card" href="classroom/index.html">
+        <p class="num">03 · Classroom</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <rect x="8" y="12" width="36" height="28" rx="4" stroke="#3d6a8a" stroke-width="2.4"/>
+          <path d="M14 32c4-8 8-12 12-12s8 4 12 12" stroke="#3d6a8a" stroke-width="2.2" fill="none"/>
+        </svg>
+        <h2>Pollination and dispersal<span>傳粉與傳播</span></h2>
+        <p class="blurb">Self and cross, then a video of four fruits leaving the parent. Seed germination conditions belong in growth and development, not this chapter.<br>自花與異花，然後是四種果實離開親本。種子萌發的條件屬於生長和發育，不在這一章。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+    </div>
+    <p class="foot">Three webapps · One chapter · 三個網頁應用程式，一個章節</p>
+  </div>
+</body>
+</html>

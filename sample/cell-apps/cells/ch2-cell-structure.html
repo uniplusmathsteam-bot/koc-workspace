@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="F3 biology: interactive 2D plant, animal and prokaryotic cells.">
+  <title>Cell structure</title>
+  <style>
+    :root {
+      --ink: #142033;
+      --line: #d7e0ec;
+      --navy: #163a86;
+      --material: #0f6b4c;
+      --process: #163a86;
+      --property: #9a3412;
+      --genetic: #6d28d9;
+      --bar: 52px;
+    }
+    * { box-sizing: border-box; }
+    html {
+      height: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      touch-action: manipulation;
+    }
+    body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #e7eef6;
+      color: var(--ink);
+      font-family: "PingFang HK", "Heiti TC", "Noto Sans TC", system-ui, sans-serif;
+    }
+    button, svg { touch-action: manipulation; }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible, .part:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+    .topbar {
+      flex: 0 0 auto;
+      min-height: var(--bar);
+      height: calc(var(--bar) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 8px 0 max(8px, env(safe-area-inset-left));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      z-index: 20;
+    }
+    .nav-btn, .hide-btn, .type-btn {
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .nav-btn {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    #back { background: #fff; color: var(--ink); border-color: var(--line); }
+    button:disabled { opacity: 0.38; cursor: default; }
+    .step-no {
+      font-size: 15px;
+      font-weight: 700;
+      color: #3d4d63;
+      min-width: 52px;
+      text-align: center;
+    }
+    .types { display: flex; gap: 4px; min-width: 0; }
+    .type-btn { padding: 0 10px; }
+    .type-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .short { display: none; }
+    .top-title {
+      margin-left: auto;
+      padding-right: 8px;
+      font-size: 16px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .page {
+      flex: 1;
+      min-height: 0;
+      padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      display: flex;
+    }
+    .pair {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+    }
+    .pair-inner {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px 12px 10px;
+    }
+    .lesson-row {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lesson-slot {
+      flex: 1;
+      min-width: 0;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .lesson, .desc {
+      font-size: 38px;
+      line-height: 1.15;
+      font-weight: 650;
+      margin: 0;
+      color: var(--ink);
+    }
+    .lesson { width: 100%; }
+    .answer {
+      margin: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 56px;
+      line-height: 1.05;
+      font-weight: 760;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+    .hl { font-style: normal; font-weight: 760; font-size: 1em; }
+    .hl.material { color: var(--material); }
+    .hl.process { color: var(--process); }
+    .hl.property { color: var(--property); }
+    .hl.genetic { color: var(--genetic); }
+    .hl.missing {
+      color: var(--genetic);
+      border-bottom: 3px dashed var(--genetic);
+    }
+    .table-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .mag-note {
+      position: absolute;
+      left: 58px;
+      right: 8px;
+      bottom: 6px;
+      z-index: 4;
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.25;
+      font-weight: 700;
+      color: #163a86;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 4px 8px;
+      pointer-events: none;
+    }
+    .label-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .stag {
+      position: absolute;
+      transform: translate(-50%, -120%);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #d7e0ec;
+      border-radius: 8px;
+      padding: 1px 6px;
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .stag.dim { opacity: 0.28; }
+    .table-panel {
+      display: none;
+      position: absolute;
+      inset: 0 0 0 0;
+      z-index: 6;
+      flex-direction: column;
+      min-height: 0;
+      background: #fff;
+    }
+    body.table-mode .table-panel { display: flex; }
+    body.table-mode .lesson-slot { height: 132px; }
+    body.table-mode svg.cell,
+    body.table-mode .label-layer,
+    body.table-mode .mag-note,
+    body.table-mode .box-zoom,
+    body.table-mode .reminder { visibility: hidden; }
+    .table-tools {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .view-btn, .plant-only-btn {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 4px 10px;
+      font-size: 15px;
+      font-weight: 750;
+    }
+    .view-btn.active, .plant-only-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+    .table-body {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+    .cmp { width: 100%; border-collapse: collapse; }
+    .cmp th, .cmp td {
+      border: 1px solid var(--line);
+      padding: 4px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .cmp th { background: #f4f7fb; font-weight: 760; }
+    .cmp .group th { background: #e7eef8; color: var(--navy); }
+    .tick { color: var(--material); font-weight: 760; }
+    .cross { color: var(--property); font-weight: 760; }
+    tr.dim td { opacity: 0.35; }
+    tr.plant-hit td { background: #fff4e8; }
+    .key-row td { background: #f5f0ff; }
+    .section-h { margin: 8px 0 4px; font-size: 1.05em; font-weight: 760; color: var(--navy); }
+    .reminder {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      max-width: 220px;
+      margin: 0;
+      text-align: right;
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 650;
+      color: #3d4d63;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 8px;
+      padding: 4px 8px;
+      pointer-events: none;
+    }
+    .cell-frame {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin-right: 64px;
+    }
+    svg.cell {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #fff;
+    }
+    svg.cell.is-hidden { display: none !important; }
+    svg.cell[data-photos] { pointer-events: all; cursor: pointer; }
+    svg.cell[data-photos] image { pointer-events: none; }
+    .part { cursor: pointer; }
+    .cell.focusing .part { opacity: 0.2; transition: opacity 0.25s ease; }
+    .cell.focusing .part.is-on { opacity: 1; }
+    .part.is-on .shape { stroke-width: 6; }
+    .deco { pointer-events: none; }
+    .box-zoom {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 5;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .box-zoom[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .desc {
+      flex: 0 0 auto;
+      min-height: calc(38px * 1.15 * 2);
+      height: calc(38px * 1.15 * 2);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    body.desc-off .desc { display: none; }
+    .name-pop {
+      position: fixed;
+      z-index: 35;
+      pointer-events: none;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--pop, var(--navy));
+      border-radius: 12px;
+      padding: 6px 12px 7px;
+      box-shadow: 0 8px 24px rgba(20, 32, 51, 0.16);
+      max-width: min(420px, calc(100vw - 88px));
+    }
+    .name-pop[hidden] { display: none; }
+    .name-pop strong { display: block; font-size: 22px; line-height: 1.15; }
+    .name-pop small { display: block; margin-top: 2px; font-size: 16px; font-weight: 650; color: #3d4d63; }
+    body.zoomed .pair {
+      position: fixed;
+      z-index: 30;
+      top: calc(var(--bar) + env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      background: #e7eef6;
+    }
+    body.zoomed .pair-inner { transform-origin: top center; }
+    .pen-canvas { position: fixed; inset: 0; z-index: 40; pointer-events: none; touch-action: none; }
+    .laser-canvas { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+    .laser-dot {
+      position: fixed; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+      border-radius: 50%; pointer-events: none; z-index: 48;
+      background: radial-gradient(circle, rgba(255, 60, 60, 0.98), rgba(255, 0, 0, 0) 72%);
+    }
+    .laser-dot.hidden, .dcolors.hidden { display: none; }
+    body.pen-on { cursor: crosshair; }
+    body.laser-on { cursor: none; }
+    .teach-dock {
+      position: fixed;
+      right: max(8px, env(safe-area-inset-right));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 6px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .dbtn {
+      width: 44px; height: 44px; border: 0; border-radius: 12px;
+      background: transparent; display: grid; place-items: center; color: var(--ink);
+    }
+    .dbtn svg { width: 22px; height: 22px; }
+    .dbtn.active { background: var(--navy); color: #fff; }
+    #dkLaser.active { background: #e11d48; }
+    #dkPen.active { background: #0f8a62; }
+    .dcolor {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid #fff; background: var(--sc); margin: 0 auto; padding: 0;
+    }
+    .dcolor.active { box-shadow: 0 0 0 2px var(--ink); }
+    .derase.active { background: #d97706; color: #3f2a00; }
+
+    .split { position: absolute; inset: 0; display: flex; gap: 8px; min-width: 0; min-height: 0; }
+    .pane { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+    .pane-frame { position: relative; flex: 1; min-height: 0; }
+    .pane-bar { display: none; gap: 4px; flex: 0 0 auto; padding-bottom: 4px; }
+    .pane-btn {
+      min-height: 44px; flex: 1; border-radius: 10px; border: 1px solid var(--line);
+      background: #fff; font-size: 15px; font-weight: 750; padding: 0 6px;
+    }
+    .pane-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    body.compare-mode .pane-btn.has-only {
+      background: #d8f3e4;
+      color: #14532d;
+      border-color: #8dcea8;
+    }
+    .compare-note {
+      display: none;
+      flex: 0 0 auto;
+      margin: 0 0 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #fff4e8;
+      color: #9a3412;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 750;
+      text-align: center;
+    }
+    body.compare-mode .compare-note:not(:empty) { display: block; }
+    .stag.only {
+      background: #d8f3e4;
+      border-color: #8dcea8;
+      color: #14532d;
+    }
+    body.compare-mode .pane-bar { display: flex; }
+    body.compare-mode .pane {
+      border: 1px solid var(--line); border-radius: 12px; padding: 4px 4px 0; background: #fff;
+    }
+    body:not(.compare-mode) .pane[data-pane="right"] { display: none; }
+    body.compare-mode .mag-note { display: none; }
+    body.table-mode .split { visibility: hidden; }
+    #compareBtn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    @media (max-width: 1100px) {
+      .top-title { display: none; }
+    }
+    @media (max-width: 700px) {
+      .full { display: none; }
+      .short { display: inline; }
+      .step-no { display: none; }
+      .type-btn, .hide-btn { padding: 0 6px; font-size: 14px; }
+      .lesson-slot { height: 176px; }
+      .reminder { max-width: 132px; font-size: 14px; }
+      .compare-note { font-size: 16px; }
+    }
+  </style>
+  <style>
+    :root { --bar:34px; }
+    .topbar { flex-wrap:nowrap; gap:3px; overflow-x:auto; scrollbar-width:none; padding-inline:4px; z-index:55; }
+    .topbar>* { flex-shrink:0 }
+    .topbar button,.pane-btn,.table-tools button { min-height:28px;height:28px;padding:0 7px;font-size:13px;border-radius:5px; }
+    .step-no {display:inline;min-width:0;font-size:12px;}
+    .page {padding:3px;} .pair-inner {padding:4px 6px;border-radius:8px;}
+    .lesson-slot,body.table-mode .lesson-slot {height:auto;min-height:25px;max-height:18dvh;overflow:auto;}
+    .lesson,.desc {font-size:clamp(14px,min(2.3vw,3.6dvh),26px);line-height:1.25;}
+    .desc {display:block;min-height:0;height:auto;max-height:15dvh;overflow:auto;}
+    .cell-frame {margin-right:0;} .stag {font-size:clamp(9px,1.2vw,13px);}
+    .lesson-footer {display:flex;align-items:center;gap:6px;min-width:0;} .lesson-footer .desc {flex:1;}
+    .teach-dock {position:relative;inset:auto;transform:none;margin-left:auto;flex-direction:row;padding:0;border:0;border-radius:4px;gap:2px;}
+    .dbtn,.box-zoom {width:28px;height:28px;} .dbtn svg{width:17px;height:17px;}
+    .dcolors:not(.hidden){position:absolute;bottom:100%;right:0;display:flex;background:white;border:1px solid var(--line);padding:4px;border-radius:5px;}
+    .mag-note,.reminder {font-size:clamp(10px,1.2vw,14px);max-width:none;}
+    .mag-note {left:2px;bottom:0;right:auto;max-width:90%;padding:1px 3px;}
+    .reminder {top:0;right:0;padding:1px 4px;}
+    @media(max-width:550px){.top-title{display:none;} .topbar button{padding:0 4px;font-size:12px;} .types{gap:2px;}
+      .pane-btn{min-width:0;padding:0 2px;font-size:11px;} .compare-note{font-size:12px;} .table-body{overflow:auto;}
+      .box-zoom{width:25px;height:25px;font-size:18px;}
+    }
+    @media(max-height:480px) and (min-aspect-ratio:17/10){
+      body:not(.table-mode):not(.compare-mode) .pair-inner{display:grid;grid-template-columns:minmax(125px,24%) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:5px;}
+      body:not(.table-mode):not(.compare-mode) .cell-frame{grid-column:2;grid-row:1/3;}
+      body:not(.table-mode):not(.compare-mode) .lesson-footer{grid-column:1;flex-wrap:wrap;align-content:start;}
+      .lesson-footer .desc{flex-basis:100%;max-height:30dvh;}
+      .lesson-slot{max-height:35dvh;} .lesson-row{align-items:end;}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button type="button" class="nav-btn" id="back">Back</button>
+    <button type="button" class="nav-btn" id="next">Next</button>
+    <span class="step-no" id="stepNo">1 / 13</span>
+    <div class="types" role="tablist" aria-label="Cell type">
+      <button type="button" class="type-btn active" role="tab" data-cell-btn="plant" aria-selected="true">Plant</button>
+      <button type="button" class="type-btn" role="tab" data-cell-btn="animal" aria-selected="false">Animal</button>
+      <button type="button" class="type-btn" role="tab" data-cell-btn="prokaryotic" aria-selected="false"><span class="full">Prokaryotic</span><span class="short">Prok.</span></button>
+      <button type="button" class="type-btn" id="compareBtn" aria-pressed="false">Compare</button>
+    </div>
+    <button type="button" class="hide-btn" id="hideBtn" aria-expanded="true" aria-controls="desc">Hide</button>
+    <button type="button" class="hide-btn table-btn" id="tableBtn" aria-pressed="false">Table</button>
+    <span class="top-title">Cell structure</span>
+  </header>
+
+  <main class="page">
+    <div class="pair" id="pair">
+      <div class="pair-inner" id="pairInner">
+        <div class="lesson-row">
+          <div class="lesson-slot">
+            <p id="lesson" class="lesson" aria-live="polite"></p>
+            <p id="answer" class="answer" hidden></p>
+          </div>
+        </div>
+        <div class="cell-frame" id="cellFrame">
+          <div id="tablePanel" class="table-panel">
+            <div class="table-tools" id="tableTools"></div>
+            <div class="table-body" id="tableBody"></div>
+          </div>
+          <button type="button" class="box-zoom" id="zoomBtn" aria-pressed="false" aria-label="Zoom lesson">+</button>
+          <div class="split" id="split">
+            <div class="pane" data-pane="left">
+            <div class="pane-bar">
+              <button type="button" class="pane-btn" data-pick="plant">Plant</button>
+              <button type="button" class="pane-btn" data-pick="animal">Animal</button>
+              <button type="button" class="pane-btn" data-pick="prokaryotic"><span class="full">Prokaryotic</span><span class="short">Prok.</span></button>
+            </div>
+              <p class="compare-note"></p>
+              <div class="pane-frame" id="leftFrame">
+                <p id="reminder" class="reminder"></p>
+                <p class="mag-note">Magnified view. ER and ribosomes are observed under TEM. They cannot be shown under a light microscope.</p>
+                <div class="label-layer" aria-hidden="true"></div>
+          <svg class="cell" data-cell="plant" data-photos="1" data-full="140 30 1000 820" viewBox="140 30 1000 820" role="img" aria-label="Plant cell">
+            <g class="part" data-part="cytoplasm"><title>Cytoplasm</title>
+              <image class="shape" href="preview/plant-cytoplasm.png?v=10" x="0" y="0" width="1152" height="864"/>
+            </g>
+            <g class="part" data-part="vacuole"><title>Vacuole</title>
+              <image class="shape" href="preview/plant-vacuole.png" x="476" y="165" width="620" height="620"/>
+            </g>
+            <g class="part" data-part="chloroplast"><title>Chloroplast</title>
+              <g transform="rotate(-4 500 158)"><image class="shape" href="preview/plant-chloroplast.png" x="408" y="72" width="180" height="180"/></g>
+              <g transform="rotate(8 720 150)"><image class="shape" href="preview/plant-chloroplast.png" x="631" y="67" width="175" height="175"/></g>
+              <g transform="rotate(-8 500 705)"><image class="shape" href="preview/plant-chloroplast.png" x="416" y="627" width="165" height="165"/></g>
+              <g transform="rotate(6 660 708)"><image class="shape" href="preview/plant-chloroplast.png" x="576" y="630" width="165" height="165"/></g>
+            </g>
+            <g class="part" data-part="mito"><title>Mitochondria</title>
+              <g transform="rotate(-15 540 250)"><image class="shape" href="preview/plant-mitochondrion.png" x="494" y="207" width="92" height="92"/></g>
+              <g transform="rotate(12 630 500)"><image class="shape" href="preview/plant-mitochondrion.png" x="586" y="459" width="88" height="88"/></g>
+            </g>
+            <g class="part" data-part="ser"><title>Smooth ER</title>
+              <image class="shape" href="preview/plant-smooth-er.png" x="196" y="246" width="407" height="430"/>
+            </g>
+            <g class="part" data-part="rer"><title>Rough ER</title>
+              <image class="shape" href="preview/plant-rough-er.png" x="196" y="246" width="407" height="430"/>
+            </g>
+            <g class="part" data-part="ribosome"><title>Ribosomes</title>
+              <image class="shape" href="preview/plant-ribosomes.png?v=19" x="0" y="0" width="1152" height="864"/>
+            </g>
+            <g class="part" data-part="nucleus"><title>Nucleus</title>
+              <image class="shape" href="preview/plant-nucleus.png" x="189" y="249" width="360" height="360"/>
+            </g>
+            <g class="part" data-part="nucleolus"><title>Nucleolus</title>
+              <image class="shape" href="preview/plant-nucleolus.png" x="323" y="338" width="150" height="150"/>
+            </g>
+            <g class="part" data-part="membrane"><title>Cell membrane</title>
+              <image class="shape" href="preview/plant-cell-membrane.png?v=10" x="0" y="0" width="1152" height="864"/>
+            </g>
+            <g class="part" data-part="wall"><title>Cell wall</title>
+              <image class="shape" href="preview/plant-cell-wall.png" x="0" y="0" width="1152" height="864"/>
+            </g>
+          </svg>
+
+          <svg class="cell is-hidden" data-cell="animal" data-photos="1" data-full="40 20 1120 760" viewBox="40 20 1120 760" role="img" aria-label="Animal cell">
+            <g class="part" data-part="cytoplasm"><title>Cytoplasm</title>
+              <image class="shape" href="preview/animal-cytoplasm.png?v=11" x="0" y="0" width="1200" height="800"/>
+            </g>
+            <g class="part" data-part="ribosome"><title>Ribosomes</title>
+              <image class="shape" href="preview/animal-ribosomes.png?v=11" x="339.6" y="153.4" width="90" height="70"/>
+              <image class="shape" href="preview/animal-ribosomes.png?v=11" x="771.9" y="144.8" width="86" height="66.9"/>
+              <image class="shape" href="preview/animal-ribosomes.png?v=11" x="715.2" y="612" width="80" height="62.2"/>
+            </g>
+            <g class="part" data-part="vacuole"><title>Vacuole</title>
+              <image class="shape" href="preview/animal-vacuole.png?v=11" x="207.4" y="377.6" width="46" height="45.5"/>
+              <image class="shape" href="preview/animal-vacuole.png?v=11" x="959.4" y="379.6" width="42" height="41.5"/>
+              <image class="shape" href="preview/animal-vacuole.png?v=11" x="582.4" y="638.6" width="44" height="43.5"/>
+            </g>
+            <g class="part" data-part="mito"><title>Mitochondria</title>
+              <g transform="rotate(18 310 225)"><image class="shape" href="preview/animal-mitochondrion.png?v=11" x="229.4" y="189.9" width="160" height="73.5"/></g>
+              <g transform="rotate(-16 910 240)"><image class="shape" href="preview/animal-mitochondrion.png?v=11" x="832.4" y="206.2" width="154" height="70.7"/></g>
+              <g transform="rotate(-12 275 575)"><image class="shape" href="preview/animal-mitochondrion.png?v=11" x="199.4" y="542.1" width="150" height="68.9"/></g>
+              <g transform="rotate(10 940 555)"><image class="shape" href="preview/animal-mitochondrion.png?v=11" x="864.4" y="522.1" width="150" height="68.9"/></g>
+            </g>
+            <g class="part" data-part="ser"><title>Smooth ER</title>
+              <image class="shape" href="preview/animal-smooth-er.png?v=11" x="340.7" y="165.9" width="516.7" height="539.4"/>
+            </g>
+            <g class="part" data-part="rer"><title>Rough ER</title>
+              <image class="shape" href="preview/animal-rough-er.png?v=11" x="340.7" y="165.9" width="516.7" height="539.4"/>
+            </g>
+            <g class="part" data-part="nucleus"><title>Nucleus</title>
+              <image class="shape" href="preview/animal-nucleus.png?v=11" x="454.2" y="246.2" width="292" height="293.2"/>
+            </g>
+            <g class="part" data-part="nucleolus"><title>Nucleolus</title>
+              <image class="shape" href="preview/animal-nucleolus.png?v=11" x="569.1" y="361.3" width="62" height="61.8"/>
+            </g>
+            <g class="part" data-part="membrane"><title>Cell membrane</title>
+              <image class="shape" href="preview/animal-cell-membrane.png?v=11" x="0" y="0" width="1200" height="800"/>
+            </g>
+          </svg>
+
+          <svg class="cell is-hidden" data-cell="prokaryotic" data-photos="1" data-full="40 120 1460 520" viewBox="40 120 1460 520" role="img" aria-label="Prokaryotic cell">
+            <g class="part" data-part="cytoplasm"><title>Cytoplasm</title>
+              <image class="shape" href="preview/prok-cytoplasm.png?v=12" x="0" y="0" width="1500" height="760"/>
+            </g>
+            <g class="part" data-part="ribosome"><title>Ribosomes</title>
+              <image class="shape" href="preview/prok-ribosomes.png?v=15" x="0" y="0" width="1500" height="760"/>
+            </g>
+            <g class="part" data-part="dna"><title>DNA</title>
+              <image class="shape" href="preview/prok-dna.png?v=12" x="343" y="233" width="460" height="288"/>
+            </g>
+            <g class="part" data-part="membrane"><title>Cell membrane</title>
+              <image class="shape" href="preview/prok-cell-membrane.png?v=12" x="0" y="0" width="1500" height="760"/>
+            </g>
+            <g class="part" data-part="wall"><title>Cell wall</title>
+              <image class="shape" href="preview/prok-cell-wall.png?v=12" x="0" y="0" width="1500" height="760"/>
+            </g>
+            <g class="part" data-part="capsule"><title>Capsule</title>
+              <image class="shape" href="preview/prok-capsule.png?v=12" x="0" y="0" width="1500" height="760"/>
+            </g>
+            <g class="part" data-part="flagellum"><title>Flagellum</title>
+              <image class="shape" href="preview/prok-flagellum.png?v=12" x="1054" y="330" width="420" height="84"/>
+            </g>
+          </svg>
+              </div>
+            </div>
+            <div class="pane" data-pane="right">
+            <div class="pane-bar">
+              <button type="button" class="pane-btn" data-pick="plant">Plant</button>
+              <button type="button" class="pane-btn" data-pick="animal">Animal</button>
+              <button type="button" class="pane-btn" data-pick="prokaryotic"><span class="full">Prokaryotic</span><span class="short">Prok.</span></button>
+            </div>
+              <p class="compare-note"></p>
+              <div class="pane-frame" id="rightFrame">
+                <p class="reminder"></p>
+                <p class="mag-note">Magnified view. ER and ribosomes are observed under TEM. They cannot be shown under a light microscope.</p>
+                <div class="label-layer" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lesson-footer"><p id="desc" class="desc" aria-live="polite"></p>  <div class="teach-dock">
+    <button type="button" class="dbtn" id="dkLaser" aria-label="Laser pointer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button type="button" class="dbtn" id="dkPen" aria-label="Pen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    </button>
+    <div class="dcolors hidden" id="dkColors">
+      <button type="button" class="dcolor active" data-c="#e11d48" style="--sc:#e11d48" aria-label="Red"></button>
+      <button type="button" class="dcolor" data-c="#2563eb" style="--sc:#2563eb" aria-label="Blue"></button>
+      <button type="button" class="dcolor" data-c="#059669" style="--sc:#059669" aria-label="Green"></button>
+      <button type="button" class="dcolor" data-c="#111827" style="--sc:#111827" aria-label="Black"></button>
+      <button type="button" class="dbtn derase" id="dkErase" aria-label="Eraser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l7-7 6 6-4 4H8z"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+      </button>
+    </div>
+    <button type="button" class="dbtn" id="dkClear" aria-label="Clear writing">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 21 6"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>
+    </button>
+  </div>
+
+</div>
+      </div>
+    </div>
+  </main>
+
+  <div id="namePop" class="name-pop" hidden>
+    <strong id="nameEn"></strong>
+    <small id="nameZh"></small>
+  </div>
+
+  <canvas id="penCanvas" class="pen-canvas"></canvas>
+  <div id="laserDot" class="laser-dot hidden"></div>
+  <script>
+    const PARTS = {
+      wall: ["Cell wall", "細胞壁", "#1f7a45"],
+      membrane: ["Cell membrane", "細胞膜", "#1e4b8a"],
+      cytoplasm: ["Cytoplasm", "細胞質", "#3f6212"],
+      vacuole: ["Vacuole", "液泡", "#2b6f99"],
+      nucleus: ["Nucleus", "細胞核", "#6d28d9"],
+      nucleolus: ["Nucleolus", "核仁", "#5b21b6"],
+      nuclearMembrane: ["Nuclear membrane", "核膜", "#6d28d9"],
+      ribosome: ["Ribosomes", "核糖體", "#111827"],
+      rer: ["Rough ER", "粗面內質網", "#9a3412"],
+      ser: ["Smooth ER", "滑面內質網", "#0f766e"],
+      mito: ["Mitochondria", "粒線體", "#c2410c"],
+      chloroplast: ["Chloroplast", "葉綠體", "#1d6b32"],
+      dna: ["DNA", "遺傳物質", "#6d28d9"],
+      capsule: ["Capsule", "莢膜", "#2b7f9e"],
+      flagellum: ["Flagellum", "鞭毛", "#3d8c3a"]
+    };
+
+    const membrane = {
+      id: "membrane",
+      lesson: "The cell membrane is differentially permeable.",
+      highlight: "differentially permeable",
+      kind: "property",
+      desc: "Phospholipid bilayer and proteins. Controls movement in and out."
+    };
+    const cytoplasm = {
+      id: "cytoplasm",
+      lesson: "The cytoplasm is the site for reactions.",
+      highlight: "reactions",
+      kind: "process",
+      desc: "Jelly-like. Water and dissolved substances."
+    };
+    const nucleus = {
+      id: "nucleus",
+      lesson: "The nucleus contains DNA.",
+      highlight: "DNA",
+      kind: "genetic",
+      desc: "Controls activities of the cell."
+    };
+    const nucleolus = {
+      id: "nucleolus",
+      lesson: "The nucleolus makes ribosomes.",
+      highlight: "ribosomes",
+      kind: "process",
+      desc: "Makes ribosomes."
+    };
+    const ribosomeBound = {
+      id: "ribosome",
+      lesson: "Ribosomes carry out protein synthesis.",
+      highlight: "protein synthesis",
+      kind: "process",
+      desc: "Some are free. Some are bound to rough ER. Observed under TEM, not a light microscope."
+    };
+    const rer = {
+      id: "rer",
+      lesson: "Rough ER synthesises and transports protein.",
+      highlight: "protein",
+      kind: "process",
+      desc: "Protein synthesis and transport. Observed under TEM, not a light microscope."
+    };
+    const ser = {
+      id: "ser",
+      lesson: "Smooth ER synthesises and transports lipid.",
+      highlight: "lipid",
+      kind: "process",
+      desc: "Lipid synthesis and transport. Observed under TEM, not a light microscope."
+    };
+    const mito = {
+      id: "mito",
+      lesson: "Mitochondria are highly folded for aerobic respiration.",
+      highlight: "highly folded",
+      kind: "property",
+      desc: "Double membrane. Finger-like projections. Needs oxygen for energy."
+    };
+
+    const CELLS = {
+      plant: {
+        reminder: "Green parts have chloroplasts.",
+        answerText: "Cell wall and chloroplast are present.",
+        answerMark: "present",
+        answerKind: "property",
+        steps: [
+          { lesson: "A plant cell has a regular shape.", highlight: "regular", kind: "property", desc: "Larger than an animal cell." },
+          { id: "wall", lesson: "The cell wall is made of cellulose.", highlight: "cellulose", kind: "material", desc: "Fully permeable. Support and protection." },
+          membrane,
+          cytoplasm,
+          { id: "vacuole", lesson: "The vacuole is large and central.", highlight: "large and central", kind: "property", desc: "Filled with water and dissolved substances." },
+          { ...nucleus, desc: "Double nuclear membrane. Controls the cell." },
+          nucleolus,
+          { id: "ribosome", lesson: "Ribosomes carry out protein synthesis.", highlight: "protein synthesis", kind: "process", desc: "For protein synthesis. Observed under TEM, not a light microscope." },
+          rer, ser, mito,
+          { id: "chloroplast", lesson: "Chloroplasts contain chlorophyll for photosynthesis.", highlight: "chlorophyll", kind: "material", desc: "Double membrane. Photosynthesis makes glucose. Green parts have chlorophyll." },
+          { answer: true, desc: "The shape is regular." }
+        ]
+      },
+      animal: {
+        reminder: "No cell wall, except fungi.",
+        answerText: "Cell wall and chloroplast are absent.",
+        answerMark: "absent",
+        answerKind: "property",
+        steps: [
+          { lesson: "An animal cell has an irregular shape.", highlight: "irregular", kind: "property", desc: "Smaller than a plant cell." },
+          membrane,
+          cytoplasm,
+          { id: "vacuole", lesson: "Vacuoles in animal cells are small.", highlight: "small", kind: "property", desc: "Filled with water and dissolved substances." },
+          { ...nucleus, desc: "Double nuclear membrane. Controls the cell." },
+          nucleolus,
+          ribosomeBound, rer, ser, mito,
+          { answer: true, desc: "The shape is irregular." }
+        ]
+      },
+      prokaryotic: {
+        reminder: "Unicellular only.",
+        answerText: "No true nucleus.",
+        answerMark: "No true nucleus",
+        answerKind: "missing",
+        steps: [
+          { lesson: "A prokaryotic cell is very small.", highlight: "very small", kind: "property", desc: "Simpler structure. Unicellular only." },
+          { id: "capsule", lesson: "Some bacteria have a capsule.", highlight: "capsule", kind: "property", desc: "Outer layer. Extra protection." },
+          { id: "wall", lesson: "Some prokaryotes have a cell wall.", highlight: "Some", kind: "property", desc: "Present in some prokaryotes, such as bacteria." },
+          membrane,
+          { ...cytoplasm, desc: "Jelly-like. DNA lies free here." },
+          { id: "dna", lesson: "There is no true nucleus.", highlight: "no true nucleus", kind: "missing", desc: "DNA lies free in the cytoplasm." },
+          { id: "ribosome", lesson: "Ribosomes are free in the cytoplasm.", highlight: "free", kind: "property", desc: "For protein synthesis. Observed under TEM, not a light microscope." },
+          { id: "flagellum", lesson: "Some bacteria have a flagellum.", highlight: "flagellum", kind: "property", desc: "A whip-like tail for movement." },
+          { answer: true, desc: "No membrane-bound organelles." }
+        ]
+      }
+    };
+
+    const ORGANS = [
+      { id: "membrane", name: "Cell membrane 細胞膜", animal: "✓", plant: "✓", membrane: "Single", detail: "Made of phospholipid bilayer and proteins. Differentially permeable. Controls substances movement in and out of cells." },
+      { id: "wall", name: "Cell wall 細胞壁", animal: "✗", plant: "✓", membrane: "N/A", detail: "Made of cellulose (a carbohydrate). Fully permeable. Structural support and protection.", plantOnly: true },
+      { id: "cytoplasm", name: "Cytoplasm 細胞質", animal: "✓", plant: "✓", membrane: "N/A", detail: "Jelly-like. made of water and dissolved substances (e.g. protein). Site for reactions." },
+      { id: "vacuole", name: "Vacuole 液泡", animal: "✓", plant: "✓ Large central", membrane: "Single", detail: "Filled with water and dissolved substance (e.g. minerals).", plantOnly: true },
+      { id: "nucleus", name: "Nucleus 細胞核", animal: "✓", plant: "✓", membrane: "Double nuclear membrane", detail: "Contain DNA (genetic material). Control activities of cell (control protein synthesis). Nucleolus: make ribosomes." },
+      { id: "ribosome", name: "Ribosomes 核糖體", animal: "✓", plant: "✓", membrane: "N/A", detail: "For protein synthesis.", tem: true },
+      { id: "rer", name: "Rough ER 粗面內質網", animal: "✓", plant: "✓", membrane: "Single", detail: "Protein synthesis and transport.", tem: true },
+      { id: "ser", name: "Smooth ER 滑面內質網", animal: "✓", plant: "✓", membrane: "Single", detail: "Lipid synthesis and transport.", tem: true },
+      { id: "mito", name: "Mitochondria 粒線體", animal: "✓", plant: "✓", membrane: "Double", detail: "Aerobic respiration (needs oxygen) for energy. Highly folded, with finger-like projections.", marks: [{ word: "highly folded", kind: "property" }, { word: "finger-like projections", kind: "property" }] },
+      { id: "chloroplast", name: "Chloroplast 葉綠體", animal: "✗", plant: "✓", membrane: "Double", detail: "Photosynthesis for food (glucose), store starch granules. Contain chlorophyll (green pigment) that absorbs light. Green = have chloroplast, non-green = no (e.g. onion).", plantOnly: true, marks: [{ word: "chlorophyll", kind: "material" }] }
+    ];
+    const MEMBRANE_GROUPS = [
+      { title: "No membrane (N/A)", ids: ["wall", "cytoplasm", "ribosome"] },
+      { title: "Single membrane", ids: ["membrane", "vacuole", "rer", "ser"] },
+      { title: "Double membrane", ids: ["nucleus", "mito", "chloroplast"] }
+    ];
+    const PROK_ROWS = [
+      { feature: "Nucleus 細胞核", prok: "No true nucleus. DNA lying free in cytoplasm.", animal: "With true nucleus. DNA bounded by a nuclear membrane.", plant: "With true nucleus. DNA bounded by a nuclear membrane.", key: true, marks: [{ word: "No true nucleus", kind: "missing" }, { word: "true nucleus", kind: "genetic" }, { word: "lying free", kind: "missing" }, { word: "nuclear membrane", kind: "genetic" }] },
+      { feature: "Membrane-bound organelles 膜性胞器", prok: "✗", animal: "✓ (e.g. ER, vacuole, mitochondria, chloroplast)", plant: "✓ (e.g. ER, vacuole, mitochondria, chloroplast)", key: true, marks: [{ word: "membrane-bound", kind: "property" }] },
+      { feature: "Examples", prok: "Bacteria", animal: "Mushroom, human", plant: "Grass", marks: [{ word: "Bacteria", kind: "property" }] },
+      { feature: "No. of cells", prok: "Unicellular only", animal: "Unicellular or multicellular", plant: "Unicellular or multicellular", marks: [{ word: "Unicellular only", kind: "property" }, { word: "multicellular", kind: "property" }] },
+      { feature: "Size", prok: "Very small", animal: "smaller", plant: "larger", marks: [{ word: "Very small", kind: "property" }, { word: "smaller", kind: "property" }, { word: "larger", kind: "property" }] },
+      { feature: "Shape", prok: "simpler", animal: "Irregular", plant: "Regular (cell wall)", plantDiff: true, marks: [{ word: "simpler", kind: "property" }, { word: "Irregular", kind: "property" }, { word: "Regular", kind: "property" }] },
+      { feature: "Ribosomes 核糖體", prok: "✓ Free in cytoplasm", animal: "✓ Some free, some bound to rough ER", plant: "✓ Some free, some bound to rough ER", marks: [{ word: "Free", kind: "property" }, { word: "bound to rough ER", kind: "process" }] },
+      { feature: "Cell wall", prok: "Some", animal: "Always absent (except fungi)", plant: "Always present", plantDiff: true, marks: [{ word: "Some", kind: "property" }, { word: "Always absent", kind: "property" }, { word: "Always present", kind: "material" }] },
+      { feature: "Chloroplasts 葉綠體", prok: "✗", animal: "✗", plant: "✓ (green parts)", plantDiff: true, marks: [{ word: "green parts", kind: "material" }] }
+    ];
+    const TABLE_VIEWS = [
+      { id: "boundary", title: "Cell membrane, cell wall, cytoplasm and vacuole", rows: ["membrane", "wall", "cytoplasm", "vacuole"] },
+      { id: "core", title: "Nucleus, ribosomes and both types of ER", rows: ["nucleus", "ribosome", "rer", "ser"] },
+      { id: "ers", title: "Rough ER compared with smooth ER", rows: ["rer", "ser"] },
+      { id: "membranes", title: "No membrane, single membrane, double membrane", grouped: true },
+      { id: "prok", title: "True nucleus and membrane-bound organelles" }
+    ];
+    const ANIMAL_LABELS = {
+      membrane: [820, 95],
+      cytoplasm: [470, 240],
+      vacuole: [230, 400],
+      nucleus: [600, 500],
+      nucleolus: [600, 392],
+      rer: [400, 500],
+      ser: [760, 470],
+      ribosome: [390, 175],
+      mito: [310, 210]
+    };
+    const PROK_LABELS = {
+      capsule: [580, 168],
+      wall: [150, 390],
+      membrane: [1000, 470],
+      cytoplasm: [280, 470],
+      ribosome: [905, 300],
+      dna: [700, 470],
+      flagellum: [1240, 360]
+    };
+    const PLANT_LABELS = {
+      wall: [700, 78],
+      membrane: [980, 250],
+      cytoplasm: [250, 210],
+      vacuole: [830, 430],
+      nucleus: [300, 520],
+      nucleolus: [410, 400],
+      rer: [230, 470],
+      ser: [470, 600],
+      ribosome: [330, 190],
+      mito: [560, 240],
+      chloroplast: [560, 130]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    let cellId = "plant";
+    let leftId = "plant";
+    let rightId = "prokaryotic";
+    let focusPane = "left";
+    let focusSvg = null;
+    let compareMode = false;
+    let compareHold = false;
+    let comparePart = null;
+    let step = 0;
+    let tableMode = false;
+    let tableView = 0;
+    let plantOnly = false;
+    let focusKey = "";
+    let hoverEl = null;
+    let touchHold = false;
+    let lastPointer = "mouse";
+    let zoomed = false;
+    let current = { x: 140, y: 30, w: 1000, h: 820 };
+    const bitmaps = new Map();
+    const anims = new WeakMap();
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function compareDiff(partId, a, b) {
+      const pair = new Set([a, b]);
+      if (partId === "vacuole" && pair.has("plant") && pair.has("animal")) {
+        return { text: "Plant vacuole > animal", highlight: "Plant vacuole", kind: "property", scale: true };
+      }
+      if (partId === "wall" && pair.has("plant") && pair.has("prokaryotic")) {
+        return { text: "Plant cell wall: always present. Prokaryotic cell wall: some.", highlight: "always present", kind: "material" };
+      }
+      if (partId === "ribosome" && pair.has("prokaryotic") && (pair.has("plant") || pair.has("animal"))) {
+        return { text: "Prokaryote: free in the cytoplasm. Eukaryote: some bound to rough ER.", highlight: "free", kind: "property" };
+      }
+      if (partId === "cytoplasm" && pair.has("prokaryotic") && (pair.has("plant") || pair.has("animal"))) {
+        return { text: "Prokaryote: DNA lies free in the cytoplasm.", highlight: "lies free", kind: "missing" };
+      }
+      return null;
+    }
+
+    function esc(text) {
+      return text.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+    }
+    function withMark(text, highlight, kind) {
+      if (!highlight) return esc(text);
+      const at = text.indexOf(highlight);
+      if (at < 0) return esc(text);
+      return esc(text.slice(0, at)) + `<em class="hl ${kind}">${esc(highlight)}</em>` + esc(text.slice(at + highlight.length));
+    }
+    function markMany(text, marks) {
+      const used = [];
+      const spans = [];
+      [...(marks || [])].sort((a, b) => b.word.length - a.word.length).forEach(({ word, kind }) => {
+        let from = 0;
+        while (from < text.length) {
+          const at = text.indexOf(word, from);
+          if (at < 0) break;
+          const end = at + word.length;
+          if (!used.some(([a, b]) => at < b && end > a)) {
+            used.push([at, end]);
+            spans.push({ at, end, kind, word });
+          }
+          from = end;
+        }
+      });
+      spans.sort((a, b) => a.at - b.at);
+      let out = "";
+      let i = 0;
+      spans.forEach((span) => {
+        out += esc(text.slice(i, span.at)) + `<em class="hl ${span.kind}">${esc(span.word)}</em>`;
+        i = span.end;
+      });
+      return (out + esc(text.slice(i))).replaceAll("✓", '<span class="tick">✓</span>').replaceAll("✗", '<span class="cross">✗</span>');
+    }
+    function organById(id) {
+      return ORGANS.find((row) => row.id === id);
+    }
+    function organRow(row) {
+      const dim = plantOnly && !row.plantOnly ? " dim" : "";
+      const hit = plantOnly && row.plantOnly ? " plant-hit" : "";
+      const plantMarks = row.plantOnly ? [{ word: "Large central", kind: "property" }, { word: "chlorophyll", kind: "material" }] : [];
+      return `<tr class="${dim}${hit}"><td>${esc(row.name)}</td><td>${markMany(row.animal)}</td><td>${markMany(row.plant, plantMarks)}</td><td>${esc(row.membrane)}</td><td>${markMany(row.detail, row.marks)}</td></tr>`;
+    }
+    function organTable(rows) {
+      return `<table class="cmp"><thead><tr><th>Organelle</th><th>Animal</th><th>Plant</th><th>Membrane</th><th>Details</th></tr></thead><tbody>${rows.map(organRow).join("")}</tbody></table>`;
+    }
+    function renderTable() {
+      const view = TABLE_VIEWS[tableView];
+      document.querySelectorAll("[data-cell-btn]").forEach((btn) => {
+        const on = btn.dataset.cellBtn === cellId;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $("tableBtn").classList.add("active");
+      $("tableBtn").setAttribute("aria-pressed", "true");
+      $("stepNo").textContent = `${tableView + 1} / ${TABLE_VIEWS.length}`;
+      $("back").disabled = tableView === 0;
+      $("next").disabled = tableView === TABLE_VIEWS.length - 1;
+      $("answer").hidden = true;
+      $("lesson").hidden = false;
+      $("lesson").innerHTML = withMark(view.title, view.id === "prok" ? "True nucleus" : "", "genetic");
+      $("reminder").textContent = "";
+      $("desc").textContent = plantOnly
+        ? "Plant cells have a cell wall, a large central vacuole and chloroplasts. Animal cells do not."
+        : view.id === "ers"
+          ? "Rough ER: protein. Smooth ER: lipid. Same network. Observed under TEM, not a light microscope."
+          : "ER and ribosomes are observed under TEM. They cannot be shown under a light microscope.";
+      const tools = TABLE_VIEWS.map((item, index) => `<button type="button" class="view-btn${index === tableView ? " active" : ""}" data-table-view="${index}">${index + 1}</button>`).join("");
+      $("tableTools").innerHTML = `${tools}<button type="button" class="plant-only-btn${plantOnly ? " active" : ""}" id="plantOnlyBtn">Plant only</button>`;
+      $("plantOnlyBtn").addEventListener("click", () => {
+        plantOnly = !plantOnly;
+        renderTable();
+      });
+      $("tableTools").querySelectorAll("[data-table-view]").forEach((btn) => {
+        btn.addEventListener("click", () => go(Number(btn.dataset.tableView)));
+      });
+      let html = "";
+      if (view.id === "prok") {
+        html = `<table class="cmp"><thead><tr><th>Feature</th><th>Prokaryotes</th><th>Eukaryotes: animal</th><th>Eukaryotes: plant</th></tr></thead><tbody>${PROK_ROWS.map((row) => {
+          const hit = plantOnly && row.plantDiff;
+          const cls = `${row.key ? "key-row" : ""}${hit ? " plant-hit" : ""}`;
+          return `<tr class="${cls}"><td>${esc(row.feature)}</td><td>${markMany(row.prok, row.marks)}</td><td>${markMany(row.animal, row.marks)}</td><td>${markMany(row.plant, row.marks)}</td></tr>`;
+        }).join("")}</tbody></table>`;
+      } else if (view.grouped) {
+        html = MEMBRANE_GROUPS.map((group) => `<p class="section-h">${esc(group.title)}</p>${organTable(group.ids.map(organById))}`).join("");
+      } else {
+        html = organTable(view.rows.map(organById));
+      }
+      $("tableBody").innerHTML = html;
+      document.querySelectorAll(".label-layer").forEach((el) => { el.innerHTML = ""; });
+      requestAnimationFrame(fitTable);
+    }
+    function fitTable() {
+      const el = $("tableBody");
+      if (!tableMode || !el) return;
+      let size = 26;
+      el.style.fontSize = `${size}px`;
+      while (el.scrollHeight > el.clientHeight + 1 && size > 13) {
+        size -= 1;
+        el.style.fontSize = `${size}px`;
+      }
+    }
+    function anchorsFor(kind) {
+      if (kind === "plant") return PLANT_LABELS;
+      if (kind === "animal") return ANIMAL_LABELS;
+      if (kind === "prokaryotic") return PROK_LABELS;
+      return null;
+    }
+    function placeLabels() {
+      if (tableMode) return;
+      document.querySelectorAll(".pane").forEach((pane) => {
+        if (!compareMode && pane.dataset.pane === "right") return;
+        const layer = pane.querySelector(".label-layer");
+        const frameEl = pane.querySelector(".pane-frame");
+        const kind = compareMode ? (pane.dataset.pane === "right" ? rightId : leftId) : cellId;
+        const svg = pane.querySelector(`svg.cell[data-cell="${kind}"]`);
+        const ctm = svg && svg.getScreenCTM();
+        if (!layer || !frameEl || !svg || !ctm) return;
+        const frame = frameEl.getBoundingClientRect();
+        const focusing = svg.classList.contains("focusing");
+        const anchors = anchorsFor(kind);
+        layer.innerHTML = [...svg.querySelectorAll(".part")].map((part) => {
+          const id = part.dataset.part;
+          const name = PARTS[id] ? PARTS[id][0] : id;
+          let left;
+          let top;
+          if (anchors && anchors[id]) {
+            const point = svg.createSVGPoint();
+            point.x = anchors[id][0];
+            point.y = anchors[id][1];
+            const screen = point.matrixTransform(ctm);
+            left = screen.x - frame.left;
+            top = screen.y - frame.top;
+          } else {
+            const shape = part.querySelector(".shape") || part;
+            const rect = shape.getBoundingClientRect();
+            left = rect.left + rect.width / 2 - frame.left;
+            top = rect.top + rect.height / 2 - frame.top;
+          }
+          const dim = focusing && !part.classList.contains("is-on") ? " dim" : "";
+          const only = comparePart === id && hasPart(pane.dataset.pane, id) && !hasPart(pane.dataset.pane === "right" ? "left" : "right", id) ? " only" : "";
+          return `<span class="stag${dim}${only}" style="left:${left}px;top:${top}px">${esc(name)}</span>`;
+        }).join("");
+      });
+    }
+    function svgIn(pane, id) {
+      return document.querySelector(`.pane[data-pane="${pane}"] svg.cell[data-cell="${id}"]`);
+    }
+    function paneCell(pane) {
+      return pane === "right" ? rightId : leftId;
+    }
+    function hasPart(pane, partId) {
+      const svg = svgIn(pane, paneCell(pane));
+      return Boolean(partId && svg?.querySelector(`[data-part="${partId}"]`));
+    }
+    function activeSvg() {
+      const pane = compareMode ? focusPane : "left";
+      const id = compareMode ? (pane === "right" ? rightId : leftId) : cellId;
+      return svgIn(pane, id);
+    }
+    function fullOf(svg) {
+      const parts = (svg?.dataset.full || "0 0 1000 640").split(/\s+/).map(Number);
+      return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
+    }
+    function partEl(id, svg) {
+      return id ? (svg || activeSvg()).querySelector(`[data-part="${id}"]`) : null;
+    }
+    function bitmapFor(href) {
+      if (!href) return { ready: false };
+      let entry = bitmaps.get(href);
+      if (entry) return entry;
+      entry = { ready: false, data: null, w: 0, h: 0 };
+      bitmaps.set(href, entry);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+        try {
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          entry.data = pixels.data;
+          entry.w = canvas.width;
+          entry.h = canvas.height;
+          entry.ready = true;
+        } catch (err) {
+          entry.ready = false;
+        }
+      };
+      img.src = href;
+      return entry;
+    }
+    function imageOpaque(image, clientX, clientY) {
+      const svg = image.ownerSVGElement;
+      const ctm = image.getScreenCTM();
+      if (!svg || !ctm) return false;
+      const point = svg.createSVGPoint();
+      point.x = clientX;
+      point.y = clientY;
+      const local = point.matrixTransform(ctm.inverse());
+      const x = image.x.baseVal.value;
+      const y = image.y.baseVal.value;
+      const w = image.width.baseVal.value;
+      const h = image.height.baseVal.value;
+      if (w <= 0 || h <= 0) return false;
+      const u = (local.x - x) / w;
+      const v = (local.y - y) / h;
+      if (u < 0 || v < 0 || u > 1 || v > 1) return false;
+      const bmp = bitmapFor(image.getAttribute("href"));
+      if (!bmp.ready) return w < fullOf(svg).w * 0.75;
+      const px = Math.min(bmp.w - 1, Math.max(0, Math.floor(u * bmp.w)));
+      const py = Math.min(bmp.h - 1, Math.max(0, Math.floor(v * bmp.h)));
+      return bmp.data[(py * bmp.w + px) * 4 + 3] > 20;
+    }
+    function photoPartAt(svg, clientX, clientY) {
+      const parts = [...svg.querySelectorAll(".part")].reverse();
+      for (const part of parts) {
+        const images = [...part.querySelectorAll("image")];
+        for (const image of images) {
+          if (imageOpaque(image, clientX, clientY)) return part;
+        }
+      }
+      return null;
+    }
+    function partAt(svg, event) {
+      if (svg.dataset.photos === "1") return photoPartAt(svg, event.clientX, event.clientY);
+      const part = event.target.closest?.("[data-part]");
+      return part && svg.contains(part) ? part : null;
+    }
+    function clampBox(box, svg) {
+      const full = fullOf(svg || activeSvg());
+      let { x, y, w, h } = box;
+      if (w >= full.w || h >= full.h) return { ...full };
+      return { x, y, w, h };
+    }
+    function userBox(el) {
+      const svg = el.ownerSVGElement;
+      const rect = el.getBoundingClientRect();
+      const point = svg.createSVGPoint();
+      const matrix = svg.getScreenCTM().inverse();
+      const corners = [[rect.left, rect.top], [rect.right, rect.top], [rect.right, rect.bottom], [rect.left, rect.bottom]]
+        .map(([x, y]) => {
+          point.x = x;
+          point.y = y;
+          return point.matrixTransform(matrix);
+        });
+      const xs = corners.map((p) => p.x);
+      const ys = corners.map((p) => p.y);
+      const x = Math.min(...xs);
+      const y = Math.min(...ys);
+      return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+    }
+    function unionBoxes(boxes) {
+      const x = Math.min(...boxes.map((b) => b.x));
+      const y = Math.min(...boxes.map((b) => b.y));
+      const r = Math.max(...boxes.map((b) => b.x + b.w));
+      const btm = Math.max(...boxes.map((b) => b.y + b.h));
+      return { x, y, w: r - x, h: btm - y };
+    }
+    function frameBox(box, svg) {
+      const frame = (svg?.closest?.(".pane-frame") || $("cellFrame")).getBoundingClientRect();
+      const aspect = Math.max(0.45, frame.width / Math.max(frame.height, 1));
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      let h = Math.max(box.h * 1.55, 210);
+      let w = h * aspect;
+      if (w < box.w * 1.55) {
+        w = Math.max(box.w * 1.55, 280);
+        h = w / aspect;
+      }
+      return { x: cx - w / 2, y: cy - h / 2, w, h };
+    }
+    function nearestShape(shapes, clientX, clientY) {
+      let best = shapes[0];
+      let bestD = Infinity;
+      shapes.forEach((shape) => {
+        const rect = shape.getBoundingClientRect();
+        const dx = rect.x + rect.width / 2 - clientX;
+        const dy = rect.y + rect.height / 2 - clientY;
+        const dist = dx * dx + dy * dy;
+        if (dist < bestD) {
+          bestD = dist;
+          best = shape;
+        }
+      });
+      return best;
+    }
+    function focusBox(part, clientX, clientY) {
+      const shapes = [...part.querySelectorAll(".shape")];
+      const full = fullOf(part.ownerSVGElement);
+      const svg = part.ownerSVGElement;
+      if (!shapes.length) return frameBox(userBox(part), svg);
+      const boxes = shapes.map(userBox);
+      const all = unionBoxes(boxes);
+      if (shapes.length === 1 && (all.w > full.w * 0.85 || all.h > full.h * 0.85)) return { ...full };
+      if (all.w < full.w * 0.62 && all.h < full.h * 0.62) return frameBox(all, svg);
+      const primary = clientX == null ? shapes[0] : nearestShape(shapes, clientX, clientY);
+      const home = userBox(primary);
+      const hx = home.x + home.w / 2;
+      const hy = home.y + home.h / 2;
+      const near = boxes.filter((box) => Math.hypot(box.x + box.w / 2 - hx, box.y + box.h / 2 - hy) < 220);
+      return frameBox(unionBoxes(near.length ? near : [home]), svg);
+    }
+    const views = new WeakMap();
+    function viewOf(svg) {
+      if (!views.has(svg)) views.set(svg, { ...fullOf(svg) });
+      return views.get(svg);
+    }
+    function setView(svg, box) {
+      views.set(svg, box);
+      current = box;
+      svg.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
+      if (hoverEl) placePop(hoverEl);
+      placeLabels();
+    }
+    function stopAnims() {
+      document.querySelectorAll("svg.cell").forEach((svg) => {
+        const prev = anims.get(svg);
+        if (prev) cancelAnimationFrame(prev);
+      });
+    }
+    function animateTo(svg, target) {
+      const prev = anims.get(svg);
+      if (prev) cancelAnimationFrame(prev);
+      const from = { ...viewOf(svg) };
+      if (reduceMotion) {
+        setView(svg, target);
+        return;
+      }
+      const t0 = performance.now();
+      const tick = (now) => {
+        const k = Math.min(1, (now - t0) / 280);
+        const e = 1 - (1 - k) ** 3;
+        setView(svg, {
+          x: from.x + (target.x - from.x) * e,
+          y: from.y + (target.y - from.y) * e,
+          w: from.w + (target.w - from.w) * e,
+          h: from.h + (target.h - from.h) * e
+        });
+        if (k < 1) anims.set(svg, requestAnimationFrame(tick));
+      };
+      anims.set(svg, requestAnimationFrame(tick));
+    }
+    function focusPair(partId, clientX, clientY, sourceSvg) {
+      const sides = ["left", "right"].map((pane) => {
+        const svg = svgIn(pane, paneCell(pane));
+        return { pane, svg, part: partEl(partId, svg) };
+      });
+      const both = sides.every((side) => side.part);
+      const diff = both ? compareDiff(partId, paneCell("left"), paneCell("right")) : null;
+      sides.forEach((side) => {
+        const on = Boolean(side.part);
+        side.svg.classList.toggle("focusing", on);
+        side.svg.querySelectorAll(".part").forEach((part) => {
+          part.classList.toggle("is-on", on && part.dataset.part === partId);
+        });
+      });
+      if (both && diff?.scale) {
+        const boxes = sides.map((side) => [...side.part.querySelectorAll(".shape")].map(userBox));
+        const biggest = boxes.flat().reduce((best, box) => (box.w * box.h > best.w * best.h ? box : best));
+        const frame = sourceSvg.closest(".pane-frame").getBoundingClientRect();
+        const aspect = Math.max(0.45, frame.width / Math.max(frame.height, 1));
+        let h = biggest.h * 1.28;
+        let w = h * aspect;
+        if (w < biggest.w * 1.28) {
+          w = biggest.w * 1.28;
+          h = w / aspect;
+        }
+        sides.forEach((side, index) => {
+          const all = unionBoxes(boxes[index]);
+          const cx = all.x + all.w / 2;
+          const cy = all.y + all.h / 2;
+          animateTo(side.svg, { x: cx - w / 2, y: cy - h / 2, w, h });
+        });
+        return;
+      }
+      sides.forEach((side) => {
+        if (!side.part) {
+          animateTo(side.svg, { ...fullOf(side.svg) });
+          return;
+        }
+        const here = side.svg === sourceSvg;
+        animateTo(side.svg, focusBox(side.part, here ? clientX : null, here ? clientY : null));
+      });
+    }
+    function applyFocus(id, clientX, clientY, svg) {
+      svg = svg || activeSvg();
+      if (!svg) return;
+      document.querySelectorAll("svg.cell").forEach((other) => {
+        if (other === svg) return;
+        other.classList.remove("focusing");
+        other.querySelectorAll(".is-on").forEach((part) => part.classList.remove("is-on"));
+      });
+      if (compareMode) {
+        const otherPane = focusPane === "right" ? "left" : "right";
+        const other = svgIn(otherPane, paneCell(otherPane));
+        if (other && other !== svg) animateTo(other, { ...fullOf(other) });
+      }
+      svg.classList.toggle("focusing", Boolean(id));
+      svg.querySelectorAll(".part").forEach((part) => {
+        part.classList.toggle("is-on", part.dataset.part === id);
+      });
+      const target = id ? focusBox(partEl(id, svg), clientX, clientY) : { ...fullOf(svg) };
+      const key = `${id || ""}:${Math.round(target.x)}:${Math.round(target.y)}:${Math.round(target.w)}`;
+      if (key === focusKey) return;
+      focusKey = key;
+      animateTo(svg, target);
+    }
+    function fitAnswer() {
+      const el = $("answer");
+      if (el.hidden) return;
+      el.style.fontSize = "56px";
+      const avail = el.clientWidth;
+      const need = el.scrollWidth;
+      if (need > avail && avail > 0) el.style.fontSize = `${56 * (avail - 8) / need}px`;
+    }
+    let pendingFocus = null;
+    function render() {
+      if (tableMode) {
+        renderTable();
+        return;
+      }
+      $("tableBtn").classList.remove("active");
+      $("tableBtn").setAttribute("aria-pressed", "false");
+      paintPickers();
+      paintReminders();
+      if (compareMode && compareHold) {
+        $("answer").hidden = true;
+        $("lesson").hidden = false;
+        $("lesson").textContent = "Compare the two cells.";
+        $("desc").textContent = "Choose one cell on the left and another on the right.";
+        $("stepNo").textContent = "Compare";
+        $("back").disabled = true;
+        $("next").disabled = false;
+        paintCompareNotes();
+        requestAnimationFrame(placeLabels);
+        return;
+      }
+      if (compareMode && comparePart) {
+        const cell = CELLS[cellId];
+        const item = cell.steps[step];
+        const otherPane = focusPane === "right" ? "left" : "right";
+        const diff = hasPart(otherPane, comparePart) ? compareDiff(comparePart, cellId, paneCell(otherPane)) : null;
+        $("answer").hidden = true;
+        $("lesson").hidden = false;
+        $("lesson").innerHTML = diff
+          ? withMark(diff.text, diff.highlight, diff.kind)
+          : withMark(item.lesson, item.highlight, item.kind);
+        $("desc").textContent = item.desc || "";
+        $("stepNo").textContent = `${step + 1} / ${cell.steps.length}`;
+        $("back").disabled = step === 0;
+        $("next").disabled = step === cell.steps.length - 1;
+        paintCompareNotes();
+        const focusAt = pendingFocus;
+        pendingFocus = null;
+        focusPair(comparePart, focusAt?.x, focusAt?.y, focusSvg || activeSvg());
+        requestAnimationFrame(placeLabels);
+        return;
+      }
+      const cell = CELLS[cellId];
+      const item = cell.steps[step];
+      $("stepNo").textContent = `${step + 1} / ${cell.steps.length}`;
+      $("back").disabled = step === 0;
+      $("next").disabled = step === cell.steps.length - 1;
+      if (item.answer) {
+        $("lesson").hidden = true;
+        $("answer").hidden = false;
+        $("answer").innerHTML = withMark(cell.answerText, cell.answerMark, cell.answerKind);
+      } else {
+        $("answer").hidden = true;
+        $("lesson").hidden = false;
+        $("lesson").innerHTML = withMark(item.lesson, item.highlight, item.kind);
+      }
+      $("desc").textContent = item.desc || "";
+      const focusAt = pendingFocus;
+      pendingFocus = null;
+      applyFocus(item.id || null, focusAt?.x, focusAt?.y, compareMode ? focusSvg : null);
+      requestAnimationFrame(() => {
+        fitAnswer();
+        placeLabels();
+      });
+    }
+    function paintCompareNotes() {
+      document.querySelectorAll(".pane-btn.has-only").forEach((btn) => btn.classList.remove("has-only"));
+      document.querySelectorAll(".compare-note").forEach((note) => { note.textContent = ""; });
+      if (!compareMode || !comparePart) return;
+      ["left", "right"].forEach((pane) => {
+        const other = pane === "right" ? "left" : "right";
+        const has = hasPart(pane, comparePart);
+        const otherHas = hasPart(other, comparePart);
+        const paneEl = document.querySelector(`.pane[data-pane="${pane}"]`);
+        if (has && !otherHas) paneEl.querySelector(`.pane-btn[data-pick="${paneCell(pane)}"]`)?.classList.add("has-only");
+        if (!has && otherHas) paneEl.querySelector(".compare-note").textContent = "Does not have the structure.";
+      });
+    }
+    function go(nextStep) {
+      comparePart = null;
+      if (tableMode) {
+        tableView = Math.max(0, Math.min(TABLE_VIEWS.length - 1, nextStep));
+        render();
+        return;
+      }
+      if (compareMode && compareHold) {
+        compareHold = false;
+        focusPane = "left";
+        cellId = leftId;
+        focusSvg = svgIn("left", leftId);
+        step = 0;
+        render();
+        return;
+      }
+      const max = CELLS[cellId].steps.length - 1;
+      step = Math.max(0, Math.min(max, nextStep));
+      render();
+    }
+    function setTable(on) {
+      if (on && compareMode) setCompare(false);
+      tableMode = on;
+      document.body.classList.toggle("table-mode", on);
+      if (on) {
+        tableView = 0;
+        hideName();
+      }
+      render();
+      if (zoomed) requestAnimationFrame(fitZoom);
+    }
+    function showPaneCell(pane, id) {
+      document.querySelectorAll(`.pane[data-pane="${pane}"] svg.cell`).forEach((svg) => {
+        const on = svg.dataset.cell === id;
+        svg.classList.toggle("is-hidden", !on);
+        if (!on) return;
+        const full = fullOf(svg);
+        views.set(svg, { ...full });
+        svg.setAttribute("viewBox", `${full.x} ${full.y} ${full.w} ${full.h}`);
+        svg.classList.remove("focusing");
+        svg.querySelectorAll(".is-on").forEach((part) => part.classList.remove("is-on"));
+      });
+    }
+    function paintPickers() {
+      document.querySelectorAll("[data-cell-btn]").forEach((btn) => {
+        const on = !compareMode && btn.dataset.cellBtn === cellId;
+        btn.classList.toggle("active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll("[data-pick]").forEach((btn) => {
+        const pane = btn.closest(".pane").dataset.pane;
+        const id = pane === "right" ? rightId : leftId;
+        btn.classList.toggle("active", btn.dataset.pick === id);
+      });
+      $("compareBtn").classList.toggle("active", compareMode);
+      $("compareBtn").setAttribute("aria-pressed", compareMode ? "true" : "false");
+    }
+    function paintReminders() {
+      document.querySelectorAll(".pane").forEach((pane) => {
+        const id = compareMode ? (pane.dataset.pane === "right" ? rightId : leftId) : cellId;
+        const el = pane.querySelector(".reminder");
+        if (el && CELLS[id]) el.textContent = CELLS[id].reminder;
+      });
+    }
+    function setPane(pane, id) {
+      comparePart = null;
+      stopAnims();
+      if (pane === "left") leftId = id;
+      else rightId = id;
+      showPaneCell(pane, id);
+      if (pane === focusPane) {
+        cellId = id;
+        focusSvg = svgIn(pane, id);
+        if (!compareHold) {
+          step = 0;
+          focusKey = "";
+          hideName();
+          render();
+          return;
+        }
+      }
+      paintPickers();
+      paintReminders();
+      paintCompareNotes();
+      placeLabels();
+    }
+    function setCompare(on) {
+      if (tableMode) setTable(false);
+      compareMode = on;
+      comparePart = null;
+      document.body.classList.toggle("compare-mode", on);
+      hideName();
+      focusKey = "";
+      stopAnims();
+      if (on) {
+        leftId = cellId;
+        rightId = cellId === "prokaryotic" ? "plant" : "prokaryotic";
+        focusPane = "left";
+        compareHold = true;
+        showPaneCell("left", leftId);
+        showPaneCell("right", rightId);
+        focusSvg = svgIn("left", leftId);
+      } else {
+        compareHold = false;
+        focusPane = "left";
+        focusSvg = null;
+        showPaneCell("left", cellId);
+        step = 0;
+      }
+      render();
+    }
+    function setCell(id) {
+      if (compareMode) {
+        cellId = id;
+        leftId = id;
+        setCompare(false);
+        return;
+      }
+      if (tableMode) setTable(false);
+      if (id === cellId) return;
+      cellId = id;
+      leftId = id;
+      step = 0;
+      focusKey = "";
+      focusSvg = null;
+      comparePart = null;
+      stopAnims();
+      showPaneCell("left", id);
+      current = { ...fullOf(activeSvg()) };
+      hideName();
+      render();
+    }
+    function setDescHidden(hidden) {
+      document.body.classList.toggle("desc-off", hidden);
+      const btn = $("hideBtn");
+      btn.textContent = hidden ? "Show" : "Hide";
+      btn.setAttribute("aria-expanded", hidden ? "false" : "true");
+      if (zoomed) requestAnimationFrame(fitZoom);
+    }
+    function placePop(el) {
+      const pop = $("namePop");
+      if (pop.hidden) return;
+      const rect = el.getBoundingClientRect();
+      const bar = document.querySelector(".topbar").getBoundingClientRect().bottom;
+      const width = pop.offsetWidth;
+      const height = pop.offsetHeight;
+      let left = rect.left + rect.width / 2 - width / 2;
+      let top = rect.top - height - 10;
+      if (top < bar + 6) top = rect.bottom + 10;
+      left = Math.max(8, Math.min(left, window.innerWidth - width - 76));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+    function showName(id, el) {
+      const info = PARTS[id];
+      if (!info) return;
+      const pop = $("namePop");
+      $("nameEn").textContent = info[0];
+      $("nameZh").textContent = info[1];
+      pop.style.setProperty("--pop", info[2]);
+      pop.hidden = false;
+      placePop(el);
+    }
+    function hideName() {
+      $("namePop").hidden = true;
+      hoverEl = null;
+    }
+    function toolsOn() {
+      return document.body.classList.contains("pen-on") || document.body.classList.contains("laser-on");
+    }
+    function bindCell(svg) {
+      svg.addEventListener("pointerdown", (event) => {
+        lastPointer = event.pointerType || "mouse";
+      });
+      svg.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || toolsOn() || svg.classList.contains("is-hidden")) return;
+        const part = partAt(svg, event);
+        if (part === hoverEl) {
+          if (part) placePop(part);
+          return;
+        }
+        hoverEl = part || null;
+        touchHold = false;
+        if (part) showName(part.dataset.part, part);
+        else hideName();
+      });
+      svg.addEventListener("pointerleave", (event) => {
+        if (event.pointerType === "touch") return;
+        if (!touchHold) hideName();
+      });
+      svg.addEventListener("click", (event) => {
+        const part = partAt(svg, event);
+        if (!part || toolsOn()) return;
+        focusPane = svg.closest(".pane")?.dataset.pane || "left";
+        cellId = svg.dataset.cell;
+        if (focusPane === "right") rightId = cellId;
+        else leftId = cellId;
+        focusSvg = svg;
+        compareHold = false;
+        const index = CELLS[cellId].steps.findIndex((item) => item.id === part.dataset.part);
+        if (index < 0) return;
+        pendingFocus = { x: event.clientX, y: event.clientY };
+        setDescHidden(false);
+        if (compareMode) {
+          comparePart = part.dataset.part;
+          step = index;
+          focusKey = "";
+          render();
+        } else {
+          go(index);
+        }
+        if (lastPointer !== "mouse") {
+          touchHold = true;
+          hoverEl = part;
+          showName(part.dataset.part, part);
+        }
+      });
+    }
+    function fitZoom() {
+      const inner = $("pairInner");
+      inner.style.transform = "none";
+      if (!zoomed) return;
+      const parent = $("pair");
+      const needH = inner.offsetHeight;
+      const needW = inner.scrollWidth;
+      const scale = Math.min(1, parent.clientHeight / needH, parent.clientWidth / needW);
+      if (scale < 1) inner.style.transform = `scale(${scale})`;
+    }
+    function setZoom(on) {
+      zoomed = on;
+      document.body.classList.toggle("zoomed", on);
+      $("zoomBtn").setAttribute("aria-pressed", on ? "true" : "false");
+      requestAnimationFrame(fitZoom);
+    }
+
+    document.querySelectorAll("#leftFrame svg.cell").forEach((svg) => {
+      svg.dataset.pane = "left";
+      const copy = svg.cloneNode(true);
+      copy.dataset.pane = "right";
+      copy.classList.add("is-hidden");
+      document.getElementById("rightFrame").appendChild(copy);
+    });
+    document.querySelectorAll("[data-cell-btn]").forEach((btn) => {
+      btn.addEventListener("click", () => setCell(btn.dataset.cellBtn));
+    });
+    document.querySelectorAll("[data-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => setPane(btn.closest(".pane").dataset.pane, btn.dataset.pick));
+    });
+    $("compareBtn").addEventListener("click", () => setCompare(!compareMode));
+    document.querySelectorAll("svg.cell").forEach(bindCell);
+    $("back").addEventListener("click", () => go((tableMode ? tableView : step) - 1));
+    $("next").addEventListener("click", () => go((tableMode ? tableView : step) + 1));
+    $("tableBtn").addEventListener("click", () => setTable(!tableMode));
+    $("hideBtn").addEventListener("click", () => {
+      setDescHidden(!document.body.classList.contains("desc-off"));
+    });
+    $("zoomBtn").addEventListener("click", () => setZoom(!zoomed));
+    document.addEventListener("pointerdown", (event) => {
+      if (!touchHold) return;
+      const svg = event.target.closest?.("svg.cell");
+      const part = svg ? partAt(svg, event) : event.target.closest?.("[data-part]");
+      if (part) return;
+      touchHold = false;
+      hideName();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      if (toolsOn() || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault();
+      go((tableMode ? tableView : step) + (event.key === "ArrowRight" ? 1 : -1));
+    });
+    window.addEventListener("resize", () => {
+      fitAnswer();
+      if (tableMode) fitTable();
+      if (zoomed) fitZoom();
+      if (hoverEl) placePop(hoverEl);
+      placeLabels();
+    });
+
+    document.querySelectorAll("svg.cell[data-photos] image").forEach((image) => {
+      bitmapFor(image.getAttribute("href"));
+    });
+    if (matchMedia("(max-width: 700px)").matches) setDescHidden(true);
+    render();
+
+    (function setupTeachTools() {
+      const canvas = $("penCanvas");
+      const penCtx = canvas.getContext("2d");
+      const laserDot = $("laserDot");
+      const laserCanvas = document.createElement("canvas");
+      laserCanvas.className = "laser-canvas";
+      document.body.appendChild(laserCanvas);
+      const lctx = laserCanvas.getContext("2d");
+      let laserOn = false;
+      let penOn = false;
+      let drawing = false;
+      let erasing = false;
+      let penColor = "#e11d48";
+      let lastPt = null;
+      let laserPts = [];
+      let laserRAF = null;
+      const LASER_LIFE = 1600;
+
+      function fitPen() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas._w === w && canvas._h === h) return;
+        canvas._w = w;
+        canvas._h = h;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`;
+        canvas.style.height = `${h}px`;
+        penCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        penCtx.lineCap = "round";
+        penCtx.lineJoin = "round";
+      }
+      function syncLaserCanvas() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        const cw = Math.round(w * dpr);
+        const ch = Math.round(h * dpr);
+        if (laserCanvas.width === cw && laserCanvas.height === ch) return;
+        laserCanvas.width = cw;
+        laserCanvas.height = ch;
+        laserCanvas.style.width = `${w}px`;
+        laserCanvas.style.height = `${h}px`;
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lctx.lineCap = "round";
+        lctx.lineJoin = "round";
+      }
+      function drawLaserTrail() {
+        syncLaserCanvas();
+        const now = performance.now();
+        laserPts = laserPts.filter((point) => now - point.t < LASER_LIFE);
+        lctx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+        for (let i = 1; i < laserPts.length; i += 1) {
+          const a = laserPts[i - 1];
+          const b = laserPts[i];
+          const alpha = Math.max(0, 1 - (now - b.t) / LASER_LIFE);
+          lctx.strokeStyle = `rgba(255,42,42,${(0.6 * alpha).toFixed(3)})`;
+          lctx.lineWidth = 3 + 5 * alpha;
+          lctx.beginPath();
+          lctx.moveTo(a.x, a.y);
+          lctx.lineTo(b.x, b.y);
+          lctx.stroke();
+        }
+        if (laserOn || laserPts.length > 1) laserRAF = requestAnimationFrame(drawLaserTrail);
+        else {
+          lctx.clearRect(0, 0, laserCanvas.width, laserCanvas.height);
+          laserRAF = null;
+        }
+      }
+      function setLaser(on) {
+        laserOn = on;
+        if (on) setPen(false);
+        document.body.classList.toggle("laser-on", on);
+        laserDot.classList.toggle("hidden", !on);
+        $("dkLaser").classList.toggle("active", on);
+        if (on) {
+          syncLaserCanvas();
+          if (!laserRAF) laserRAF = requestAnimationFrame(drawLaserTrail);
+        }
+      }
+      function setPen(on) {
+        penOn = on;
+        if (on) setLaser(false);
+        document.body.classList.toggle("pen-on", on);
+        canvas.style.pointerEvents = on ? "auto" : "none";
+        $("dkPen").classList.toggle("active", on);
+        $("dkColors").classList.toggle("hidden", !on);
+      }
+      document.addEventListener("pointermove", (event) => {
+        if (!laserOn) return;
+        laserDot.style.left = `${event.clientX}px`;
+        laserDot.style.top = `${event.clientY}px`;
+        laserPts.push({ x: event.clientX, y: event.clientY, t: performance.now() });
+        if (laserPts.length > 600) laserPts.shift();
+      });
+      const pointOf = (event) => {
+        const touch = event.touches ? event.touches[0] : event;
+        return { x: touch.clientX, y: touch.clientY };
+      };
+      function penStart(event) {
+        if (!penOn) return;
+        drawing = true;
+        lastPt = pointOf(event);
+        event.preventDefault();
+      }
+      function penMove(event) {
+        if (!penOn || !drawing) return;
+        const point = pointOf(event);
+        penCtx.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+        penCtx.strokeStyle = penColor;
+        penCtx.lineWidth = erasing ? 26 : 3.6;
+        penCtx.beginPath();
+        penCtx.moveTo(lastPt.x, lastPt.y);
+        penCtx.lineTo(point.x, point.y);
+        penCtx.stroke();
+        lastPt = point;
+        event.preventDefault();
+      }
+      function penEnd() { drawing = false; }
+      canvas.addEventListener("mousedown", penStart);
+      canvas.addEventListener("mousemove", penMove);
+      window.addEventListener("mouseup", penEnd);
+      canvas.addEventListener("touchstart", penStart, { passive: false });
+      canvas.addEventListener("touchmove", penMove, { passive: false });
+      window.addEventListener("touchend", penEnd);
+      $("dkLaser").addEventListener("click", () => setLaser(!laserOn));
+      $("dkPen").addEventListener("click", () => setPen(!penOn));
+      $("dkClear").addEventListener("click", () => penCtx.clearRect(0, 0, canvas.width, canvas.height));
+      $("dkErase").addEventListener("click", () => {
+        erasing = !erasing;
+        $("dkErase").classList.toggle("active", erasing);
+        if (erasing && !penOn) setPen(true);
+      });
+      document.querySelectorAll(".dcolor").forEach((button) => {
+        button.addEventListener("click", () => {
+          penColor = button.dataset.c;
+          erasing = false;
+          $("dkErase").classList.remove("active");
+          document.querySelectorAll(".dcolor").forEach((item) => item.classList.toggle("active", item === button));
+          if (!penOn) setPen(true);
+        });
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          setLaser(false);
+          setPen(false);
+        }
+      });
+      window.addEventListener("resize", fitPen);
+      fitPen();
+    })();
+  </script>
+<script src="cell-lesson-route.js"></script>
+</body>
+</html>

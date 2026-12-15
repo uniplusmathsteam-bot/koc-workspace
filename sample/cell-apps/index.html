@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell Division · 細胞分裂</title>
+<style>
+  :root {
+    --paper: #e8f0ed;
+    --ink: #1e3a34;
+    --muted: #6b7f79;
+    --green: #245b50;
+    --card: #fbfcf8;
+    --line: #d7e4df;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font-family: "Segoe UI", "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 72px 40px 64px; }
+  .kicker { margin: 0; font-size: 11px; letter-spacing: .18em; font-weight: 700; color: #4a7a6e; text-transform: uppercase; }
+  h1 { margin: 18px 0 0; font-size: clamp(42px, 5vw, 56px); letter-spacing: -.03em; line-height: 1.05; font-weight: 750; }
+  .zh-title { margin: 10px 0 0; font-size: clamp(22px, 2.6vw, 28px); font-weight: 650; color: var(--ink); }
+  .lead { margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; max-width: 36em; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 42px; }
+  a.card {
+    display: block; background: var(--card); border: 1px solid #eef3f0; border-radius: 22px;
+    padding: 32px 30px 28px; text-decoration: none; color: inherit;
+    box-shadow: 0 10px 30px rgba(32, 59, 55, .05); min-height: 280px;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(32, 59, 55, .09); }
+  .num { margin: 0; font-size: 11px; letter-spacing: .16em; font-weight: 700; color: #8aa39c; text-transform: uppercase; }
+  .icon { width: 52px; height: 52px; margin: 22px 0 18px; display: block; }
+  h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  h2 span { display: block; margin-top: 4px; font-size: 18px; font-weight: 650; color: var(--ink); }
+  .blurb { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+  .open { margin: 22px 0 0; font-size: 15px; font-weight: 700; color: var(--green); }
+  .foot { margin: 28px 2px 0; color: #8aa39c; font-size: 13px; }
+  @media (max-width: 780px) {
+    .wrap { padding: 40px 20px 48px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="kicker">Biology classroom · 生物教室</p>
+    <h1>Cell Division</h1>
+    <p class="zh-title">細胞分裂 · 全章互動學習</p>
+    <p class="lead">Choose a webapp to explore the chapter.<br>選擇以下課題，開始互動學習。</p>
+
+    <div class="grid">
+      <a class="card" href="division/index.html">
+        <p class="num">01 · Journey</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <circle cx="26" cy="26" r="18" stroke="#3d8a78" stroke-width="2.4"/>
+          <path d="M26 10v8M26 34v8M10 26h8M34 26h8" stroke="#3d8a78" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="26" cy="26" r="4" fill="#3d8a78"/>
+        </svg>
+        <h2>Cell Division Journey<span>細胞分裂旅程</span></h2>
+        <p class="blurb">Walk mitosis or meiosis from G1 to cytokinesis.<br>有絲或減數由 G1 走到胞質分裂。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+
+      <a class="card" href="classroom/index.html">
+        <p class="num">02 · Classroom</p>
+        <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+          <rect x="8" y="12" width="36" height="28" rx="4" stroke="#3d6a8a" stroke-width="2.4"/>
+          <path d="M16 22h20M16 28h14" stroke="#3d6a8a" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <h2>Cell Division Classroom<span>細胞分裂教室</span></h2>
+        <p class="blurb">Chromatin, karyotype, and four methods of variation.<br>染色質、核型，以及四種遺傳變異。</p>
+        <p class="open">Open webapp 開啟 →</p>
+      </a>
+    </div>
+    <p class="foot">Two webapps · One chapter · 兩個網頁應用程式，一個完整章節</p>
+  </div>
+</body>
+</html>

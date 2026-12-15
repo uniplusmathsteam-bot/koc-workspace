@@ -1,0 +1,56 @@
+:root { --paper:#eef3f2; --ink:#203b37; --green:#245b50; --line:#d9e4e1; --muted:#5b706b; --size:18px; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:var(--paper); color:var(--ink); font-family:Arial,"PingFang HK","Microsoft JhengHei",sans-serif; }
+button, a.btn, select { font:inherit; color:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; padding:8px 11px; cursor:pointer; text-decoration:none; }
+button[aria-pressed=true], button.active { color:#fff; background:var(--green); border-color:var(--green); }
+header { display:flex; justify-content:space-between; align-items:center; padding:14px 24px 10px; gap:12px; }
+small { letter-spacing:.15em; font-size:10px; color:#38766a; }
+h1 { font-size:26px; margin:4px 0 0; }
+h1 span { font-size:18px; color:var(--muted); font-weight:600; }
+.header-tools { display:flex; gap:6px; }
+#topics { display:flex; gap:6px; padding:0 24px 10px; overflow-x:auto; }
+#topics button { white-space:nowrap; font-size:13px; }
+.toolbar { margin:0 24px 10px; display:flex; align-items:center; gap:6px; padding:8px 12px; background:#fff; border:1px solid var(--line); border-radius:12px; font-size:12px; }
+.toolbar > span:first-child { font-size:10px; letter-spacing:.1em; margin-right:6px; }
+#workspace { display:grid; grid-template-columns:1.1fr 1fr; gap:12px; margin:0 24px; height:calc(100dvh - 200px); min-height:380px; }
+.panel { min-width:0; min-height:0; padding:16px; border:1px solid var(--line); border-radius:14px; background:#fff; overflow:auto; display:flex; flex-direction:column; }
+.panel-label { font-size:10px; letter-spacing:.1em; color:#38766a; font-weight:700; }
+h2 { font-size:20px; margin:8px 0 12px; }
+h3 { font-size:16px; margin:14px 0 8px; }
+p, li { font-size:var(--size); line-height:1.55; }
+.zh { color:#587166; display:block; font-size:15px; }
+[hidden] { display:none !important; }
+.tag-row, .label-row { display:flex; flex-wrap:wrap; gap:6px; flex:none; }
+.selection { display:flex; align-items:center; margin:0 0 8px; flex:none; }
+.selection label { display:flex; align-items:center; gap:8px; font-size:15px; flex-wrap:wrap; width:100%; }
+.selection select { min-height:40px; flex:1; min-width:220px; max-width:100%; background:#fff; }
+.video-bar { display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:8px; flex:none; }
+.video-bar .scrub { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+.video-bar input[type=range] { width:150px; accent-color:#176eaa; }
+#stageCount { font-size:14px; min-width:42px; text-align:center; color:var(--muted); }
+.tag-row { margin:0 0 8px; }
+.label-head { font-size:10px; letter-spacing:.12em; color:#38766a; font-weight:700; margin:8px 0 6px; flex:none; }
+.label-row button[aria-pressed=true] { background:#d6efff; color:#176eaa; border-color:#176eaa; }
+#modelStage { flex:1 1 240px; min-height:220px; max-height:320px; background:linear-gradient(145deg,#f2f7f4,#faf5ed); border-radius:12px; overflow:hidden; }
+#modelCanvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+#modelCanvas:active { cursor:grabbing; }
+.model-label { text-align:center; font-size:18px; font-weight:650; min-height:26px; margin-top:8px; flex:none; }
+.model-controls { display:flex; gap:6px; justify-content:center; align-items:center; flex-wrap:wrap; margin-top:6px; flex:none; }
+.model-controls label { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); }
+.model-controls input { width:110px; accent-color:#176eaa; }
+.hint { text-align:center; color:var(--muted); font-size:13px; margin:6px 0 0; flex:none; }
+#modelPanel { overflow:auto; }
+#lessonText h2 span { font-size:16px; color:var(--muted); font-weight:600; }
+.lesson { font-size:22px; line-height:1.35; margin:0 0 8px; }
+#lessonText .zh { margin-top:4px; }
+#lessonText ul { padding-left:1.1em; margin:12px 0 0; }
+#lessonText li { margin:0 0 8px; }
+#lessonText li.on { color:#176eaa; }
+footer { text-align:center; font-size:10px; padding:8px; color:var(--muted); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+.chips span { border:1px solid var(--line); border-radius:999px; padding:4px 10px; font-size:12px; font-weight:700; }
+.chips span.on { background:var(--green); color:#fff; border-color:var(--green); }
+@media (max-width:900px) {
+  #workspace { grid-template-columns:1fr; height:auto; }
+  .panel { min-height:320px; }
+}
