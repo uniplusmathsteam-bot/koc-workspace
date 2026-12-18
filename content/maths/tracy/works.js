@@ -40,6 +40,19 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM07 (A), (B) and (C).'
   },
   {
+    id: 's1-jm08-intro-coordinates-ebook',
+    title: 'JM08 · Intro. to Coordinates (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM08',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm08.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm08.html',
+    notes: 'Solution ebook for JM08 (A), (B) and (C).'
+  },
+  {
     id: 's1-jm09-angles-parallel-lines-ebook',
     title: 'JM09 · Angles and Parallel Lines (A/B/C)',
     type: 'interactive',
@@ -51,6 +64,19 @@ KOC.works('maths', 'tracy', [
     cover: 'content/maths/tracy/covers/jm09.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm09.html',
     notes: 'Solution ebook for JM09 (A), (B) and (C).'
+  },
+  {
+    id: 's1-jm10-simple-polynomials-ebook',
+    title: 'JM10 · Simple Polynomials (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM10',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm10.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm10.html',
+    notes: 'Solution ebook for JM10 (A), (B) and (C).'
   },
   {
     id: 'jm24-law-of-indices-rules',
