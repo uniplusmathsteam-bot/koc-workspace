@@ -1,6 +1,58 @@
 /* Tracy · Maths KOC — submissions. */
 KOC.works('maths', 'tracy', [
   {
+    id: 's1-jm01-directed-numbers-ebook',
+    title: 'JM01 · Directed Numbers (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM01',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/s3-cover.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm01.html',
+    notes: 'Solution ebook for JM01 (A), (B) and (C).'
+  },
+  {
+    id: 's1-jm05-intro-geometry-ebook',
+    title: 'JM05 · Intro. to Geometry (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM05',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/s3-cover.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm05.html',
+    notes: 'Solution ebook for JM05 (A), (B) and (C).'
+  },
+  {
+    id: 's1-jm07-areas-volumes-ebook',
+    title: 'JM07 · Areas and Volumes I (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM07',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/s3-cover.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm07.html',
+    notes: 'Solution ebook for JM07 (A), (B) and (C).'
+  },
+  {
+    id: 's1-jm09-angles-parallel-lines-ebook',
+    title: 'JM09 · Angles and Parallel Lines (A/B/C)',
+    type: 'interactive',
+    chapter: 'S1 JM09',
+    submitted: '2026-12-19',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/s3-cover.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm09.html',
+    notes: 'Solution ebook for JM09 (A), (B) and (C).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',
