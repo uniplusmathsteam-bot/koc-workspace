@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#1b998b"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S1 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">05</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#1b998b">SOLUTION EBOOK</text>
+  <text x="300" y="160" font-size="46" font-weight="800" fill="#1f2430">Introduction</text>
+  <text x="300" y="212" font-size="46" font-weight="800" fill="#1f2430">to Geometry</text>
+  <g font-size="20" font-weight="700" fill="#1b998b" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#1b998b" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#1b998b" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#1b998b" stroke-width="2.5"/><text x="430" y="269">C</text>
+  </g>
+  <polygon points="320,460 460,460 395,335" fill="#1b998b" fill-opacity=".15" stroke="#1f2430" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M342 460A22 22 0 0 0 330 441" fill="none" stroke="#1b998b" stroke-width="3"/>
+  <circle cx="580" cy="400" r="60" fill="none" stroke="#1f2430" stroke-width="3"/>
+  <line x1="580" y1="400" x2="635" y2="376" stroke="#1b998b" stroke-width="3"/>
+  <circle cx="580" cy="400" r="5" fill="#1f2430"/>
+  <text x="598" y="378" font-size="18" font-style="italic" fill="#1b998b">r</text>
+  <line x1="680" y1="455" x2="755" y2="340" stroke="#1f2430" stroke-width="3"/>
+  <circle cx="680" cy="455" r="6" fill="#1b998b"/>
+  <circle cx="755" cy="340" r="6" fill="#1b998b"/>
+  <g font-size="18" font-weight="700" fill="#1f2430">
+    <text x="660" y="470">A</text><text x="740" y="330">B</text>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#d98e04"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S1 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">09</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#c07d00">SOLUTION EBOOK</text>
+  <text x="300" y="160" font-size="46" font-weight="800" fill="#1f2430">Angles and</text>
+  <text x="300" y="212" font-size="46" font-weight="800" fill="#1f2430">Parallel Lines</text>
+  <g font-size="20" font-weight="700" fill="#c07d00" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#d98e04" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#d98e04" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#d98e04" stroke-width="2.5"/><text x="430" y="269">C</text>
+  </g>
+  <path d="M580 360L608 360A28 28 0 0 0 599.8 340.2Z" fill="#d98e04" fill-opacity=".55"/>
+  <path d="M500 440L528 440A28 28 0 0 0 519.8 420.2Z" fill="#d98e04" fill-opacity=".55"/>
+  <g stroke="#1f2430" stroke-width="3" fill="none" stroke-linecap="round">
+    <line x1="320" y1="360" x2="760" y2="360"/>
+    <line x1="320" y1="440" x2="760" y2="440"/>
+    <line x1="460" y1="480" x2="625" y2="315"/>
+    <path d="M690 351L700 360L690 369"/><path d="M702 351L712 360L702 369"/>
+    <path d="M690 431L700 440L690 449"/><path d="M702 431L712 440L702 449"/>
+  </g>
+  <g font-size="20" font-weight="700" fill="#c07d00">
+    <text x="615" y="343">a</text><text x="535" y="423">b</text>
+  </g>
+</svg>

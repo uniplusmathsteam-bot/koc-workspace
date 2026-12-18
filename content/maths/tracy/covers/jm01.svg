@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#e4572e"/>
+    </marker>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#e4572e"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S1 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">01</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#e4572e">SOLUTION EBOOK</text>
+  <text x="300" y="160" font-size="46" font-weight="800" fill="#1f2430">Directed</text>
+  <text x="300" y="212" font-size="46" font-weight="800" fill="#1f2430">Numbers</text>
+  <g font-size="20" font-weight="700" fill="#e4572e" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#e4572e" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#e4572e" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#e4572e" stroke-width="2.5"/><text x="430" y="269">C</text>
+  </g>
+  <line x1="318" y1="400" x2="742" y2="400" stroke="#1f2430" stroke-width="3" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <g stroke="#1f2430" stroke-width="3">
+    <line x1="345" y1="390" x2="345" y2="410"/><line x1="405" y1="390" x2="405" y2="410"/><line x1="465" y1="390" x2="465" y2="410"/>
+    <line x1="525" y1="386" x2="525" y2="414"/>
+    <line x1="585" y1="390" x2="585" y2="410"/><line x1="645" y1="390" x2="645" y2="410"/><line x1="705" y1="390" x2="705" y2="410"/>
+  </g>
+  <g font-size="20" fill="#1f2430" text-anchor="middle">
+    <text x="345" y="440">−3</text><text x="405" y="440">−2</text><text x="465" y="440">−1</text>
+    <text x="525" y="440" font-weight="700">0</text>
+    <text x="585" y="440">+1</text><text x="645" y="440">+2</text><text x="705" y="440">+3</text>
+  </g>
+  <path d="M525 388Q465 325 409 386" fill="none" stroke="#e4572e" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#tip)"/>
+  <path d="M525 388Q615 320 701 386" fill="none" stroke="#e4572e" stroke-width="3" marker-end="url(#tip)"/>
+  <circle cx="525" cy="400" r="7" fill="#e4572e"/>
+</svg>

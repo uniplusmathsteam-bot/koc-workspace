@@ -9,7 +9,7 @@ KOC.works('maths', 'tracy', [
     status: 'pending',
     tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
     elements: ['gold'],
-    cover: 'content/maths/tracy/s3-cover.svg',
+    cover: 'content/maths/tracy/covers/jm01.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm01.html',
     notes: 'Solution ebook for JM01 (A), (B) and (C).'
   },
@@ -22,7 +22,7 @@ KOC.works('maths', 'tracy', [
     status: 'pending',
     tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
     elements: ['gold'],
-    cover: 'content/maths/tracy/s3-cover.svg',
+    cover: 'content/maths/tracy/covers/jm05.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm05.html',
     notes: 'Solution ebook for JM05 (A), (B) and (C).'
   },
@@ -35,7 +35,7 @@ KOC.works('maths', 'tracy', [
     status: 'pending',
     tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
     elements: ['gold'],
-    cover: 'content/maths/tracy/s3-cover.svg',
+    cover: 'content/maths/tracy/covers/jm07.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm07.html',
     notes: 'Solution ebook for JM07 (A), (B) and (C).'
   },
@@ -48,7 +48,7 @@ KOC.works('maths', 'tracy', [
     status: 'pending',
     tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
     elements: ['gold'],
-    cover: 'content/maths/tracy/s3-cover.svg',
+    cover: 'content/maths/tracy/covers/jm09.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm09.html',
     notes: 'Solution ebook for JM09 (A), (B) and (C).'
   },
