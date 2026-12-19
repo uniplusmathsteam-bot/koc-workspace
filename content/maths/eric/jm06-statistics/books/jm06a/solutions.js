@@ -25,6 +25,7 @@ const row = (xs, ys, r, cells) => table({ at: { xs, ys: [ys[r], ys[r + 1]] }, ro
 /** A frequency distribution table the student constructs: group, tally, frequency and the total. */
 const freqTable = (head, groups) => table({
   side: 0,
+  byRow: true,
   rows: [
     [head, "Tally", "Frequency"],
     ...groups.map(([name, f]) => [name, tally(f), `$${f}$`]),
@@ -92,7 +93,8 @@ const LIST = [
   },
   {
     id: "q2",
-    ctlAt: [150, 327],
+    with: ["q2b"],
+    ctlAt: [556, 218],
     boxes: [{
       bare: true,
       steps: [
@@ -103,7 +105,7 @@ const LIST = [
   },
   {
     id: "q2b",
-    ctlAt: [385, 292],
+    ctlOf: "q2",
     boxes: [{
       bare: true,
       steps: [
@@ -263,6 +265,7 @@ const LIST = [
   },
   {
     id: "q9",
+    with: ["q9g"],
     links: [
       { key: "tr", color: "amber", note: "a trend → broken line graph", q: ["predict the trend"] },
     ],
@@ -271,14 +274,12 @@ const LIST = [
       steps: [
         h("(a)(i)"),
         lk("tr", t("Broken line graph")),
-        h("(b)"),
-        t("The graph goes up from Monday to Friday."),
-        t("$\\therefore$ The number of chicken pies sold will most likely **increase** on Saturday."),
       ],
     }],
   },
   {
     id: "q9g",
+    ctlOf: "q9",
     boxes: [{
       bare: true,
       steps: [
@@ -298,6 +299,17 @@ const LIST = [
         }), false, "(a)(ii) Axes: Day against Number of chicken pies sold, 240 to 300"),
         layer9(P9.map(([x, y]) => cross(x, y)).join(""), true, "Plot Mon 240, Tue 255, Wed 265, Thu 270, Fri 295"),
         layer9(polyline(P9), true, "Join the points with line segments"),
+      ],
+    }],
+  },
+  {
+    id: "q9b",
+    boxes: [{
+      w: 170,
+      steps: [
+        h("(b)"),
+        t("The graph goes up from Monday to Friday."),
+        t("$\\therefore$ The number of chicken pies sold will most likely **increase** on Saturday."),
       ],
     }],
   },
@@ -546,6 +558,8 @@ const LIST = [
   },
   {
     id: "q18",
+    with: ["q18t"],
+    ctlAt: [508, 286],
     boxes: [{
       steps: [
         t("Let the first class interval be $1 - x$."),
@@ -558,7 +572,7 @@ const LIST = [
   },
   {
     id: "q18t",
-    ctlAt: [452, 280],
+    ctlOf: "q18",
     boxes: [{
       bare: true,
       steps: [
@@ -576,6 +590,7 @@ const LIST = [
   },
   {
     id: "q18p",
+    ctlOf: "q18c",
     boxes: [{
       bare: true,
       steps: [
@@ -588,6 +603,7 @@ const LIST = [
   },
   {
     id: "q18c",
+    with: ["q18p"],
     boxes: [
       {
         steps: [

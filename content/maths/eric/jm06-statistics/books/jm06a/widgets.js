@@ -380,7 +380,6 @@ function q18(root) {
     row.el,
     svg,
     r.el,
-    buttonRow([["Set x = 5", () => { mode = 0; modes.set(0); s.set(5); }]]),
   );
 
   function draw() {

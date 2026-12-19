@@ -26,6 +26,7 @@ let trigger = null;
 let frame = 0;
 let stops = [];
 let target = null;
+let scrubbing = false;
 
 const $ = (sel) => modal.querySelector(sel);
 
@@ -52,11 +53,12 @@ function showTime() {
 /** Halts on the armed stop once the video reaches it. */
 function hold() {
   const v = $("video");
-  if (target !== null && !v.paused && v.currentTime >= target - 0.01) {
+  if (!scrubbing && target !== null && !v.paused && v.currentTime >= target - 0.01) {
     const at = target;
     target = null;
     v.pause();
-    v.currentTime = at;
+    // Stay on this slide. Seeking again can drop the clock back to the start.
+    if (Math.abs(v.currentTime - at) > 0.05) v.currentTime = at;
   }
   showTime();
 }
@@ -189,13 +191,39 @@ function build() {
   for (const type of ["play", "pause", "ended", "seeked"]) v.addEventListener(type, showState);
   v.addEventListener("play", arm);
   v.addEventListener("timeupdate", hold);
+  v.addEventListener("ended", () => {
+    // A slide stop is a pause, not the end of the guide. Keep the clock there.
+    const stop = stops.find((s) => Math.abs(v.currentTime - s) < 0.2 || v.duration - s < 0.2);
+    if (stop != null && stop < v.duration - 0.15) {
+      v.currentTime = stop;
+      v.pause();
+    }
+    showTime();
+  });
   v.addEventListener("seeked", () => {
     if (!v.paused) arm();
   });
-  $(".gd-seek").addEventListener("input", (event) => {
+  const seek = $(".gd-seek");
+  const beginScrub = () => {
+    scrubbing = true;
+    target = null;
+    if (!v.paused) v.pause();
+  };
+  const endScrub = () => {
+    if (!scrubbing) return;
+    scrubbing = false;
+    arm();
+    showTime();
+  };
+  seek.addEventListener("pointerdown", beginScrub);
+  seek.addEventListener("input", (event) => {
+    if (!scrubbing) beginScrub();
     if (v.duration) v.currentTime = (Number(event.target.value) / 1000) * v.duration;
-    $(".gd-time").textContent = `${clock(v.currentTime)} / ${clock(v.duration)}`;
+    showTime();
   });
+  seek.addEventListener("pointerup", endScrub);
+  seek.addEventListener("pointercancel", endScrub);
+  seek.addEventListener("change", endScrub);
   modal.addEventListener("click", (event) => {
     const act = event.target.closest("[data-gd]")?.dataset.gd;
     if (act === "close" || event.target === modal) closeGuide();

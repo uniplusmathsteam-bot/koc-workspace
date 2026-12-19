@@ -35,7 +35,6 @@ function q5(root) {
     svg,
     r.el,
     buttonRow([
-      ["(a) Set x = 0", () => { s.set(0); }],
       ["(b) Longest and shortest", () => { s.set(0); ends = true; draw(); }],
     ]),
   );

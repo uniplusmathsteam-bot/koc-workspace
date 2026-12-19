@@ -120,12 +120,12 @@
       stage.replaceChildren();
       paper.lib.mountGraphic(tool.id, stage);
       document.title = `${paper.name} ${label(tool)} · Interactive Tools`;
-      try { localStorage.setItem("jm06-tools-last", route); } catch { /* private mode */ }
+      try { localStorage.setItem("jm04-tools-last", route); } catch { /* private mode */ }
     }
     window.addEventListener("hashchange", open);
     if (!location.hash) {
       let last = null;
-      try { last = localStorage.getItem("jm06-tools-last"); } catch { /* private mode */ }
+      try { last = localStorage.getItem("jm04-tools-last"); } catch { /* private mode */ }
       if (last && links.has(last)) history.replaceState(null, "", `#${last}`);
     }
     open();

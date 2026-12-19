@@ -2,7 +2,7 @@ import { BOOK, BOOK_DIR, BOOK_ID, BOOK_NAME, STORAGE, SOLUTION_BY_ID, mountGraph
 import { createInk } from "../ink/ink.js";
 import { exportAnnotations, exportPdf } from "../export/export.js";
 import {
-  ANSWER_SIZES, answerScroller, answerSize, buildOverlay, keepInView, layoutAnswers, onAnswerScroll, onPageRows, paint, setAnswerSize, totalSteps,
+  ANSWER_SIZES, answerScroller, answerSize, buildOverlay, ctlLeader, groupIndex, groupTotal, keepInView, layoutAnswers, localShown, onAnswerScroll, onPageRows, paint, setAnswerSize, totalSteps,
 } from "./answers.js";
 import { renderLinks, clearLinks } from "./links.js";
 import { addMedia, toggleMedia } from "./media.js";
@@ -84,17 +84,27 @@ function questions() {
   return list;
 }
 
+function groupShown(id) {
+  const lead = ctlLeader(id);
+  return Math.max(0, Math.min(groupTotal(lead), state.reveal[lead] ?? 0));
+}
+
 function revealed(id) {
-  return Math.max(0, Math.min(totalSteps(id), state.reveal[id] ?? 0));
+  return localShown(id, groupShown(id));
 }
 
 function setReveal(id, n) {
-  const before = revealed(id);
-  state.reveal[id] = Math.max(0, Math.min(totalSteps(id), n));
-  paint(world, id, state.reveal[id]);
-  keepInView(world, id, before, state.reveal[id]);
+  const lead = ctlLeader(id);
+  const before = groupShown(lead);
+  const local = Math.max(0, Math.min(totalSteps(id), n));
+  state.reveal[lead] = groupIndex(id, local);
+  for (const member of questions().filter((q) => ctlLeader(q.id) === lead).map((q) => q.id)) {
+    paint(world, member, revealed(member));
+  }
+  keepInView(world, id, revealed(id) === 0 ? 0 : Math.max(0, revealed(id) - 1), revealed(id));
   saveUI();
-  syncLinks(id);
+  syncLinks(lead);
+  if (before !== groupShown(lead)) { /* the shared panel moved */ }
 }
 
 /** Paints every question; `from` (id → steps shown before) scrolls long answers to what changed. */
@@ -111,7 +121,9 @@ function revealAll(count) {
   const from = {};
   for (const q of questions()) {
     from[q.id] = revealed(q.id);
-    state.reveal[q.id] = count(q.id);
+    const lead = ctlLeader(q.id);
+    if (lead !== q.id) continue;
+    state.reveal[lead] = count(lead) ? groupTotal(lead) : 0;
   }
   paintAll(from);
   saveUI();
@@ -162,11 +174,24 @@ function setHints(on) {
   saveUI();
 }
 
+function setGroup(id, n) {
+  const lead = ctlLeader(id);
+  state.reveal[lead] = Math.max(0, Math.min(groupTotal(lead), n));
+  for (const q of questions()) {
+    if (ctlLeader(q.id) !== lead) continue;
+    paint(world, q.id, revealed(q.id));
+  }
+  saveUI();
+  syncLinks(lead);
+}
+
 function act(name, id) {
-  if (name === "next") setReveal(id, revealed(id) + 1);
-  else if (name === "back") setReveal(id, revealed(id) - 1);
-  else if (name === "all") setReveal(id, totalSteps(id));
-  else if (name === "reset") setReveal(id, 0);
+  const lead = ctlLeader(id);
+  const shown = groupShown(lead);
+  if (name === "next") setGroup(lead, shown + 1);
+  else if (name === "back") setGroup(lead, shown - 1);
+  else if (name === "all") setGroup(lead, groupTotal(lead));
+  else if (name === "reset") setGroup(lead, 0);
   else if (name === "graphic") openGraphic(id);
   else if (name === "guide") openGuide(id, questionLabel(id));
 }
@@ -974,14 +999,24 @@ function bindViewport() {
     if (!tapOK) return;
     // Tapping ink selects it for editing; tapping away clears the selection.
     if (!event.target.closest(".sheet.grown") && ink.tapSelect(event.clientX, event.clientY, lastPointer === "touch" ? 12 : 6)) return;
-    const hint = event.target.closest("[data-link]");
-    if (hint) {
-      toggleLink(hint.dataset.q, hint.dataset.link);
-      return;
-    }
     const square = event.target.closest(".mcl");
     if (square) {
       act("all", square.dataset.q);
+      return;
+    }
+    // A covered row of a constructed table reveals that row. The review label
+    // on the same table stays closed until every row is open, so it cannot
+    // steal the click.
+    const waiting = event.target.closest("tr.wait");
+    if (waiting) {
+      const qa = waiting.closest(".qa");
+      const line = waiting.closest(".ln");
+      if (qa && line) setReveal(qa.dataset.q, Number(line.dataset.i) + Number(waiting.dataset.body) + 1);
+      return;
+    }
+    const hint = event.target.closest("[data-link]");
+    if (hint) {
+      toggleLink(hint.dataset.q, hint.dataset.link);
       return;
     }
     const qa = event.target.closest(".abox") && event.target.closest(".qa");
@@ -1025,6 +1060,8 @@ function buildThumbs() {
 function buildJump() {
   const select = document.getElementById("jump");
   for (const item of questions()) {
+    // A follower region is the same question as its leader, so it has no entry of its own.
+    if (SOLUTION_BY_ID[item.id]?.ctlOf) continue;
     const option = document.createElement("option");
     option.value = item.id;
     option.textContent = item.label;
@@ -1149,7 +1186,7 @@ function bindChrome() {
   document.getElementById("fit").onclick = fitWidth;
   document.getElementById("zoom-in").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.15);
   document.getElementById("zoom-out").onclick = () => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.15);
-  document.getElementById("show-all").onclick = () => revealAll(totalSteps);
+  document.getElementById("show-all").onclick = () => revealAll(() => 1);
   document.getElementById("hide-all").onclick = () => revealAll(() => 0);
   document.getElementById("thumbs-toggle").onclick = () => {
     document.getElementById("sidebar").classList.toggle("open");

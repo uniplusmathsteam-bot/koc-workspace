@@ -94,6 +94,7 @@ const LIST = [
           h("(a)"),
           table({
             side: 0,
+            byRow: true,
             rows: [
               ["Lunch box", "Tally", "Frequency"],
               ...[["Beef", 6], ["Chicken", 10], ["Fish", 9], ["Pork", 11], ["Vegetable", 4]].map(([name, f]) => [name, tally(f), `$${f}$`]),

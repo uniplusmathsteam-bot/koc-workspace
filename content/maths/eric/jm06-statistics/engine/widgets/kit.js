@@ -277,8 +277,14 @@ export function tabs(names, onChange) {
   return row;
 }
 
+const TONES = ["blue", "pink", "amber", "green", "purple"];
+
 export function buttonRow(items) {
-  return H("div", { class: "g-btns" }, items.map(([label, fn]) => H("button", { type: "button", onclick: fn }, [label])));
+  return H("div", { class: "g-btns" }, items.map(([label, fn], i) => H("button", {
+    type: "button",
+    class: `tone-${TONES[i % TONES.length]}`,
+    onclick: fn,
+  }, [label])));
 }
 
 /**

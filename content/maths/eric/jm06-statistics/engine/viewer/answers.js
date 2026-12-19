@@ -11,12 +11,68 @@ const BAR = 10;
  */
 const BASE = BOOK.answerScale ?? 1;
 
+/** How many reveal steps one line takes. A constructed table marked `byRow` opens one body row at a time. */
+function stepSpan(step) {
+  if (step.h) return 0;
+  if (step.table?.byRow) {
+    const head = step.table.at ? 0 : (step.table.head ?? 1);
+    return Math.max(1, step.table.rows.length - head);
+  }
+  return 1;
+}
+
 /** Per-question step metadata: global reveal index of every line (headings get -1). */
 export const META = {};
 for (const [id, sol] of Object.entries(SOLUTION_BY_ID)) {
   let n = 0;
-  const boxes = sol.boxes.map((box) => box.steps.map((step) => ({ step, i: step.h ? -1 : n++ })));
+  const boxes = sol.boxes.map((box) => box.steps.map((step) => {
+    const span = stepSpan(step);
+    const i = step.h ? -1 : n;
+    n += span;
+    return { step, i, span };
+  }));
   META[id] = { boxes, total: n };
+}
+
+/** The question whose buttons drive this one. Split regions of the same part share that panel. */
+export function ctlLeader(id) {
+  return SOLUTION_BY_ID[id]?.ctlOf || id;
+}
+
+/** The leader, then every region that follows it, in reveal order. */
+export function ctlMembers(id) {
+  const lead = ctlLeader(id);
+  return [lead, ...(SOLUTION_BY_ID[lead]?.with || [])];
+}
+
+function ownSteps(id) {
+  return META[id]?.total ?? 0;
+}
+
+/** Steps shown by the shared panel: this question, plus every region that follows it. */
+export function groupTotal(id) {
+  return ctlMembers(id).reduce((sum, member) => sum + ownSteps(member), 0);
+}
+
+/** How many of `id`'s own steps are showing when the shared panel has opened `groupN` steps. */
+export function localShown(id, groupN) {
+  let left = Math.max(0, groupN);
+  for (const member of ctlMembers(id)) {
+    const total = ownSteps(member);
+    if (member === id) return Math.min(total, left);
+    left -= total;
+  }
+  return 0;
+}
+
+/** Shared-panel count that shows the first `localN` steps of `id`. */
+export function groupIndex(id, localN) {
+  let before = 0;
+  for (const member of ctlMembers(id)) {
+    if (member === id) return before + Math.max(0, localN);
+    before += ownSteps(member);
+  }
+  return localN;
 }
 
 /**
@@ -305,14 +361,17 @@ function tableHTML(spec) {
     }).join("")).join("");
     return `<div class="tbo cells" style="width:${xs[xs.length - 1] - xs[0]}px;height:${ys[ys.length - 1] - ys[0]}px">${body}</div>`;
   }
-  let cued = false;
-  const body = spec.rows.map((row, r) => `<tr>${row.map((v, c) => {
-    const names = [];
-    const extra = cls(v, r, c);
-    if (extra) names.push(extra.slice(8, -1));
-    if (v != null && v !== "" && !cued) { names.push("cue"); cued = true; }
-    return `<td${names.length ? ` class="${names.join(" ")}"` : ""}>${content(v)}</td>`;
-  }).join("")}</tr>`).join("");
+  const body = spec.rows.map((row, r) => {
+    let cued = false;
+    return `<tr data-body="${r < head ? -1 : r - head}">${row.map((v, c) => {
+      const names = [];
+      const extra = cls(v, r, c);
+      if (extra) names.push(extra.slice(8, -1));
+      // The tap cue stays in the first column of every body row, including a total row whose first cell is blank.
+      if (r >= head && c === 0) names.push("cue");
+      return `<td${names.length ? ` class="${names.join(" ")}"` : ""}>${content(v)}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
   const topCap = spec.top ? `<div class="tcap">${inline(spec.top)}</div>` : "";
   const leftCap = spec.left ? `<div class="lcap">${inline(spec.left)}</div>` : "";
   return `<div class="tb">${topCap}${leftCap}<table class="tbl">${body}</table></div>`;
@@ -368,7 +427,9 @@ function stepHTML(step, id, i, wrap = false) {
     if (!wrap) cache.set(step, body);
   }
   const kind = step.m != null ? "m" : step.t != null ? "t" : step.note != null ? "note" : step.tree ? "tree" : step.table ? "table" : step.fig ? (step.fig.over ? "fig over" : "fig") : "nl";
-  return `<div class="ln ${kind}" data-q="${id}" data-i="${i}" data-plain="${esc(plain(step))}">${body}</div>`;
+  const span = stepSpan(step);
+  const extra = span > 1 ? ` data-span="${span}"` : "";
+  return `<div class="ln ${kind}" data-q="${id}" data-i="${i}"${extra} data-plain="${esc(plain(step))}">${body}</div>`;
 }
 
 function renderPlan(inner, plan, id, wrap = false) {
@@ -522,20 +583,41 @@ function ctlGrid(qa, h) {
  * scroll bar between it and the controls. Neither the boxes nor the buttons
  * may cross a figure beside the region.
  */
+/** Puts a scrolling answer's bar just right of its ink, even when this region has no buttons. */
+function placeBar(qa, els) {
+  if (!qa.classList.contains("scroll")) return;
+  const right = els.reduce((m, el) => Math.max(m, el.offsetLeft + inkWidth(el)), 0);
+  qa.querySelector(".qa-in").style.width = `${Math.ceil(right) + 2}px`;
+  qa.querySelector(".qa-bar").style.left = `${Math.ceil(right) + 3}px`;
+}
+
 function placeCtl(qa, els) {
   const ctl = qa.querySelector(".ctl");
+  if (!ctl) {
+    placeBar(qa, els);
+    return;
+  }
   // "ctlAt": [x, y] in page points pins the buttons as one row, e.g. under a
   // printed table that the answer fills, where there is no room beside it.
   const pinned = SOLUTION_BY_ID[qa.dataset.q]?.ctlAt;
   if (pinned && !ctl.classList.contains("one")) {
+    const sheet = qa.closest(".sheet");
+    const buttons = ctl.querySelectorAll("button").length;
     ctl.style.setProperty("--rows", 1);
     ctl.classList.add("side");
+    // A one-row panel that would run off the page stays stacked, so a pin on the right margin can hold.
+    if (sheet && pinned[0] + ctl.offsetWidth > sheet.offsetWidth - 4) {
+      ctl.style.setProperty("--rows", String(Math.max(1, buttons)));
+      ctl.classList.remove("side");
+    }
     ctl.style.left = `${pinned[0] - (parseFloat(qa.style.left) || 0)}px`;
     // The band is the region as printed: the sheet may have opened space above it since.
     ctl.style.top = `${pinned[1] - (qa.band ? qa.band[0] : parseFloat(qa.style.top) || 0)}px`;
     ctl.style.right = "auto";
     ctl.dataset.home = ctl.style.left;
     ctl.dataset.pinned = "1";
+    placeBar(qa, els);
+    separateCtl(qa);
     return;
   }
   const { rows, side, width } = ctlGrid(qa, qa.offsetHeight);
@@ -554,22 +636,152 @@ function placeCtl(qa, els) {
   const [b0, b1] = qa.band || [y0, y0 + qa.offsetHeight];
   const fig = onGrid(qa.dataset.q) ? null : figureLeft(qa, b0, b1, x0);
   const figLimit = fig == null ? Infinity : fig - x0 - FIG_MARGIN - width - (side ? 24 : 0);
-  let left = Math.min(right + 6 + bar, limit, figLimit);
-  if (left < right + 2 + bar) left = Math.min(right + 6 + bar, figLimit);
+  const gap = 14;
+  let left = Math.min(right + gap + bar, limit, figLimit);
+  if (left < right + gap + bar) left = Math.min(right + gap + bar, figLimit);
   ctl.style.left = `${Math.max(0, left)}px`;
   ctl.style.right = "auto";
+  ctl.style.top = "0px";
   ctl.dataset.home = ctl.style.left;
+  separateCtl(qa);
+}
+
+/** Sheet pixels per page point, after the reader's zoom. */
+function sheetScale(sheet) {
+  return sheet.getBoundingClientRect().width / Math.max(1, sheet.offsetWidth);
+}
+
+/** An element's box in page points on its sheet. */
+function pageBox(sheet, el) {
+  const sr = sheet.getBoundingClientRect();
+  const scale = sheetScale(sheet);
+  const r = el.getBoundingClientRect();
+  return {
+    x0: (r.left - sr.left) / scale,
+    y0: (r.top - sr.top) / scale,
+    x1: (r.right - sr.left) / scale,
+    y1: (r.bottom - sr.top) / scale,
+  };
+}
+
+/** Grown-sheet y back to the printed page, so the page image can be sampled. */
+function printedY(sheet, y) {
+  if (!sheet.shiftY) return y;
+  let lo = 0;
+  let hi = PAGE_H;
+  for (let i = 0; i < 18; i++) {
+    const mid = (lo + hi) / 2;
+    if (sheet.shiftY(mid) < y - 0.2) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+/** True when the box covers printed question text, a table rule or a figure. */
+function printedHit(sheet, box) {
+  const img = sheet.querySelector("img.bg");
+  const data = img && pagePixels(img);
+  if (!data) return false;
+  const w = Math.round(PAGE_W);
+  const h = Math.round(PAGE_H);
+  const x0 = Math.max(0, Math.floor(box.x0));
+  const x1 = Math.min(w - 1, Math.ceil(box.x1));
+  const y0 = Math.max(0, Math.floor(printedY(sheet, box.y0)));
+  const y1 = Math.min(h - 1, Math.ceil(printedY(sheet, box.y1)));
+  if (x1 <= x0 || y1 <= y0) return false;
+  let dark = 0;
+  for (let y = y0; y <= y1; y += 2) {
+    for (let x = x0; x <= x1; x += 2) {
+      const i = (y * w + x) * 4;
+      if (data[i] + data[i + 1] + data[i + 2] < 640 && ++dark >= 5) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Moves the buttons off the answer and off the printed question.
+ * A label that has been opened may cover the page; the buttons themselves stay clear.
+ * The same part keeps one panel, and that panel stays off every region it reveals.
+ */
+function separateCtl(qa) {
+  const ctl = qa.querySelector(".ctl");
+  if (!ctl) return;
+  const sheet = qa.closest(".sheet");
+  if (!sheet) return;
+  const lead = ctlLeader(qa.dataset.q);
+  const ink = [];
+  for (const member of ctlMembers(lead)) {
+    const other = sheet.querySelector(`.qa[data-q="${member}"]`);
+    if (!other) continue;
+    ink.push(...[...other.querySelectorAll(".ln, .hd, .tc.fill, tr.wait")].filter((el) => el.offsetWidth > 0).map((el) => pageBox(sheet, el)));
+  }
+  const others = [...sheet.querySelectorAll(".ctl")].filter((el) => el !== ctl).map((el) => pageBox(sheet, el));
+  const qaBox = pageBox(sheet, qa);
+  const hits = (a, b) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
+  const panelBox = (x, y) => {
+    const w = ctl.offsetWidth;
+    const h = ctl.offsetHeight + (ctl.classList.contains("side") ? 0 : 12);
+    return { x0: x, y0: y, x1: x + w, y1: y + h };
+  };
+  const clearAt = (x, y) => {
+    const me = panelBox(x, y);
+    if (me.x0 < 4 || me.x1 > sheet.offsetWidth - 4 || me.y0 < 2 || me.y1 > sheet.offsetHeight - 2) return false;
+    if (ink.some((b) => hits(me, { x0: b.x0 - 8, y0: b.y0 - 4, x1: b.x1 + 8, y1: b.y1 + 4 }))) return false;
+    if (others.some((b) => hits(me, b))) return false;
+    return !printedHit(sheet, me);
+  };
+  const place = (x, y) => {
+    ctl.style.left = `${x - qaBox.x0}px`;
+    ctl.style.top = `${y - qaBox.y0}px`;
+    ctl.dataset.home = ctl.style.left;
+  };
+  const now = pageBox(sheet, ctl);
+  if (clearAt(now.x0, now.y0)) return;
+
+  const union = ink.length ? ink.reduce((a, b) => ({
+    x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1),
+  })) : qaBox;
+  const regions = ctlMembers(lead).map((id) => sheet.querySelector(`.qa[data-q="${id}"]`)).filter(Boolean).map((el) => pageBox(sheet, el));
+  const candidates = (w) => {
+    const list = [
+      [union.x1 + 10, union.y0],
+      [union.x0 - 10 - w, union.y0],
+      [union.x0, union.y1 + 10],
+      [union.x1 + 10, union.y1 + 10],
+      [sheet.offsetWidth - w - 6, union.y0],
+      [6, union.y0],
+      [union.x0, union.y0 - ctl.offsetHeight - 14],
+    ];
+    // Two printed tables of the same part: keep the panel to the right of the right-hand table.
+    if (regions.length > 1) {
+      const right = regions.reduce((a, b) => (a.x1 > b.x1 ? a : b));
+      list.unshift([right.x1 + 8, right.y0]);
+    }
+    return list;
+  };
+  const pick = (spots) => spots.find(([x, y]) => clearAt(x, y));
+  let chosen = pick(candidates(ctl.offsetWidth));
+  if (!chosen && !ctl.classList.contains("one")) {
+    const count = ctl.querySelectorAll("button").length;
+    ctl.style.setProperty("--rows", String(Math.max(1, count)));
+    ctl.classList.remove("side");
+    chosen = pick(candidates(ctl.offsetWidth));
+  }
+  if (!chosen) return;
+  place(chosen[0], chosen[1]);
 }
 
 /** A one-step answer (a drill such as "251 ≈ 250") with no graphic or guide needs one button, not four. */
 function oneStep(id) {
-  const steps = SOLUTION_BY_ID[id].boxes.reduce((n, b) => n + b.steps.length, 0);
-  return steps === 1 && !hasGraphic(id) && !hasGuide(id);
+  return totalSteps(id) === 1 && !hasGraphic(id) && !hasGuide(id);
 }
 
 function ctlHTML(id) {
+  // A follower region is driven by the leader's panel, so it has no buttons of its own.
+  if (SOLUTION_BY_ID[id]?.ctlOf) return "";
   // The same button shows the answer, then hides it again (styles.css swaps the two).
-  if (oneStep(id)) {
+  if (oneStep(id) && !(SOLUTION_BY_ID[id]?.with || []).length) {
     return `<div class="ctl one">
     <button type="button" data-act="next" data-q="${id}" title="Show the answer">▸</button>
     <button type="button" data-act="reset" data-q="${id}" title="Hide the answer">↺</button>
@@ -1216,6 +1428,11 @@ export function layoutAnswers(world, layout) {
       } else fit(page, q, qa);
       syncBar(qa);
     }
+    // Second pass: every region is in place, so a shared panel can step off its partner.
+    for (const q of page.questions) {
+      const qa = world.querySelector(`.qa[data-q="${q.id}"]`);
+      if (qa) separateCtl(qa);
+    }
     const sheet = world.querySelector(`.sheet[data-key="p${page.page}"]`);
     if (sheet) growSheet(sheet, page);
   }
@@ -1226,16 +1443,45 @@ export function paint(root, id, n) {
   const total = totalSteps(id);
   root.querySelectorAll(`.ln[data-q="${id}"]`).forEach((el) => {
     const i = Number(el.dataset.i);
-    el.classList.toggle("hid", i >= n);
-    el.classList.toggle("next", i === n);
+    const bodyRows = [...el.querySelectorAll("tr[data-body]")].filter((tr) => Number(tr.dataset.body) >= 0);
+    const span = bodyRows.length || Number(el.dataset.span) || 1;
+    const shown = Math.max(0, Math.min(span, n - i));
+    el.classList.toggle("hid", shown <= 0);
+    el.classList.toggle("next", shown <= 0 && i === n);
+    el.classList.toggle("partial", span > 1 && shown > 0 && shown < span);
+    el.querySelectorAll("tr[data-body]").forEach((tr) => {
+      const body = Number(tr.dataset.body);
+      const waiting = body >= 0 && body >= shown;
+      tr.classList.toggle("wait", waiting);
+      tr.classList.toggle("cue-row", waiting && body === shown);
+    });
   });
-  root.querySelectorAll(`.prog[data-q="${id}"]`).forEach((el) => {
-    el.textContent = `${Math.min(n, total)}/${total}`;
-  });
+  refreshGroup(root, ctlLeader(id));
   const done = n >= total;
-  root.querySelectorAll(`.qa[data-q="${id}"]`).forEach((el) => {
-    el.classList.toggle("done", done);
-    el.classList.toggle("fresh", n === 0);
-  });
   root.querySelectorAll(`.mcl[data-q="${id}"], .ring[data-q="${id}"]`).forEach((el) => el.classList.toggle("show", done));
+}
+
+/** The shared counter and the done state follow every region of the same part. */
+function refreshGroup(root, lead) {
+  const groupN = ctlMembers(lead).reduce((sum, member) => {
+    return sum + [...root.querySelectorAll(`.ln[data-q="${member}"]`)].reduce((nShown, el) => {
+      const span = Number(el.dataset.span) || 1;
+      if (el.classList.contains("hid")) return nShown;
+      if (span === 1) return nShown + 1;
+      const open = [...el.querySelectorAll("tr[data-body]")].filter((tr) => Number(tr.dataset.body) >= 0 && !tr.classList.contains("wait")).length;
+      return nShown + open;
+    }, 0);
+  }, 0);
+  const group = groupTotal(lead);
+  root.querySelectorAll(`.prog[data-q="${lead}"]`).forEach((el) => {
+    el.textContent = `${Math.min(groupN, group)}/${group}`;
+  });
+  const done = groupN >= group;
+  const fresh = groupN === 0;
+  for (const member of ctlMembers(lead)) {
+    root.querySelectorAll(`.qa[data-q="${member}"]`).forEach((el) => {
+      el.classList.toggle("done", done);
+      el.classList.toggle("fresh", fresh);
+    });
+  }
 }

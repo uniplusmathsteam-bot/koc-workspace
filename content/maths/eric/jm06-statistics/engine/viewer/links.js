@@ -253,8 +253,19 @@ function inkRects(node) {
   return [{ left: box.left, top: box.top, width: box.right - box.left, height: box.bottom - box.top }];
 }
 
+/** A constructed table keeps its review label closed until every body row is open. */
+function tableUnfinished(node) {
+  const line = node.closest(".ln.table");
+  if (!line || !line.querySelector("tr[data-body]")) return false;
+  return line.classList.contains("hid") || line.classList.contains("partial");
+}
+
 function answerNodes(qa, key) {
-  return [...qa.querySelectorAll(`.lk-${key}`)].filter((n) => !n.closest(".ln.hid"));
+  return [...qa.querySelectorAll(`.lk-${key}`)].filter((n) => !n.closest(".ln.hid") && !tableUnfinished(n));
+}
+
+function linkWaitingOnTable(qa, key) {
+  return [...qa.querySelectorAll(`.lk-${key}`)].some((n) => tableUnfinished(n));
 }
 
 function overlaps(a, b) {
@@ -318,6 +329,7 @@ export function renderLinks(sheet, id, page, q, open) {
   const rects = [];
   const marks = [];
   for (const link of sol.links) {
+    if (linkWaitingOnTable(qa, link.key)) continue;
     const isOpen = open.has(link.key);
     for (const phrase of link.q || []) {
       for (const r of questionRects(page, q, phrase)) rects.push(makeRect({ ...r, y: sy(r.y) }, link, isOpen, id));

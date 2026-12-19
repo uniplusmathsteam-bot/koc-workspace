@@ -248,7 +248,7 @@ export function pieLab(root, { ask, lets = [], sectors, find = null, share, shar
   const svg = scene(640, 300);
   const r = readout();
   const xs = find ? slider({ label: "x", min: find.min, max: find.max, step: find.step, value: find.start, fmt: (v) => `${v}°`, play: false }) : null;
-  const modes = find ? picks(["Find x", shareTab], (i) => { mode = i; draw(); }) : null;
+  const modes = find ? picks(["(a) Find x", `(b) ${shareTab}`], (i) => { mode = i; draw(); }) : null;
   const row = picks(sectors.map((s) => s.name), (i) => { sel = i; if (find) { mode = 1; modes.set(1); } draw(); });
   if (find) modes.set(0);
   if (xs) xs.on((v) => { x = v; mode = 0; modes.set(0); draw(); });
@@ -256,7 +256,6 @@ export function pieLab(root, { ask, lets = [], sectors, find = null, share, shar
   if (modes) root.append(modes.el);
   if (xs) root.append(xs.el);
   root.append(row.el, svg, r.el);
-  if (find) root.append(buttonRow([[`Set x = ${find.answer}°`, () => xs.set(find.answer)]]));
 
   function angles(v) {
     const known = sectors.map((s) => (s.rest ? 0 : s.k ? s.k * v : s.angle));
