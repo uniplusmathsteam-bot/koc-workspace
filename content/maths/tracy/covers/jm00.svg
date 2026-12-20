@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#3d4f6f"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S1 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">00</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="88" font-size="20" font-weight="700" letter-spacing="4" fill="#3d4f6f">SOLUTION EBOOK</text>
+  <text x="300" y="148" font-size="40" font-weight="800" fill="#1f2430">Basic Computation</text>
+  <text x="300" y="196" font-size="40" font-weight="800" fill="#1f2430">&amp; Divisibility Tests</text>
+  <g font-size="20" font-weight="700" fill="#3d4f6f" text-anchor="middle">
+    <rect x="300" y="222" width="44" height="34" rx="8" fill="none" stroke="#3d4f6f" stroke-width="2.5"/><text x="322" y="246">A</text>
+    <rect x="354" y="222" width="44" height="34" rx="8" fill="none" stroke="#3d4f6f" stroke-width="2.5"/><text x="376" y="246">B</text>
+  </g>
+  <g font-size="36" font-weight="800" fill="#1f2430">
+    <text x="320" y="360">1</text>
+    <text x="368" y="360">3</text>
+    <text x="416" y="360">5</text>
+  </g>
+  <path d="M308 372H456" stroke="#3d4f6f" stroke-width="3"/>
+  <g font-size="18" font-weight="700" fill="#3d4f6f">
+    <text x="318" y="402">1+3+5 = 9</text>
+    <text x="318" y="432">÷ 3 and ÷ 9</text>
+  </g>
+  <g stroke="#1f2430" stroke-width="2.5" fill="none">
+    <circle cx="560" cy="355" r="28"/>
+    <circle cx="640" cy="355" r="28"/>
+    <circle cx="720" cy="355" r="28"/>
+  </g>
+  <g font-size="26" font-weight="800" fill="#3d4f6f" text-anchor="middle">
+    <text x="560" y="364">2</text>
+    <text x="640" y="364">5</text>
+    <text x="720" y="364">10</text>
+  </g>
+  <g font-size="16" fill="#1f2430" text-anchor="middle">
+    <text x="560" y="410">last digit</text>
+    <text x="640" y="410">ends 0/5</text>
+    <text x="720" y="410">ends 0</text>
+  </g>
+</svg>

@@ -1,6 +1,19 @@
 /* Tracy · Maths KOC — submissions. */
 KOC.works('maths', 'tracy', [
   {
+    id: 's1-jm00-basic-computation-ebook',
+    title: 'JM00 · Basic Computation & Divisibility Tests (A/B)',
+    type: 'interactive',
+    chapter: 'S1 JM00',
+    submitted: '2026-12-20',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm00.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm00.html',
+    notes: 'Solution ebook for JM00 (A) and (B).'
+  },
+  {
     id: 's1-jm01-directed-numbers-ebook',
     title: 'JM01 · Directed Numbers (A/B/C)',
     type: 'interactive',
@@ -12,6 +25,19 @@ KOC.works('maths', 'tracy', [
     cover: 'content/maths/tracy/covers/jm01.svg',
     src: 'https://unikoc5.github.io/maths-ebook-local/jm01.html',
     notes: 'Solution ebook for JM01 (A), (B) and (C).'
+  },
+  {
+    id: 's1-jm02-algebraic-expressions-ebook',
+    title: 'JM02 · Algebraic Expressions & Equations (A–E)',
+    type: 'interactive',
+    chapter: 'S1 JM02',
+    submitted: '2026-12-20',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S1'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm02.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm02.html',
+    notes: 'Solution ebook for JM02 (A), (B), (C), (D) and (E).'
   },
   {
     id: 's1-jm05-intro-geometry-ebook',

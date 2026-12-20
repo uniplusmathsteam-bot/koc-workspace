@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#2a7d4f"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S1 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">02</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="88" font-size="20" font-weight="700" letter-spacing="4" fill="#2a7d4f">SOLUTION EBOOK</text>
+  <text x="300" y="148" font-size="38" font-weight="800" fill="#1f2430">Algebraic Expressions</text>
+  <text x="300" y="196" font-size="38" font-weight="800" fill="#1f2430">&amp; Equations</text>
+  <g font-size="20" font-weight="700" fill="#2a7d4f" text-anchor="middle">
+    <rect x="300" y="222" width="40" height="34" rx="8" fill="none" stroke="#2a7d4f" stroke-width="2.5"/><text x="320" y="246">A</text>
+    <rect x="348" y="222" width="40" height="34" rx="8" fill="none" stroke="#2a7d4f" stroke-width="2.5"/><text x="368" y="246">B</text>
+    <rect x="396" y="222" width="40" height="34" rx="8" fill="none" stroke="#2a7d4f" stroke-width="2.5"/><text x="416" y="246">C</text>
+    <rect x="444" y="222" width="40" height="34" rx="8" fill="none" stroke="#2a7d4f" stroke-width="2.5"/><text x="464" y="246">D</text>
+    <rect x="492" y="222" width="40" height="34" rx="8" fill="none" stroke="#2a7d4f" stroke-width="2.5"/><text x="512" y="246">E</text>
+  </g>
+  <g stroke="#1f2430" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="310" y="340" width="36" height="90" rx="4" fill="#2a7d4f" fill-opacity=".28"/>
+    <rect x="354" y="340" width="36" height="90" rx="4" fill="#2a7d4f" fill-opacity=".28"/>
+    <rect x="398" y="340" width="36" height="90" rx="4" fill="#2a7d4f" fill-opacity=".28"/>
+    <rect x="450" y="385" width="44" height="45" rx="4" fill="#fff"/>
+    <rect x="502" y="385" width="44" height="45" rx="4" fill="#fff"/>
+  </g>
+  <g font-size="22" font-weight="700" fill="#1f2430" text-anchor="middle">
+    <text x="328" y="395" font-style="italic">x</text>
+    <text x="372" y="395" font-style="italic">x</text>
+    <text x="416" y="395" font-style="italic">x</text>
+    <text x="472" y="416">2</text>
+    <text x="524" y="416">2</text>
+  </g>
+  <text x="570" y="400" font-size="34" font-weight="800" fill="#2a7d4f">=</text>
+  <text x="620" y="405" font-size="32" font-weight="800" fill="#1f2430">3<tspan font-style="italic">x</tspan> + 4</text>
+</svg>
