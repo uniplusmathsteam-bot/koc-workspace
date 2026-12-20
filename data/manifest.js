@@ -6,7 +6,7 @@
  * so two teams submitting on the same day never touch the same file.
  */
 KOC.manifest([
-  'content/maths/eric/works.js?v=20261219-jm06v2',
+  'content/maths/eric/works.js?v=20261220-jm06v3',
   'content/maths/hugo/works.js?v=20261012a',
   'content/maths/rachel/works.js?v=20261001',
   'content/maths/tracy/works.js?v=20261220-jm0002',

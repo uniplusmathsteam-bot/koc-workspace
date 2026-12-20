@@ -236,6 +236,7 @@ const LIST = [
   },
   {
     id: "q9",
+    with: ["q9p"],
     boxes: [{
       bare: true,
       steps: [
@@ -248,6 +249,7 @@ const LIST = [
   },
   {
     id: "q9p",
+    ctlOf: "q9",
     boxes: [{
       bare: true,
       steps: [

@@ -27,6 +27,8 @@ let frame = 0;
 let stops = [];
 let target = null;
 let scrubbing = false;
+let pending = null;
+let seekTries = 0;
 
 const $ = (sel) => modal.querySelector(sel);
 
@@ -39,14 +41,33 @@ function stepping() {
   return stops.length > 0 && localStorage.getItem(STEP_KEY) !== "off";
 }
 
+function shownAt() {
+  const v = $("video");
+  // A seek is not finished until the picture lands. Keep the clock and the bar
+  // on the time the user chose, or a slow seek reads as a jump back to 0.
+  if (pending != null && Math.abs((v.currentTime || 0) - pending) > 0.05) return pending;
+  return v.currentTime || 0;
+}
+
+function seekTo(time) {
+  const v = $("video");
+  const d = v.duration || 0;
+  const t = Math.max(0, Math.min(d, time));
+  pending = t;
+  seekTries = 0;
+  if (Math.abs((v.currentTime || 0) - t) > 0.01) v.currentTime = t;
+  showTime();
+}
+
 function showTime() {
   const v = $("video");
   const d = v.duration || 0;
-  $(".gd-seek").value = d ? String(Math.round((v.currentTime / d) * 1000)) : "0";
-  $(".gd-time").textContent = `${clock(v.currentTime)} / ${clock(d)}`;
+  const at = shownAt();
+  if (!scrubbing) $(".gd-seek").value = d ? String(Math.round((at / d) * 1000)) : "0";
+  $(".gd-time").textContent = `${clock(at)} / ${clock(d)}`;
   if (stops.length) {
-    const at = stops.filter((s) => s < v.currentTime - 0.05).length + 1;
-    $(".gd-slide").textContent = `Slide ${at} / ${stops.length + 1}`;
+    const slide = stops.filter((s) => s < at - 0.05).length + 1;
+    $(".gd-slide").textContent = `Slide ${Math.min(slide, stops.length + 1)} / ${stops.length + 1}`;
   }
 }
 
@@ -102,23 +123,18 @@ function replay() {
 
 function seek(by) {
   const v = $("video");
-  v.currentTime = Math.max(0, Math.min(v.duration || 0, v.currentTime + by));
-  showTime();
+  seekTo(Math.max(0, Math.min(v.duration || 0, shownAt() + by)));
 }
 
-/** Playing: jump to the end of this slide. Paused: play the next slide. */
+/** Jump to the end of the next slide. From the middle of a slide, that is this slide's own end. */
 function next() {
   const v = $("video");
   if (!stops.length) return seek(5);
-  if (v.ended) return;
-  if (!v.paused) {
-    const end = stops.find((s) => s > v.currentTime + 0.05);
-    target = null;
-    v.pause();
-    v.currentTime = end ?? v.duration;
-  } else {
-    v.play().catch(() => {});
-  }
+  const ends = [...stops, v.duration || 0];
+  target = null;
+  v.pause();
+  const dest = ends.find((s) => s > shownAt() + 0.15);
+  seekTo(dest == null ? (v.duration || 0) : dest);
 }
 
 /** Back to the end of the slide before this one (the opening frame from the first slide). */
@@ -128,7 +144,7 @@ function prev() {
   const before = stops.filter((s) => s < v.currentTime - 0.1);
   target = null;
   v.pause();
-  v.currentTime = before.length ? before[before.length - 1] : 0;
+  seekTo(before.length ? before[before.length - 1] : 0);
 }
 
 function showStep() {
@@ -201,30 +217,66 @@ function build() {
     showTime();
   });
   v.addEventListener("seeked", () => {
+    if (pending != null && Math.abs(v.currentTime - pending) > 0.12 && seekTries < 2) {
+      seekTries += 1;
+      v.currentTime = pending;
+      return;
+    }
+    pending = null;
+    seekTries = 0;
     if (!v.paused) arm();
+    showTime();
   });
   const seek = $(".gd-seek");
-  const beginScrub = () => {
+  const beginScrub = (event) => {
     scrubbing = true;
     target = null;
     if (!v.paused) v.pause();
+    if (event?.pointerId != null) seek.setPointerCapture?.(event.pointerId);
+    if (event?.clientX != null) scrubTo(event.clientX);
   };
   const endScrub = () => {
     if (!scrubbing) return;
     scrubbing = false;
+    if (v.duration) seekTo((Number(seek.value) / 1000) * v.duration);
     arm();
     showTime();
   };
-  seek.addEventListener("pointerdown", beginScrub);
-  seek.addEventListener("input", (event) => {
-    if (!scrubbing) beginScrub();
-    if (v.duration) v.currentTime = (Number(event.target.value) / 1000) * v.duration;
-    showTime();
+  const scrubTo = (clientX) => {
+    const box = seek.getBoundingClientRect();
+    const p = Math.max(0, Math.min(1, (clientX - box.left) / Math.max(1, box.width)));
+    seek.value = String(Math.round(p * 1000));
+    if (v.duration) seekTo(p * v.duration);
+    else showTime();
+  };
+  seek.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    beginScrub(event);
   });
+  // The dialog stops pointer events from bubbling, so a window listener on the
+  // bubble path never sees the drag. Capture, and the bar itself, still do.
+  const follow = (event) => {
+    if (!scrubbing) return;
+    scrubTo(event.clientX);
+  };
+  seek.addEventListener("pointermove", follow);
   seek.addEventListener("pointerup", endScrub);
   seek.addEventListener("pointercancel", endScrub);
+  window.addEventListener("pointermove", follow, true);
+  window.addEventListener("pointerup", endScrub, true);
+  window.addEventListener("pointercancel", endScrub, true);
+  seek.addEventListener("input", (event) => {
+    if (!scrubbing) beginScrub(event);
+    if (v.duration) seekTo((Number(event.target.value) / 1000) * v.duration);
+    else showTime();
+  });
   seek.addEventListener("change", endScrub);
-  modal.addEventListener("click", (event) => {
+  let skipClick = false;
+  const actOn = (event) => {
+    if (skipClick) {
+      skipClick = false;
+      return;
+    }
     const act = event.target.closest("[data-gd]")?.dataset.gd;
     if (act === "close" || event.target === modal) closeGuide();
     else if (act === "replay") replay();
@@ -233,7 +285,20 @@ function build() {
     else if (act === "step") toggleStep();
     else if (act === "full") toggleFull();
     else if (act === "play" || event.target === v) toggle();
-  });
+  };
+  modal.addEventListener("click", actOn);
+  // A click can be lost if the dialog swallows the pointer. The buttons act on release too.
+  for (const name of ["prev", "next", "play"]) {
+    $(`[data-gd="${name}"]`).addEventListener("pointerup", (event) => {
+      if (event.button != null && event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      skipClick = true;
+      if (name === "prev") prev();
+      else if (name === "next") next();
+      else toggle();
+    });
+  }
   // The reader pans, zooms and inks on these; the dialog keeps them to itself.
   for (const type of ["pointerdown", "pointermove", "pointerup", "wheel", "touchstart", "touchmove"]) {
     modal.addEventListener(type, (event) => event.stopPropagation(), { passive: true });
@@ -271,6 +336,9 @@ export function openGuide(id, label) {
   trigger = document.activeElement;
   stops = Array.isArray(guide.stops) ? guide.stops : [];
   target = null;
+  pending = null;
+  seekTries = 0;
+  scrubbing = false;
   modal.querySelectorAll(".gd-slides").forEach((el) => { el.hidden = !stops.length; });
   showStep();
   $("#gd-title").textContent = `${label}: solution guide`;
@@ -296,6 +364,9 @@ function closeGuide() {
   $("video").pause();
   cancelAnimationFrame(frame);
   target = null;
+  pending = null;
+  seekTries = 0;
+  scrubbing = false;
   modal.hidden = true;
   window.removeEventListener("keydown", onKey, true);
   trigger?.focus?.({ preventScroll: true });

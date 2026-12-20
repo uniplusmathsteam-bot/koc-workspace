@@ -790,7 +790,7 @@ body.tools-collapsed #tools-collapse { opacity: 1; }
   font: 700 14px/1 "Segoe UI Symbol", var(--font-ui);
   cursor: pointer;
 }
-.gd-seek { flex: 1 1 auto; min-width: 0; height: 28px; margin: 0; accent-color: #1d8a4a; cursor: pointer; }
+.gd-seek { flex: 1 1 auto; min-width: 0; height: 36px; margin: 0; accent-color: #1d8a4a; cursor: pointer; touch-action: none; }
 .gd-time { flex: none; min-width: 84px; text-align: right; font-variant-numeric: tabular-nums; }
 .gd-slide { flex: none; min-width: 84px; text-align: center; color: #26313d; font-variant-numeric: tabular-nums; }
 .gd-bar button[data-gd="prev"], .gd-bar button[data-gd="next"] { font-size: 20px; }

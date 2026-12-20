@@ -578,7 +578,7 @@
           360,
           420
         ],
-        "space": 124
+        "space": 140
       },
       "q17": {
         "region": [
@@ -639,7 +639,7 @@
       "src": "media/guide-q8.mp4",
       "poster": "media/guide-q8.jpg",
       "stops": [
-        4.73
+        6.67
       ]
     },
     {
@@ -648,7 +648,7 @@
       "src": "media/guide-q12.mp4",
       "poster": "media/guide-q12.jpg",
       "stops": [
-        9.17
+        10.8
       ]
     },
     {
@@ -657,7 +657,7 @@
       "src": "media/guide-q13.mp4",
       "poster": "media/guide-q13.jpg",
       "stops": [
-        3.93
+        7.2
       ]
     },
     {

@@ -116,6 +116,7 @@ const LIST = [
   },
   {
     id: "q3",
+    ctlAt: [356, 534],
     links: [
       { key: "g", color: "blue", note: "the groups: 5 dollars wide", q: ["$50 − $54, $55 − 59, etc."] },
       { key: "lt", color: "amber", note: "less than \\$60: the first two groups", q: ["less than $60"] },
@@ -166,7 +167,8 @@ const LIST = [
   },
   {
     id: "q5",
-    ctlAt: [432, 702],
+    with: ["q5b"],
+    ctlAt: [432, 708],
     boxes: [{
       bare: true,
       steps: [
@@ -180,6 +182,7 @@ const LIST = [
   },
   {
     id: "q5b",
+    ctlOf: "q5",
     links: [
       { key: "gt", color: "pink", note: "more than 30: the last two groups", q: ["more than 30 marks"] },
       { key: "c", color: "amber", note: "less than 60% → remedial lesson", q: ["less than 60%"] },
@@ -216,6 +219,7 @@ const LIST = [
   },
   {
     id: "q7",
+    ctlAt: [334, 748],
     links: [
       { key: "c", color: "blue", note: "the claim: 3 students", q: ["3 students"] },
       { key: "ab", color: "amber", note: "50 or above: stems 5 and 6", q: ["50 comic books or above"] },
@@ -265,7 +269,7 @@ const LIST = [
   },
   {
     id: "q9",
-    with: ["q9g"],
+    with: ["q9g", "q9b"],
     links: [
       { key: "tr", color: "amber", note: "a trend → broken line graph", q: ["predict the trend"] },
     ],
@@ -304,6 +308,7 @@ const LIST = [
   },
   {
     id: "q9b",
+    ctlOf: "q9",
     boxes: [{
       w: 170,
       steps: [
@@ -315,6 +320,7 @@ const LIST = [
   },
   {
     id: "q10g",
+    with: ["q10"],
     boxes: [{
       bare: true,
       steps: [
@@ -338,6 +344,7 @@ const LIST = [
   },
   {
     id: "q10",
+    ctlOf: "q10g",
     links: [
       { key: "f", color: "amber", note: "fastest → the steepest segment", q: ["grow the fastest"] },
     ],
@@ -351,10 +358,12 @@ const LIST = [
   },
   {
     id: "q11",
+    with: ["q11b", "q11c"],
     boxes: [{ steps: [t("Chinese songs", "largest sector: 50%")] }],
   },
   {
     id: "q11b",
+    ctlOf: "q11",
     boxes: [{
       steps: [
         m(`100\\% - 50\\% - 25\\% - 15\\% = ${U("10\\%")}`, "whole = 100%"),
@@ -363,6 +372,7 @@ const LIST = [
   },
   {
     id: "q11c",
+    ctlOf: "q11",
     boxes: [{
       steps: [
         m("360^\\circ \\times 10\\%"),
@@ -372,6 +382,7 @@ const LIST = [
   },
   {
     id: "q12",
+    with: ["q12b"],
     boxes: [{
       steps: [
         m("x^\\circ + 50^\\circ + 80^\\circ + 30^\\circ + 90^\\circ = 360^\\circ", "∠s at a pt."),
@@ -381,6 +392,7 @@ const LIST = [
   },
   {
     id: "q12b",
+    ctlOf: "q12",
     links: [
       { key: "inc", color: "amber", note: "the whole circle, 360°, is \\$7 200", q: ["monthly income of the family is $7 200"] },
     ],
@@ -467,14 +479,17 @@ const LIST = [
   },
   {
     id: "q15",
+    with: ["q15b", "q15c"],
     boxes: [{ steps: [t("$60$ mm", "week 2 on the graph")] }],
   },
   {
     id: "q15b",
+    ctlOf: "q15",
     boxes: [{ steps: [t("Week $4$ and week $6$", "both 40 mm")] }],
   },
   {
     id: "q15c",
+    ctlOf: "q15",
     boxes: [{
       steps: [
         t("Total rainfall"),
@@ -485,6 +500,8 @@ const LIST = [
   },
   {
     id: "q16",
+    // Keep the panel beside (c), so the review tag for 10 sandals can sit right of (a).
+    ctlAt: [350, 320],
     links: [
       { key: "one", color: "green", note: "the bars and the sectors show the same ladies", q: ["each lady can only choose one favourite type of shoes"] },
       { key: "pc", color: "amber", note: "sandals or training shoes: all but boots and high heels", q: ["choose sandals or training shoes"] },
@@ -558,8 +575,9 @@ const LIST = [
   },
   {
     id: "q18",
-    with: ["q18t"],
-    ctlAt: [508, 286],
+    with: ["q18t", "q18b", "q18p", "q18c"],
+    // The table fills the width, so the shared panel sits in the blank right of the pie.
+    ctlAt: [508, 448],
     boxes: [{
       steps: [
         t("Let the first class interval be $1 - x$."),
@@ -586,11 +604,12 @@ const LIST = [
   },
   {
     id: "q18b",
+    ctlOf: "q18",
     boxes: [{ steps: [t("$20$ students took part in this quiz.", "total frequency")] }],
   },
   {
     id: "q18p",
-    ctlOf: "q18c",
+    ctlOf: "q18",
     boxes: [{
       bare: true,
       steps: [
@@ -603,7 +622,7 @@ const LIST = [
   },
   {
     id: "q18c",
-    with: ["q18p"],
+    ctlOf: "q18",
     boxes: [
       {
         steps: [

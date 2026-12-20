@@ -562,16 +562,42 @@ function inkWidth(el) {
   return right;
 }
 
+/** Right edge of the written lines, so a scroll bar can sit beside the working. */
+function textRight(el) {
+  let right = 0;
+  const base = el.getBoundingClientRect().left;
+  const scale = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+  for (const ln of el.querySelectorAll(".ln, .hd, .rs")) {
+    const range = document.createRange();
+    range.selectNodeContents(ln);
+    const rect = range.getBoundingClientRect();
+    if (rect.width > 0) right = Math.max(right, (rect.right - base) / (scale || 1));
+  }
+  return right || inkWidth(el);
+}
+
 function graphicButton(id) {
   return `<button type="button" data-act="graphic" data-q="${id}" title="Open the interactive graphic"><svg viewBox="0 0 20 20"><path d="M3 16h14M5 13l4-5 3 3 4-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+}
+
+/** Height available to a panel: a shared panel may use the span of every part it reveals. */
+function panelHeight(qa) {
+  const sheet = qa.closest(".sheet");
+  if (!sheet) return qa.offsetHeight;
+  const boxes = ctlMembers(qa.dataset.q).map((id) => sheet.querySelector(`.qa[data-q="${id}"]`)).filter(Boolean);
+  if (boxes.length < 2) return qa.offsetHeight;
+  const top = Math.min(...boxes.map((el) => el.offsetTop));
+  const bottom = Math.max(...boxes.map((el) => el.offsetTop + el.offsetHeight));
+  return Math.max(qa.offsetHeight, bottom - top);
 }
 
 /** The control grid for a region `h` tall: the buttons wrap into columns when it is short. */
 function ctlGrid(qa, h) {
   if (qa.querySelector(".ctl.one")) return { rows: 1, side: false, width: 27 };
   const count = qa.querySelectorAll(".ctl button").length;
-  const rows = Math.max(2, Math.min(count, Math.floor((h + 3) / 25)));
-  const cols = Math.ceil(count / rows);
+  // One column when the region is tall enough for every button; otherwise two.
+  const cols = count * 25 + 12 <= h + 13 || count <= 2 ? 1 : 2;
+  const rows = Math.ceil(count / cols);
   // In a short region the step counter would hang well below the buttons, over the next question.
   const side = rows * 25 + 12 > h + 13;
   return { rows, side, width: cols * 27 };
@@ -586,9 +612,9 @@ function ctlGrid(qa, h) {
 /** Puts a scrolling answer's bar just right of its ink, even when this region has no buttons. */
 function placeBar(qa, els) {
   if (!qa.classList.contains("scroll")) return;
-  const right = els.reduce((m, el) => Math.max(m, el.offsetLeft + inkWidth(el)), 0);
+  const right = els.reduce((m, el) => Math.max(m, el.offsetLeft + textRight(el)), 0);
   qa.querySelector(".qa-in").style.width = `${Math.ceil(right) + 2}px`;
-  qa.querySelector(".qa-bar").style.left = `${Math.ceil(right) + 3}px`;
+  qa.querySelector(".qa-bar").style.left = `${Math.ceil(right) + 2}px`;
 }
 
 function placeCtl(qa, els) {
@@ -602,15 +628,14 @@ function placeCtl(qa, els) {
   const pinned = SOLUTION_BY_ID[qa.dataset.q]?.ctlAt;
   if (pinned && !ctl.classList.contains("one")) {
     const sheet = qa.closest(".sheet");
-    const buttons = ctl.querySelectorAll("button").length;
-    ctl.style.setProperty("--rows", 1);
-    ctl.classList.add("side");
-    // A one-row panel that would run off the page stays stacked, so a pin on the right margin can hold.
-    if (sheet && pinned[0] + ctl.offsetWidth > sheet.offsetWidth - 4) {
-      ctl.style.setProperty("--rows", String(Math.max(1, buttons)));
-      ctl.classList.remove("side");
-    }
-    ctl.style.left = `${pinned[0] - (parseFloat(qa.style.left) || 0)}px`;
+    const { rows, side } = ctlGrid(qa, panelHeight(qa));
+    ctl.style.setProperty("--rows", String(rows));
+    ctl.classList.toggle("side", side);
+    let pinX = pinned[0];
+    // A side counter sits past the buttons. Keep it on the page.
+    if (sheet && side && pinX + ctl.offsetWidth + 28 > sheet.offsetWidth - 4) ctl.classList.remove("side");
+    if (sheet && pinX + ctl.offsetWidth > sheet.offsetWidth - 4) pinX = Math.max(4, sheet.offsetWidth - ctl.offsetWidth - 6);
+    ctl.style.left = `${pinX - (parseFloat(qa.style.left) || 0)}px`;
     // The band is the region as printed: the sheet may have opened space above it since.
     ctl.style.top = `${pinned[1] - (qa.band ? qa.band[0] : parseFloat(qa.style.top) || 0)}px`;
     ctl.style.right = "auto";
@@ -620,14 +645,17 @@ function placeCtl(qa, els) {
     separateCtl(qa);
     return;
   }
-  const { rows, side, width } = ctlGrid(qa, qa.offsetHeight);
+  const grid = ctlGrid(qa, panelHeight(qa));
+  const { rows, width } = grid;
+  let side = grid.side;
   ctl.style.setProperty("--rows", rows);
   ctl.classList.toggle("side", side);
   const right = els.reduce((m, el) => Math.max(m, el.offsetLeft + inkWidth(el)), 0);
   const bar = qa.classList.contains("scroll") ? BAR : 0;
   if (bar) {
-    qa.querySelector(".qa-in").style.width = `${Math.ceil(right) + 2}px`;
-    qa.querySelector(".qa-bar").style.left = `${Math.ceil(right) + 3}px`;
+    const text = els.reduce((m, el) => Math.max(m, el.offsetLeft + textRight(el)), 0);
+    qa.querySelector(".qa-in").style.width = `${Math.ceil(text) + 2}px`;
+    qa.querySelector(".qa-bar").style.left = `${Math.ceil(text) + 2}px`;
   }
   const limit = qa.offsetWidth - width - (side ? 24 : 0);
   const x0 = parseFloat(qa.style.left) || 0;
@@ -636,12 +664,22 @@ function placeCtl(qa, els) {
   const [b0, b1] = qa.band || [y0, y0 + qa.offsetHeight];
   const fig = onGrid(qa.dataset.q) ? null : figureLeft(qa, b0, b1, x0);
   const figLimit = fig == null ? Infinity : fig - x0 - FIG_MARGIN - width - (side ? 24 : 0);
-  const gap = 14;
+  const gap = 18;
   let left = Math.min(right + gap + bar, limit, figLimit);
   if (left < right + gap + bar) left = Math.min(right + gap + bar, figLimit);
   ctl.style.left = `${Math.max(0, left)}px`;
   ctl.style.right = "auto";
   ctl.style.top = "0px";
+  const sheetNow = qa.closest(".sheet");
+  if (side && sheetNow) {
+    const scale = sheetScale(sheetNow);
+    const sr = sheetNow.getBoundingClientRect();
+    const cr = ctl.getBoundingClientRect();
+    if ((cr.right - sr.left) / scale + 28 > sheetNow.offsetWidth - 4) {
+      side = false;
+      ctl.classList.remove("side");
+    }
+  }
   ctl.dataset.home = ctl.style.left;
   separateCtl(qa);
 }
@@ -662,6 +700,19 @@ function pageBox(sheet, el) {
     x1: (r.right - sr.left) / scale,
     y1: (r.bottom - sr.top) / scale,
   };
+}
+
+/** A step line is often stretched past its words. Only the words themselves block the panel. */
+function contentBox(sheet, el) {
+  const box = pageBox(sheet, el);
+  if (!el.matches(".ln, .hd, .tc.fill") || !el.children.length) return box;
+  let x1 = box.x0;
+  for (const kid of el.children) {
+    if (!kid.offsetWidth) continue;
+    x1 = Math.max(x1, pageBox(sheet, kid).x1);
+  }
+  if (x1 > box.x0 + 1) box.x1 = Math.min(box.x1, x1);
+  return box;
 }
 
 /** Grown-sheet y back to the printed page, so the page image can be sampled. */
@@ -693,7 +744,7 @@ function printedHit(sheet, box) {
   for (let y = y0; y <= y1; y += 2) {
     for (let x = x0; x <= x1; x += 2) {
       const i = (y * w + x) * 4;
-      if (data[i] + data[i + 1] + data[i + 2] < 640 && ++dark >= 5) return true;
+      if (data[i] + data[i + 1] + data[i + 2] < 680 && ++dark >= 3) return true;
     }
   }
   return false;
@@ -714,13 +765,19 @@ function separateCtl(qa) {
   for (const member of ctlMembers(lead)) {
     const other = sheet.querySelector(`.qa[data-q="${member}"]`);
     if (!other) continue;
-    ink.push(...[...other.querySelectorAll(".ln, .hd, .tc.fill, tr.wait")].filter((el) => el.offsetWidth > 0).map((el) => pageBox(sheet, el)));
+    ink.push(...[...other.querySelectorAll(".ln, .hd, .tc.fill, tr.wait")].filter((el) => el.offsetWidth > 0).map((el) => contentBox(sheet, el)));
+  }
+  // Other parts on this page are obstacles only. Their boxes must not pull this panel away.
+  const foreign = [];
+  for (const other of sheet.querySelectorAll(".qa")) {
+    if (ctlMembers(lead).includes(other.dataset.q)) continue;
+    foreign.push(...[...other.querySelectorAll(".ln, .hd, .tc.fill, tr.wait")].filter((el) => el.offsetWidth > 0).map((el) => contentBox(sheet, el)));
   }
   const others = [...sheet.querySelectorAll(".ctl")].filter((el) => el !== ctl).map((el) => pageBox(sheet, el));
   const qaBox = pageBox(sheet, qa);
   const hits = (a, b) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
   const panelBox = (x, y) => {
-    const w = ctl.offsetWidth;
+    const w = ctl.offsetWidth + (ctl.classList.contains("side") ? 28 : 0);
     const h = ctl.offsetHeight + (ctl.classList.contains("side") ? 0 : 12);
     return { x0: x, y0: y, x1: x + w, y1: y + h };
   };
@@ -728,8 +785,10 @@ function separateCtl(qa) {
     const me = panelBox(x, y);
     if (me.x0 < 4 || me.x1 > sheet.offsetWidth - 4 || me.y0 < 2 || me.y1 > sheet.offsetHeight - 2) return false;
     if (ink.some((b) => hits(me, { x0: b.x0 - 8, y0: b.y0 - 4, x1: b.x1 + 8, y1: b.y1 + 4 }))) return false;
+    if (foreign.some((b) => hits(me, { x0: b.x0 - 8, y0: b.y0 - 4, x1: b.x1 + 8, y1: b.y1 + 4 }))) return false;
     if (others.some((b) => hits(me, b))) return false;
-    return !printedHit(sheet, me);
+    // Keep a clear gap from the printed question, not just a miss of the ink.
+    return !printedHit(sheet, { x0: me.x0 - 8, y0: me.y0 - 6, x1: me.x1 + 8, y1: me.y1 + 6 });
   };
   const place = (x, y) => {
     ctl.style.left = `${x - qaBox.x0}px`;
@@ -752,7 +811,14 @@ function separateCtl(qa) {
       [sheet.offsetWidth - w - 6, union.y0],
       [6, union.y0],
       [union.x0, union.y0 - ctl.offsetHeight - 14],
+      [union.x0, union.y1 + 18],
+      [6, union.y1 + 10],
+      [sheet.offsetWidth - w - 6, union.y1 + 10],
     ];
+    // Nearby empty seats, so a free corner such as the blank under a table can hold the panel.
+    for (let y = Math.max(4, union.y0 - 8); y <= Math.min(sheet.offsetHeight - ctl.offsetHeight - 4, union.y1 + 48); y += 10) {
+      for (const x of [union.x1 + 12, union.x0 - w - 12, 8, sheet.offsetWidth - w - 8]) list.push([x, y]);
+    }
     // Two printed tables of the same part: keep the panel to the right of the right-hand table.
     if (regions.length > 1) {
       const right = regions.reduce((a, b) => (a.x1 > b.x1 ? a : b));
@@ -764,11 +830,17 @@ function separateCtl(qa) {
   let chosen = pick(candidates(ctl.offsetWidth));
   if (!chosen && !ctl.classList.contains("one")) {
     const count = ctl.querySelectorAll("button").length;
-    ctl.style.setProperty("--rows", String(Math.max(1, count)));
-    ctl.classList.remove("side");
+    const cols = count <= 2 ? 1 : 2;
+    ctl.style.setProperty("--rows", String(Math.ceil(count / cols)));
     chosen = pick(candidates(ctl.offsetWidth));
   }
-  if (!chosen) return;
+  if (!chosen) {
+    // A panel that would hang off the page steps left onto the margin, if that seat is clear.
+    const edge = pageBox(sheet, ctl);
+    const x = sheet.offsetWidth - ctl.offsetWidth - 4;
+    if (edge.x1 > sheet.offsetWidth - 4 && clearAt(x, edge.y0)) place(x, edge.y0);
+    return;
+  }
   place(chosen[0], chosen[1]);
 }
 
