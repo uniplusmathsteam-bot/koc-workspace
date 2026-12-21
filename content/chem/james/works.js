@@ -7,10 +7,10 @@ KOC.works('chem', 'james', [
     type: 'interactive',
     subject: 'Chem',
     chapter: 'S4 Acids and bases Topic 4',
-    submitted: '2026-12-13',
+    submitted: '2026-12-21',
     tags: ['Interactive', 'S4', 'Acids and bases'],
     elements: ['wood'],
-    src: 'content/chem/james/acids-bases-lab/index.html?v=20261213a',
+    src: 'content/chem/james/acids-bases-lab/index.html?v=20261221a',
     notes: 'HKDSE Topic 4 interactive virtual lab: freely mix 10 acids, alkalis, metals, metal oxides, carbonates, ammonium salts, and acidic gases with realistic Pyrex glassware, exothermic heat probe, Universal Indicator, Page 2 structured examples, Page 3 cation precipitation & excess alkali, Page 4 salt precipitation & ion views, plus water/acidity, dilution safety, basicity, and gas drying mini-labs.'
   },
   {
