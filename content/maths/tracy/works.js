@@ -118,6 +118,19 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM12 (A), (B), (C) and (D).'
   },
   {
+    id: 's2-jm13-algebraic-fractions-formulae-ebook',
+    title: 'JM13 · Algebraic Fractions and Formulae (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM13',
+    submitted: '2026-12-24',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm13.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm13.html',
+    notes: 'Solution ebook for JM13 (A), (B), (C) and (D).'
+  },
+  {
     id: 's2-jm14-angles-related-figures-ebook',
     title: 'JM14 · Angles Related to Figures (A/B/C)',
     type: 'interactive',
