@@ -105,6 +105,45 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM10 (A), (B) and (C).'
   },
   {
+    id: 's2-jm12-identities-factorization-ebook',
+    title: 'JM12 · Identities and Factorization (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM12',
+    submitted: '2026-12-23',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm12.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm12.html',
+    notes: 'Solution ebook for JM12 (A), (B), (C) and (D).'
+  },
+  {
+    id: 's2-jm14-angles-related-figures-ebook',
+    title: 'JM14 · Angles Related to Figures (A/B/C)',
+    type: 'interactive',
+    chapter: 'S2 JM14',
+    submitted: '2026-12-23',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm14.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm14.html',
+    notes: 'Solution ebook for JM14 (A), (B) and (C).'
+  },
+  {
+    id: 's2-jm15-congruence-ebook',
+    title: 'JM15 · Congruence (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM15',
+    submitted: '2026-12-23',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm15.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm15.html',
+    notes: 'Solution ebook for JM15 (A), (B), (C) and (D).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',

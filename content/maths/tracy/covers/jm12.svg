@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#b23a48"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S2 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">12</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#b23a48">SOLUTION EBOOK</text>
+  <text x="300" y="160" font-size="46" font-weight="800" fill="#1f2430">Identities and</text>
+  <text x="300" y="212" font-size="46" font-weight="800" fill="#1f2430">Factorization</text>
+  <g font-size="20" font-weight="700" fill="#b23a48" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#b23a48" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#b23a48" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#b23a48" stroke-width="2.5"/><text x="430" y="269">C</text>
+    <rect x="462" y="245" width="44" height="34" rx="8" fill="none" stroke="#b23a48" stroke-width="2.5"/><text x="484" y="269">D</text>
+  </g>
+  <g stroke="#1f2430" stroke-width="2.5">
+    <rect x="320" y="320" width="95" height="95" fill="#b23a48" fill-opacity=".45"/>
+    <rect x="415" y="320" width="55" height="95" fill="#b23a48" fill-opacity=".2"/>
+    <rect x="320" y="415" width="95" height="55" fill="#b23a48" fill-opacity=".2"/>
+    <rect x="415" y="415" width="55" height="55" fill="#fff"/>
+  </g>
+  <g font-size="20" font-weight="700" fill="#1f2430" text-anchor="middle" font-style="italic">
+    <text x="367" y="374">a²</text>
+    <text x="442" y="374">ab</text>
+    <text x="367" y="449">ab</text>
+    <text x="442" y="449">b²</text>
+  </g>
+  <g font-size="18" font-weight="700" fill="#b23a48" font-style="italic" text-anchor="middle">
+    <text x="305" y="374">a</text>
+    <text x="305" y="449">b</text>
+  </g>
+  <text x="510" y="380" font-size="30" font-weight="800" fill="#1f2430">(<tspan font-style="italic">a</tspan> + <tspan font-style="italic">b</tspan>)²</text>
+  <text x="510" y="428" font-size="26" font-weight="700" fill="#b23a48">= <tspan font-style="italic">a</tspan>² + 2<tspan font-style="italic">ab</tspan> + <tspan font-style="italic">b</tspan>²</text>
+</svg>

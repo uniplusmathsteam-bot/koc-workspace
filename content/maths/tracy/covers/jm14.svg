@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#b5651d"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S2 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">14</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#b5651d">SOLUTION EBOOK</text>
+  <text x="300" y="160" font-size="46" font-weight="800" fill="#1f2430">Angles Related</text>
+  <text x="300" y="212" font-size="46" font-weight="800" fill="#1f2430">to Figures</text>
+  <g font-size="20" font-weight="700" fill="#b5651d" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#b5651d" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#b5651d" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#b5651d" stroke-width="2.5"/><text x="430" y="269">C</text>
+  </g>
+  <g fill="#b5651d">
+    <path d="M330 465L360 465A30 30 0 0 0 347 440.3Z" fill-opacity=".55"/>
+    <path d="M560 465L530 465A30 30 0 0 1 540 442.7Z" fill-opacity=".35"/>
+    <path d="M430 320L413 344.7A30 30 0 0 0 450 342.3Z" fill-opacity=".75"/>
+  </g>
+  <polygon points="330,465 560,465 430,320" fill="none" stroke="#1f2430" stroke-width="3" stroke-linejoin="round"/>
+  <g font-size="20" font-weight="700" fill="#1f2430" font-style="italic" text-anchor="middle">
+    <text x="378" y="455">a</text>
+    <text x="512" y="455">b</text>
+    <text x="431" y="372">c</text>
+  </g>
+  <text x="600" y="395" font-size="30" font-weight="800" fill="#1f2430"><tspan font-style="italic">a</tspan> + <tspan font-style="italic">b</tspan> + <tspan font-style="italic">c</tspan></text>
+  <text x="600" y="440" font-size="30" font-weight="800" fill="#b5651d">= 180°</text>
+</svg>
