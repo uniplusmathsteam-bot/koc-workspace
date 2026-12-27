@@ -157,6 +157,32 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM15 (A), (B), (C) and (D).'
   },
   {
+    id: 's2-jm16-rate-ratio-proportion-ebook',
+    title: 'JM16 · Rate, Ratio and Proportion (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM16',
+    submitted: '2026-12-27',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm16.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm16.html',
+    notes: 'Solution ebook for JM16 (A), (B), (C) and (D).'
+  },
+  {
+    id: 's2-jm19-simultaneous-equations-ebook',
+    title: 'JM19 · Simultaneous Equations (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM19',
+    submitted: '2026-12-27',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm19.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm19.html',
+    notes: 'Solution ebook for JM19 (A), (B), (C) and (D).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',

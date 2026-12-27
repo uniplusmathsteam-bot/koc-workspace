@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#4d7c0f"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S2 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">16</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="88" font-size="20" font-weight="700" letter-spacing="4" fill="#4d7c0f">SOLUTION EBOOK</text>
+  <text x="300" y="148" font-size="44" font-weight="800" fill="#1f2430">Rate, Ratio</text>
+  <text x="300" y="198" font-size="44" font-weight="800" fill="#1f2430">and Proportion</text>
+  <g font-size="20" font-weight="700" fill="#4d7c0f" text-anchor="middle">
+    <rect x="300" y="224" width="44" height="34" rx="8" fill="none" stroke="#4d7c0f" stroke-width="2.5"/><text x="322" y="248">A</text>
+    <rect x="354" y="224" width="44" height="34" rx="8" fill="none" stroke="#4d7c0f" stroke-width="2.5"/><text x="376" y="248">B</text>
+    <rect x="408" y="224" width="44" height="34" rx="8" fill="none" stroke="#4d7c0f" stroke-width="2.5"/><text x="430" y="248">C</text>
+    <rect x="462" y="224" width="44" height="34" rx="8" fill="none" stroke="#4d7c0f" stroke-width="2.5"/><text x="484" y="248">D</text>
+  </g>
+  <g transform="translate(300 302)">
+    <rect x="0" y="0" width="90" height="38" rx="8" fill="#4d7c0f" stroke="#1f2430" stroke-width="2.5"/>
+    <rect x="96" y="0" width="135" height="38" rx="8" fill="#4d7c0f" fill-opacity=".2" stroke="#4d7c0f" stroke-width="2.5"/>
+    <text x="45" y="26" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">2</text>
+    <text x="163" y="26" font-size="20" font-weight="800" fill="#4d7c0f" text-anchor="middle">3</text>
+    <text x="256" y="26" font-size="22" font-weight="800" fill="#1f2430">2 : 3</text>
+    <rect x="0" y="54" width="120" height="38" rx="8" fill="#4d7c0f" stroke="#1f2430" stroke-width="2.5"/>
+    <rect x="126" y="54" width="180" height="38" rx="8" fill="#4d7c0f" fill-opacity=".2" stroke="#4d7c0f" stroke-width="2.5"/>
+    <text x="60" y="80" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">4</text>
+    <text x="216" y="80" font-size="20" font-weight="800" fill="#4d7c0f" text-anchor="middle">6</text>
+    <text x="330" y="80" font-size="22" font-weight="800" fill="#1f2430">4 : 6</text>
+    <rect x="0" y="112" width="248" height="48" rx="12" fill="#4d7c0f" fill-opacity=".12" stroke="#4d7c0f" stroke-width="2.5"/>
+    <text x="124" y="144" font-size="26" font-weight="800" fill="#4d7c0f" text-anchor="middle" font-style="italic">a : b = c : d</text>
+  </g>
+</svg>
