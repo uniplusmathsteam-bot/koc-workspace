@@ -183,6 +183,19 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM19 (A), (B), (C) and (D).'
   },
   {
+    id: 's2-jm20-pythagoras-theorem-ebook',
+    title: "JM20 · Pythagoras' Theorem (A–E)",
+    type: 'interactive',
+    chapter: 'S2 JM20',
+    submitted: '2026-12-27',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm20.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm20.html',
+    notes: 'Solution ebook for JM20 (A), (B), (C), (D) and (E).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',

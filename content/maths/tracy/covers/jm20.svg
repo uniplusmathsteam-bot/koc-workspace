@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#701a75"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S2 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">20</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="88" font-size="20" font-weight="700" letter-spacing="4" fill="#701a75">SOLUTION EBOOK</text>
+  <text x="300" y="148" font-size="46" font-weight="800" fill="#1f2430">Pythagoras&apos;</text>
+  <text x="300" y="198" font-size="46" font-weight="800" fill="#1f2430">Theorem</text>
+  <g font-size="20" font-weight="700" fill="#701a75" text-anchor="middle">
+    <rect x="300" y="224" width="44" height="34" rx="8" fill="none" stroke="#701a75" stroke-width="2.5"/><text x="322" y="248">A</text>
+    <rect x="354" y="224" width="44" height="34" rx="8" fill="none" stroke="#701a75" stroke-width="2.5"/><text x="376" y="248">B</text>
+    <rect x="408" y="224" width="44" height="34" rx="8" fill="none" stroke="#701a75" stroke-width="2.5"/><text x="430" y="248">C</text>
+    <rect x="462" y="224" width="44" height="34" rx="8" fill="none" stroke="#701a75" stroke-width="2.5"/><text x="484" y="248">D</text>
+    <rect x="516" y="224" width="44" height="34" rx="8" fill="none" stroke="#701a75" stroke-width="2.5"/><text x="538" y="248">E</text>
+  </g>
+  <g transform="translate(320 302)">
+    <polygon points="10,148 190,148 10,18" fill="#701a75" fill-opacity=".16" stroke="#1f2430" stroke-width="3.5" stroke-linejoin="round"/>
+    <polyline points="10,128 30,128 30,148" fill="none" stroke="#701a75" stroke-width="2.5"/>
+    <text x="-8" y="92" font-size="24" font-weight="800" fill="#1f2430" font-style="italic" text-anchor="end">a</text>
+    <text x="100" y="174" font-size="24" font-weight="800" fill="#1f2430" font-style="italic" text-anchor="middle">b</text>
+    <text x="114" y="72" font-size="24" font-weight="800" fill="#701a75" font-style="italic">c</text>
+  </g>
+  <g transform="translate(540 364)">
+    <rect x="0" y="0" width="212" height="60" rx="12" fill="#701a75" fill-opacity=".12" stroke="#701a75" stroke-width="2.5"/>
+    <text x="106" y="40" font-size="28" font-weight="800" fill="#701a75" text-anchor="middle" font-style="italic">a&#178; + b&#178; = c&#178;</text>
+  </g>
+</svg>
