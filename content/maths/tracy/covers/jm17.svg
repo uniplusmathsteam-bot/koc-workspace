@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" font-family="Segoe UI, Inter, system-ui, sans-serif">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M25 0H0V25" fill="none" stroke="#e6dccb" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#fbf7ef"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+  <rect width="260" height="500" fill="#c2410c"/>
+  <text x="40" y="90" font-size="26" font-weight="700" letter-spacing="3" fill="#fff" opacity=".85">S2 · JM</text>
+  <text x="30" y="300" font-size="190" font-weight="800" fill="#fff">17</text>
+  <text x="40" y="455" font-size="18" font-weight="700" letter-spacing="5" fill="#fff" opacity=".8">TRACY</text>
+  <text x="300" y="95" font-size="20" font-weight="700" letter-spacing="4" fill="#c2410c">SOLUTION EBOOK</text>
+  <text x="300" y="190" font-size="56" font-weight="800" fill="#1f2430">Similarity</text>
+  <g font-size="20" font-weight="700" fill="#c2410c" text-anchor="middle">
+    <rect x="300" y="245" width="44" height="34" rx="8" fill="none" stroke="#c2410c" stroke-width="2.5"/><text x="322" y="269">A</text>
+    <rect x="354" y="245" width="44" height="34" rx="8" fill="none" stroke="#c2410c" stroke-width="2.5"/><text x="376" y="269">B</text>
+    <rect x="408" y="245" width="44" height="34" rx="8" fill="none" stroke="#c2410c" stroke-width="2.5"/><text x="430" y="269">C</text>
+    <rect x="462" y="245" width="44" height="34" rx="8" fill="none" stroke="#c2410c" stroke-width="2.5"/><text x="484" y="269">D</text>
+  </g>
+  <polygon points="320,455 410,455 342,368" fill="#c2410c" fill-opacity=".18" stroke="#1f2430" stroke-width="3" stroke-linejoin="round"/>
+  <text x="458" y="422" font-size="44" font-weight="800" fill="#c2410c" text-anchor="middle">&#x223C;</text>
+  <text x="458" y="458" font-size="18" font-weight="700" fill="#1f2430" text-anchor="middle">AAA</text>
+  <polygon points="510,455 660,455 546,310" fill="#c2410c" fill-opacity=".12" stroke="#1f2430" stroke-width="3" stroke-linejoin="round"/>
+  <text x="365" y="476" font-size="15" font-weight="700" fill="#c2410c" text-anchor="middle">1</text>
+  <text x="585" y="476" font-size="15" font-weight="700" fill="#c2410c" text-anchor="middle" font-style="italic">k</text>
+</svg>

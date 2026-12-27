@@ -170,6 +170,19 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM16 (A), (B), (C) and (D).'
   },
   {
+    id: 's2-jm17-similarity-ebook',
+    title: 'JM17 · Similarity (A–D)',
+    type: 'interactive',
+    chapter: 'S2 JM17',
+    submitted: '2026-12-27',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm17.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm17.html',
+    notes: 'Solution ebook for JM17 (A), (B), (C) and (D).'
+  },
+  {
     id: 's2-jm19-simultaneous-equations-ebook',
     title: 'JM19 · Simultaneous Equations (A–D)',
     type: 'interactive',
