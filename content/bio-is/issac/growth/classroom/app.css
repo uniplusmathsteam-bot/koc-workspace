@@ -62,3 +62,10 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
   .panel { min-height:420px; }
   #modelStage { flex:none; height:380px; }
 }
+
+#model2dStage { flex:1 1 160px; min-height:200px; position:relative; background:linear-gradient(145deg,#f2f7f4,#faf5ed); border-radius:12px; overflow:hidden; }
+#model2dCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+tr.subrow th, tr.subrow td { border-top: none !important; padding-top: 2px; }
+
+tr:has(+ tr.subrow) th, tr:has(+ tr.subrow) td { border-bottom: none !important; }

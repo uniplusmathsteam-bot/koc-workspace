@@ -181,41 +181,106 @@
     return t < 0.25 ? 0 : t < 0.5 ? 1 : t < 0.75 ? 2 : 3;
   }
   function drawMethod(ctx, w, h, api) {
-    const t = api.t || 0;
-    const step = methodStep(t);
+    const t = clamp(api.t || 0, 0, 1);
+    const time = api.time || 0;
+    const step = t < 0.22 ? 0 : t < 0.50 ? 1 : t < 0.72 ? 2 : 3;
     const titles = [
-      '1 · The organism is dead  生物已經死亡',
-      '2 · Oven at 105°C  以 105°C 烘',
-      '3 · Heat, weigh, heat again  烘、稱、再烘',
-      '4 · Constant mass  恆定質量'
+      '1 · Initial weighing  初次稱重',
+      '2 · Oven drying at 105°C  105°C 烘箱加熱',
+      '3 · Cool & weigh again  冷卻並再稱重',
+      '4 · Repeat until constant mass  重複加熱稱重直至恆重'
     ];
     caption(ctx, w, titles[step]);
-    const ground = Math.min(h * 0.58, h - 78);
-    const plantH = Math.min(70, h * 0.28);
-    const stations = [w * 0.2, w * 0.5, w * 0.8];
-    ctx.fillStyle = '#efe6d4';
-    ctx.fillRect(24, ground, w - 48, 8);
-    if (step === 0) seedling(ctx, stations[0], ground, plantH, true);
-    text(ctx, 'dead 已死亡', stations[0], ground + 24, { align: 'center', size: 12, weight: '700', color: step === 0 ? BLUE : TEAL });
-    const ow = Math.min(92, w * 0.16);
-    const oh = Math.min(110, h * 0.36);
-    oven(ctx, stations[1] - ow / 2, ground - oh, ow, oh, step >= 1);
-    if (step >= 1) seedling(ctx, stations[1], ground - 18, plantH * 0.55, true);
-    text(ctx, 'oven 烘箱', stations[1], ground + 24, { align: 'center', size: 12, weight: '700', color: step === 1 ? BLUE : TEAL });
-    let reading = '—';
+
+    const scaleX = w * 0.28;
+    const ovenX = w * 0.72;
+    const baseY = Math.max(150, h * 0.74);
+    const inOvenY = baseY - 16; // sits cleanly inside the oven chamber square
+    const onScaleY = baseY - 2;
+
+    let sx = scaleX;
+    let sy = onScaleY;
+    let seedH = 44;
+    let dry = t > 0.42;
+    let hotOn = false;
+    let reading = '3.8 g';
     let steady = false;
-    if (step === 2) reading = t < 0.62 ? '3.2 g' : '2.6 g';
-    if (step === 3) { reading = '2.6 g = 2.6 g'; steady = true; }
-    scale(ctx, stations[2], ground - 36, reading, steady);
-    text(ctx, step === 3 ? 'constant 恆定' : 'balance 天平', stations[2], ground + 24, { align: 'center', size: 12, weight: '700', color: step >= 2 ? BLUE : TEAL });
-    if (step === 1) arrow(ctx, stations[0] + 28, ground - 30, stations[1] - ow / 2 - 8, ground - oh / 2, BLUE, 2, 8);
-    if (step === 2) arrow(ctx, stations[1] + ow / 2 + 6, ground - 24, stations[2] - 36, ground - 24, BLUE, 2, 8);
-    if (step === 3) {
-      text(ctx, 'organic matter 有機物', w / 2, 40, { align: 'center', size: 14, weight: '700', color: GREEN });
+
+    if (t < 0.20) {
+      reading = '3.8 g';
+    } else if (t < 0.28) {
+      const k = smooth((t - 0.20) / 0.08);
+      sx = lerp(scaleX, ovenX, k);
+      sy = lerp(onScaleY, inOvenY, k) - 18 * Math.sin(k * Math.PI);
+      seedH = lerp(44, 36, k);
+      reading = '---';
+    } else if (t < 0.50) {
+      sx = ovenX;
+      sy = inOvenY;
+      seedH = 36;
+      hotOn = true;
+      reading = '---';
+    } else if (t < 0.58) {
+      const k = smooth((t - 0.50) / 0.08);
+      sx = lerp(ovenX, scaleX, k);
+      sy = lerp(inOvenY, onScaleY, k) - 18 * Math.sin(k * Math.PI);
+      seedH = lerp(36, 44, k);
+      reading = '---';
+    } else if (t < 0.72) {
+      reading = '2.6 g';
+    } else {
+      // Step 4: repeat step 2-3 at 3x speed (2 quick cycles) to reach constant mass 2.1 g
+      const u = (t - 0.72) / 0.28; // 0..1
+      if (u < 0.82) {
+        const cyc = (u / 0.82) * 2; // 2 fast cycles
+        const f = cyc % 1;
+        const cIdx = Math.floor(cyc);
+        if (f < 0.20) {
+          const k = smooth(f / 0.20);
+          sx = lerp(scaleX, ovenX, k);
+          sy = lerp(onScaleY, inOvenY, k) - 14 * Math.sin(k * Math.PI);
+          seedH = lerp(44, 36, k);
+          reading = '---';
+        } else if (f < 0.55) {
+          sx = ovenX;
+          sy = inOvenY;
+          seedH = 36;
+          hotOn = true;
+          reading = '---';
+        } else if (f < 0.75) {
+          const k = smooth((f - 0.55) / 0.20);
+          sx = lerp(ovenX, scaleX, k);
+          sy = lerp(inOvenY, onScaleY, k) - 14 * Math.sin(k * Math.PI);
+          seedH = lerp(36, 44, k);
+          reading = '---';
+        } else {
+          sx = scaleX;
+          sy = onScaleY;
+          reading = '2.1 g';
+          steady = cIdx >= 1;
+        }
+      } else {
+        sx = scaleX;
+        sy = onScaleY;
+        reading = '2.1 g';
+        steady = true;
+      }
     }
-    hot({ id: 'dead', t: 0.08, x: stations[0] - 40, y: ground - plantH - 10, w: 80, h: plantH + 40 });
-    hot({ id: 'oven', t: 0.36, x: stations[1] - ow / 2 - 8, y: ground - oh - 8, w: ow + 16, h: oh + 40 });
-    hot({ id: 'constant', t: 0.88, x: stations[2] - 50, y: ground - 80, w: 100, h: 110 });
+
+    scale(ctx, scaleX, baseY, reading, steady);
+    oven(ctx, ovenX - 48, baseY - 96, 96, 96, hotOn);
+
+    if (hotOn) {
+      for (let i = 0; i < 4; i++) {
+        const sp = (time * 1.4 + i * 0.25) % 1;
+        disk(ctx, ovenX - 18 + i * 12, lerp(inOvenY - 12, baseY - 64, sp), 2.8, 'rgba(130,190,235,0.75)', BLUE, 0.8);
+      }
+    }
+
+    seedling(ctx, sx, sy, seedH, dry);
+    if (steady) {
+      text(ctx, 'Constant mass 恆重', scaleX, baseY + 46, { align: 'center', size: 12, weight: '700', color: GREEN });
+    }
   }
 
   function drawTubes(ctx, w, h, api) {
@@ -234,7 +299,7 @@
     const total = n * tw + (n - 1) * gap;
     const x0 = (w - total) / 2;
     const top = 36;
-    const th = clamp(h - 112, 78, 230);
+    const th = clamp(h - 112, 150, 230);
     specs.forEach((spec, i) => {
       const x = x0 + i * (tw + gap);
       const on = api.focus === spec.id;
@@ -250,16 +315,18 @@
       ctx.stroke();
       const cotY = top + th - 58;
       if (spec.oil) {
+        const oilTop = Math.max(top + 30, cotY - 46);
         ctx.fillStyle = 'rgba(90,150,210,0.28)';
-        ctx.fillRect(x + 3, cotY - 40, tw - 6, 50);
+        ctx.fillRect(x + 3, oilTop + 8, tw - 6, cotY + 10 - (oilTop + 8));
         ctx.fillStyle = 'rgba(230,190,70,0.95)';
-        ctx.fillRect(x + 3, cotY - 46, tw - 6, 8);
-        text(ctx, 'oil 油', x + tw / 2, cotY - 56, { align: 'center', size: 11, weight: '700', color: GOLD });
+        ctx.fillRect(x + 3, oilTop, tw - 6, 8);
+        const oilSize = fitSize(ctx, 'oil 油', tw - 8, 11, 9);
+        text(ctx, 'oil 油', x + tw / 2, oilTop + 18, { align: 'center', size: oilSize, weight: '700', color: GOLD });
       }
       roundRect(ctx, x + 5, cotY, tw - 10, 26, 4);
       ctx.fillStyle = spec.dry ? '#f6f1e4' : '#d9c7a2';
       ctx.fill();
-      const seedY = spec.oil ? cotY - 16 : cotY + 8;
+      const seedY = cotY + 8;
       for (let k = 0; k < 4; k++) {
         disk(ctx, x + tw * 0.32 + (k % 2) * tw * 0.34, seedY + Math.floor(k / 2) * 12, 4.2, '#6f8f45', '#3e5a28', 1);
       }
@@ -273,7 +340,7 @@
         ctx.quadraticCurveTo(rx + 6, seedY + len * 0.6, rx + 2, seedY + len);
         ctx.stroke();
       }
-      text(ctx, spec.temp, x + tw / 2, top + 16, { align: 'center', size: 13, weight: '700', color: on ? BLUE : TEAL });
+      text(ctx, spec.temp, x + tw / 2, top + 16, { align: 'center', size: fitSize(ctx, spec.temp, tw - 6, 13, 9), weight: '700', color: on ? BLUE : TEAL });
       const parts = spec.en.split(' ');
       const zh = parts.pop();
       const en = parts.join(' ');
@@ -287,7 +354,7 @@
 
   const TEMP_CURVE = [[0, 2], [5, 8], [10, 24], [15, 50], [20, 76], [25, 90], [30, 86], [35, 58], [40, 26], [45, 6], [50, 1]];
   function drawTemp(ctx, w, h, focus) {
-    caption(ctx, w, 'Germination and temperature  萌發與溫度');
+    caption(ctx, w, 'Germination and heat (graph)  萌發與熱度（圖表）');
     const plot = { x: 58, y: 40, w: Math.max(80, w - 84), h: Math.max(80, h - 78) };
     ctx.strokeStyle = '#d5e4dc';
     ctx.lineWidth = 1;
@@ -416,6 +483,375 @@
     hot({ id: 'plot', x: plot.x, y: plot.y, w: plot.w, h: plot.h });
   }
 
+
+  // ---- 2D models that follow the graph (shared playhead with the Graph tag) ----
+  function miniGraph(ctx, plot, series, t, xLabel) {
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    roundRect(ctx, plot.x - 6, plot.y - 6, plot.w + 12, plot.h + 22, 8);
+    ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(plot.x, plot.y);
+    ctx.lineTo(plot.x, plot.y + plot.h);
+    ctx.lineTo(plot.x + plot.w, plot.y + plot.h);
+    ctx.stroke();
+    series.forEach(sr => {
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const u = i / 80;
+        const x = plot.x + u * plot.w;
+        const y = plot.y + plot.h - sr.fn(u) * plot.h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = sr.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+    const cx = plot.x + t * plot.w;
+    ctx.strokeStyle = 'rgba(23,110,170,0.5)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(cx, plot.y);
+    ctx.lineTo(cx, plot.y + plot.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    series.forEach(sr => disk(ctx, cx, plot.y + plot.h - sr.fn(t) * plot.h, 4.5, sr.color, '#fff', 1.5));
+    text(ctx, xLabel, plot.x + plot.w / 2, plot.y + plot.h + 10, { align: 'center', size: 10, weight: '700', color: TEAL });
+    hot({ id: 'plot', x: plot.x, y: plot.y, w: plot.w, h: plot.h });
+  }
+
+  function leaf(ctx, x, y, len, ang, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * 0.5, -len * 0.32, len, 0);
+    ctx.quadraticCurveTo(len * 0.5, len * 0.32, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+  function mixColor(a, b, k) {
+    const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16));
+    const pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+    return 'rgb(' + pa.map((v, i) => Math.round(lerp(v, pb[i], clamp(k, 0, 1)))).join(',') + ')';
+  }
+
+
+  function drawConditionGraphs(ctx, w, h) {
+    const padX = 28, padR = 14, topY = 12, gap = 22;
+    const gh = Math.max(58, (h - topY - gap * 2 - 18) / 3);
+    const gw = Math.max(80, w - padX - padR);
+
+    const specs = [
+      {
+        title: 'Water 水', xLabel: 'Water 水分', color: BLUE,
+        pts: [[0, 0], [0.15, 0.12], [0.35, 0.55], [0.55, 0.90], [0.75, 0.88], [0.9, 0.45], [1, 0.15]],
+        note: 'Optimal water; too much = waterlogged (less O₂) 適量水；過多缺氧'
+      },
+      {
+        title: 'Heat 熱度', xLabel: 'Temperature 溫度 (°C)', color: RED,
+        pts: [[0, 0.02], [0.1, 0.08], [0.3, 0.50], [0.5, 0.92], [0.65, 0.84], [0.85, 0.18], [1, 0.02]],
+        note: 'Optimum ~25°C; too cold/hot = enzymes inactive 最適約 25°C'
+      },
+      {
+        title: 'Oxygen 氧', xLabel: 'Oxygen 氧濃度', color: TEAL,
+        pts: [[0, 0], [0.15, 0.25], [0.35, 0.65], [0.55, 0.88], [0.75, 0.92], [1, 0.92]],
+        note: 'Rises then levels off (for respiration) 上升後趨平（供呼吸）'
+      }
+    ];
+
+    specs.forEach((sp, i) => {
+      const y0 = topY + i * (gh + gap);
+      const yPlotTop = y0 + 26; // keep curve strictly below title & note
+      const plotH = Math.max(24, gh - 26);
+
+      text(ctx, sp.title, padX, y0 + 8, { size: 11, weight: '700', color: sp.color });
+      text(ctx, sp.note, padX, y0 + 20, { size: fitSize(ctx, sp.note, gw, 9.5, 8), color: INK });
+
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(padX, yPlotTop);
+      ctx.lineTo(padX, y0 + gh);
+      ctx.lineTo(padX + gw, y0 + gh);
+      ctx.stroke();
+
+      ctx.strokeStyle = sp.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      sp.pts.forEach((pt, idx) => {
+        const x = padX + pt[0] * gw;
+        const y = y0 + gh - pt[1] * (plotH - 4);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      text(ctx, '%', padX - 6, yPlotTop + 6, { align: 'right', size: 9, color: TEAL });
+      text(ctx, sp.xLabel, padX + gw, y0 + gh + 11, { align: 'right', size: 10, weight: '700', color: TEAL });
+    });
+  }
+
+  function drawAnnualModel(ctx, w, h, api) {
+    const t = clamp(api.t || 0, 0, 1);
+    caption(ctx, w, 'Annual plant through its life  一年生植物的一生');
+    const ground = h - 34;
+    const top = 42;
+    const maxH = Math.max(40, ground - top);
+    const cx = w / 2;
+
+    // Soil
+    ctx.fillStyle = '#d9c7a2';
+    ctx.fillRect(16, ground, w - 32, 14);
+    ctx.fillStyle = '#b89c6c';
+    ctx.fillRect(16, ground, w - 32, 3);
+
+    const stage = annualId(t);
+    const yellow = smooth((t - 0.74) / 0.22);
+
+    // 1. Seed shrinks gradually as stored food is used (stays visible smoothly across t=0.18)
+    const seedShrink = smooth(t / 0.30);
+    const seedR = lerp(16, 4, seedShrink);
+    if (seedShrink < 0.98) {
+      ctx.fillStyle = '#c9a66b';
+      ctx.beginPath();
+      ctx.ellipse(cx, ground - 2, seedR * 1.3, seedR, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#8a6a3a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // 2. Root grows down into the soil continuously
+    const rootG = smooth(t / 0.25);
+    ctx.strokeStyle = '#6b4f32';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(cx, ground);
+    ctx.lineTo(cx + 2, ground + 4 + rootG * 10);
+    ctx.stroke();
+
+    // 3. Stem emerges smoothly from the seed starting at t=0.06 and grows continuously
+    const stemG = smooth((t - 0.06) / 0.62);
+    if (stemG > 0.005) {
+      const stemH = stemG * maxH * 0.92;
+      const leafColor = mixColor('#4f9a45', '#c9a64a', yellow);
+      ctx.strokeStyle = mixColor('#3f7a35', '#9a7a3a', yellow);
+      ctx.lineWidth = lerp(2, 3.2, stemG);
+      ctx.beginPath();
+      ctx.moveTo(cx, ground);
+      ctx.lineTo(cx, ground - stemH);
+      ctx.stroke();
+
+      // Leaves unfurl smoothly as the stem grows past t=0.16
+      const leafG = smooth((t - 0.16) / 0.50);
+      if (leafG > 0.01) {
+        const pairs = Math.max(1, Math.round(1 + leafG * 5));
+        const leafLen = clamp(maxH * 0.22, 14, 34) * smooth(leafG * 1.4);
+        for (let i = 0; i < pairs; i++) {
+          const y = ground - stemH * (0.18 + 0.72 * (i / Math.max(1, pairs)));
+          const droop = yellow * 0.6;
+          leaf(ctx, cx, y, leafLen, -0.35 + droop, leafColor);
+          leaf(ctx, cx, y, leafLen, Math.PI + 0.35 - droop, leafColor);
+        }
+      }
+
+      const tipY = ground - stemH;
+      if (t > 0.58 && t < 0.8) {
+        const f = smooth((t - 0.58) / 0.08);
+        for (let k = 0; k < 5; k++) {
+          const a = k / 5 * Math.PI * 2;
+          disk(ctx, cx + Math.cos(a) * 6 * f, tipY + Math.sin(a) * 6 * f, 4.5 * f, '#f2c94c', '#d9a520', 1);
+        }
+        disk(ctx, cx, tipY, 3.5 * f, '#c07a2a', '#c07a2a', 1);
+      }
+      if (t >= 0.74) {
+        const d = smooth((t - 0.76) / 0.22);
+        disk(ctx, cx, tipY, 7 * (1 - d * 0.5), '#9a6a3a', '#6b4a2a', 1);
+        for (let k = 0; k < 6; k++) {
+          const sx = cx + (k - 2.5) * 22 * d + Math.sin(k * 2.1 + animTime) * 2;
+          const sy = lerp(tipY, ground - 3, clamp(d * 1.2 - k * 0.04, 0, 1));
+          if (d > 0.02) {
+            disk(ctx, sx, sy, 3.2, '#8a5a2a', '#6b4a2a', 1);
+            // Organic matter halo leaving with each seed/fruit
+            disk(ctx, sx + 5, sy - 4, 2, '#e8c547', '#a67c1d', 0.8);
+          }
+        }
+
+      }
+    }
+
+    const msg = stage === 'early'
+      ? 'Food store used in respiration 貯存養料被呼吸作用消耗'
+      : stage === 'rise'
+      ? 'Photosynthesis faster than respiration 光合作用快於呼吸作用'
+      : 'Fruits and seeds dispersed 果實和種子被散播';
+    const col = stage === 'early' ? RED : stage === 'rise' ? GREEN : GOLD;
+    text(ctx, msg, cx, top, { align: 'center', size: fitSize(ctx, msg, w - 24, 12, 9), weight: '700', color: col });
+
+    const dm = annualY(t);
+    text(ctx, 'Dry mass 乾質量 ≈ ' + Math.round(dm * 100) + '%', 20, h - 10, { size: 11, weight: '700', color: TEAL });
+  }
+
+  const HUMAN_AGE_MAX = 20;
+  function humanId(t) {
+    const age = t * HUMAN_AGE_MAX;
+    return age < 10 ? 'child' : age < 16 ? 'puberty' : 'adult';
+  }
+  function overallHeight(age) {
+    // 0..80 years: infancy rapid (0-3), childhood slow (3-13), adolescence rapid (13-18), adult steady (18-65), old stage slight decrease (65-80)
+    if (age <= 3) return 50 + 42 * smooth(age / 3);
+    if (age <= 13) return 92 + 44 * ((age - 3) / 10);
+    if (age <= 18) return 136 + 38 * smooth((age - 13) / 5);
+    if (age <= 65) return 174;
+    return 174 - 12 * smooth((age - 65) / 15);
+  }
+  function sexRate(age, sex) {
+    // Yearly growth rate (cm/year) matching textbook graph 3
+    const base = 3.5 + 20 * Math.exp(-age / 1.4) + 2.2 * Math.exp(-Math.pow((age - 5) / 5, 2));
+    const peak = sex === 'f'
+      ? 3.8 * Math.exp(-Math.pow((age - 12.1) / 1.4, 2))
+      : 5.2 * Math.exp(-Math.pow((age - 14.2) / 1.5, 2));
+    const tail = age > 14 ? Math.max(0, 1 - (age - 14) / 4.5) : 1;
+    return Math.max(0.5, (base * (age > 12 ? Math.max(0.25, 1 - (age - 12) / 8) : 1) + peak) * (age > 15 ? tail + 0.15 : 1));
+  }
+
+  function person(ctx, x, ground, height, age, sex, color, name, opts) {
+    opts = opts || {};
+    const stoop = age > 65 ? smooth((age - 65) / 15) * height * 0.04 : 0;
+    const headFrac = lerp(0.24, 0.135, smooth(Math.min(age, 18) / 18));
+    const headR = (height * headFrac) * 0.5;
+    const headY = ground - height + headR + stoop;
+    const neckY = headY + headR + height * 0.015;
+    const torsoLen = height * 0.34;
+    const hipY = neckY + torsoLen;
+    const shoulderW = height * (sex === 'm' ? lerp(0.085, 0.105, smooth((age - 12) / 6)) : 0.085);
+    const waistW = shoulderW * (sex === 'f' ? 0.72 : 0.82);
+    const hipW = shoulderW * (sex === 'f' ? 0.98 : 0.84);
+    const armW = Math.max(3, height * 0.028);
+    const legW = Math.max(3.5, height * 0.036);
+
+    ctx.save();
+    // Legs (rounded)
+    ctx.strokeStyle = color;
+    ctx.lineWidth = legW;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - hipW * 0.48, hipY - 2);
+    ctx.lineTo(x - hipW * 0.52, ground - legW * 0.5);
+    ctx.moveTo(x + hipW * 0.48, hipY - 2);
+    ctx.lineTo(x + hipW * 0.52, ground - legW * 0.5);
+    ctx.stroke();
+
+    // Smooth curved torso
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - shoulderW, neckY);
+    ctx.quadraticCurveTo(x, neckY - 3, x + shoulderW, neckY);
+    ctx.quadraticCurveTo(x + waistW, (neckY + hipY) * 0.52, x + hipW, hipY);
+    ctx.lineTo(x - hipW, hipY);
+    ctx.quadraticCurveTo(x - waistW, (neckY + hipY) * 0.52, x - shoulderW, neckY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Arms (relaxed slightly away from body)
+    ctx.lineWidth = armW;
+    ctx.beginPath();
+    ctx.moveTo(x - shoulderW, neckY + 3);
+    ctx.quadraticCurveTo(x - shoulderW - height * 0.035, (neckY + hipY) * 0.55, x - shoulderW - height * 0.02, hipY + height * 0.05);
+    ctx.moveTo(x + shoulderW, neckY + 3);
+    ctx.quadraticCurveTo(x + shoulderW + height * 0.035, (neckY + hipY) * 0.55, x + shoulderW + height * 0.02, hipY + height * 0.05);
+    ctx.stroke();
+
+    // Neck + Head
+    ctx.fillStyle = '#f1d3b5';
+    ctx.fillRect(x - headR * 0.28, headY + headR * 0.7, headR * 0.56, headR * 0.45);
+    disk(ctx, x, headY, headR, opts.headHi ? '#9fd4f5' : '#f1d3b5', opts.headHi ? BLUE : '#b98a62', opts.headHi ? 2.4 : 1.4);
+
+    // Optional reproductive & secondary sexual traits for Body parts mode
+    if (opts.reproR > 0) {
+      const pub = smooth((age - 11) / 6);
+      const hi = sex === 'f' ? 'rgba(235,120,165,0.9)' : 'rgba(90,165,235,0.9)';
+      // Pelvic reproductive organs
+      disk(ctx, x, hipY + (opts.reproDy || 0), opts.reproR, hi, '#fff', 1.4);
+      if (pub > 0.05) {
+        if (sex === 'f') {
+          // Breasts & wider hips
+          const br = 2 + 4.5 * pub;
+          disk(ctx, x - shoulderW * 0.42, neckY + torsoLen * 0.32, br, hi, '#fff', 1);
+          disk(ctx, x + shoulderW * 0.42, neckY + torsoLen * 0.32, br, hi, '#fff', 1);
+        } else {
+          // Broader shoulders, Adam's apple (larynx), and facial hair
+          disk(ctx, x, headY + headR + 2, 1.8 + 2 * pub, hi, '#fff', 1);
+          ctx.strokeStyle = 'rgba(70,60,50,' + (0.55 * pub).toFixed(2) + ')';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(x, headY + headR * 0.15, headR * 0.72, 0.35, Math.PI - 0.35);
+          ctx.stroke();
+          disk(ctx, x - shoulderW * 0.85, neckY + 2, 2 + 2.5 * pub, hi, '#fff', 1);
+          disk(ctx, x + shoulderW * 0.85, neckY + 2, 2 + 2.5 * pub, hi, '#fff', 1);
+        }
+      }
+    }
+    ctx.restore();
+
+    if (name) text(ctx, name, x, ground + 14, { align: 'center', size: 12, weight: '700', color: color });
+  }
+
+  function drawHumanModel(ctx, w, h, api) {
+    const t = clamp(api.t || 0, 0, 1);
+    const tagId = currentTag() ? currentTag().id : 'overall';
+    const ground = h - 30;
+    const top = 56;
+    const availH = Math.max(50, ground - top);
+
+    // Height ruler lines
+    ctx.strokeStyle = '#e3eee8';
+    ctx.lineWidth = 1;
+    for (let v = 0; v <= 1; v += 0.25) {
+      const y = ground - v * availH;
+      ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(w - 16, y); ctx.stroke();
+    }
+
+    if (tagId === 'overall') {
+      const age = t * 80;
+      caption(ctx, w, 'Overall growth  整體生長 · age 年齡 ' + Math.round(age));
+      const ht = overallHeight(age) / 180 * availH;
+      person(ctx, w * 0.5, ground, ht, age, 'm', TEAL, 'Human 人類');
+      const stage = age < 3 ? 'Infancy: rapid growth 嬰兒期：快速生長'
+        : age < 13 ? 'Childhood: slow growth 兒童期：緩慢生長'
+        : age < 18 ? 'Adolescence: rapid growth 青春期：快速生長'
+        : age < 65 ? 'Adulthood: steady 成年期：保持平穩'
+        : 'Old stage: slight decrease 老年期：負生長';
+      text(ctx, stage, w / 2, top - 10, { align: 'center', size: fitSize(ctx, stage, w - 20, 11, 9), weight: '700', color: INK });
+    } else if (tagId === 'sexes') {
+      const age = t * 18;
+      caption(ctx, w, 'Girls vs. Boys  女與男 · age 年齡 ' + age.toFixed(1));
+      const scaleH = availH / 132;
+      // Wide spacing so Female and Male NEVER overlap
+      person(ctx, w * 0.26, ground, sexHeight(age, 'f') * scaleH, age, 'f', PINK, 'Girls 女');
+      person(ctx, w * 0.74, ground, sexHeight(age, 'm') * scaleH, age, 'm', BLUE, 'Boys 男');
+      const msg = age < 10 ? 'Similar growth rate 生長速率相若'
+        : age < 13.5 ? 'Girls enter puberty earlier 女性較早進入青春期'
+        : 'Boys spurt later & overtake 男性較遲突增並超越';
+      text(ctx, msg, w / 2, top - 10, { align: 'center', size: fitSize(ctx, msg, w - 20, 11, 9), weight: '700', color: INK });
+    } else {
+      const age = t * 20;
+      caption(ctx, w, 'Body parts  身體部位 · age 年齡 ' + age.toFixed(1));
+      const htF = (0.35 + 0.60 * bodySize(age)) * availH;
+      const htM = (0.35 + 0.65 * bodySize(age)) * availH;
+      const rSize = 2.5 + 9 * reproSize(age);
+      person(ctx, w * 0.26, ground, htF, age, 'f', PINK, 'Female 女', { headHi: age < 6, reproR: rSize, reproDy: -8 });
+      person(ctx, w * 0.74, ground, htM, age, 'm', BLUE, 'Male 男', { headHi: age < 6, reproR: rSize, reproDy: 2 });
+      const msg = age < 6 ? 'Brain / head grows fastest early 腦和頭早年生長最快'
+        : age < 13 ? 'Whole body grows steadily 全身穩定生長'
+        : 'Reproductive organs grow rapidly at puberty 生殖器官於青春期急增';
+      text(ctx, msg, w / 2, top - 10, { align: 'center', size: fitSize(ctx, msg, w - 20, 11, 9), weight: '700', color: INK });
+    }
+  }
+
   function headSize(age) { return 0.58 + 0.40 * (1 - Math.exp(-age / 2.2)); }
   function bodySize(age) { return 0.2 + 0.78 / (1 + Math.exp(-(age - 13) / 2.3)); }
   function reproSize(age) { return 0.08 + 0.9 / (1 + Math.exp(-(age - 14.2) / 1.15)); }
@@ -476,6 +912,41 @@
     });
   }
 
+  function ageLine(ctx, plot, xMax) {
+    if (!model2dShown()) return;
+    const age = (state.playT || 0) * HUMAN_AGE_MAX;
+    if (age > xMax) return;
+    const x = plot.x + (age / xMax) * plot.w;
+    ctx.strokeStyle = 'rgba(23,110,170,0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, plot.y);
+    ctx.lineTo(x, plot.y + plot.h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    text(ctx, age.toFixed(1), x, plot.y - 6, { align: 'center', size: 11, weight: '700', color: BLUE });
+  }
+  function drawOverallHuman(ctx, w, h, focus) {
+    caption(ctx, w, 'Growth curve of humans  人類生長曲線');
+    const plot = { x: 46, y: 34, w: Math.max(80, w - 62), h: Math.max(70, h - 108) };
+    axes(ctx, plot, '', 'Age 年齡 (year)', [
+      { v: 0, label: '0' },
+      { v: 1, label: 'max' }
+    ], [0, 18, 40, 65, 80], 80);
+    strokeSeries(ctx, plot, 80, age => (overallHeight(age) - 45) / 135, GREEN, 2.8);
+    ctx.save(); ctx.translate(14, plot.y + plot.h / 2); ctx.rotate(-Math.PI / 2); text(ctx, 'Height 身高', 0, 0, { align: 'center', size: 11, weight: '700', color: TEAL }); ctx.restore();
+    if (model2dShown()) {
+      const age = (state.playT || 0) * 80;
+      const x = plot.x + (age / 80) * plot.w;
+      const y = plot.y + plot.h - ((overallHeight(age) - 45) / 135) * plot.h;
+      ctx.strokeStyle = 'rgba(23,110,170,0.65)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x, plot.y); ctx.lineTo(x, plot.y + plot.h); ctx.stroke();
+      ctx.setLineDash([]);
+      disk(ctx, x, y, 4.5, BLUE, '#fff', 1.5);
+    }
+  }
   function drawParts(ctx, w, h, focus) {
     caption(ctx, w, 'Body parts  身體不同部位');
     const plot = { x: 48, y: 32, w: Math.max(80, w - 64), h: Math.max(70, h - 108) };
@@ -490,6 +961,8 @@
       { id: 'repro', color: PINK, fn: reproSize }
     ];
     series.forEach(s => strokeSeries(ctx, plot, 20, age => s.fn(age), s.color, focus === s.id ? 3.6 : 2));
+    ageLine(ctx, plot, 20);
+    if (model2dShown()) series.forEach(s => { const a = (state.playT || 0) * HUMAN_AGE_MAX; disk(ctx, plot.x + a / 20 * plot.w, plot.y + plot.h - s.fn(a) * plot.h, 4.5, s.color, '#fff', 1.5); });
     keyRow(ctx, w, [
       { id: 'head', label: 'Head 頭', color: BLUE },
       { id: 'body', label: 'Body 全身', color: GREEN },
@@ -497,86 +970,85 @@
     ], h - 12, focus);
   }
   function drawSexes(ctx, w, h, focus) {
-    caption(ctx, w, 'Female and male  女與男');
-    const plot = { x: 46, y: 32, w: Math.max(80, w - 62), h: Math.max(70, h - 108) };
-    const yMin = 48;
-    const yMax = 130;
-    axes(ctx, plot, '身高', 'Age 年齡', [
-      { v: 0, label: 'lower' },
-      { v: 1, label: 'higher' }
-    ], [0, 6, 12, 18], 18);
-    function norm(age, sex) { return (sexHeight(age, sex) - yMin) / (yMax - yMin); }
+    caption(ctx, w, 'Growth rate of boys and girls  男女生長速率');
+    const plot = { x: 48, y: 34, w: Math.max(80, w - 64), h: Math.max(70, h - 108) };
+    axes(ctx, plot, 'cm/yr', 'Age 年齡 (year)', [
+      { v: 0, label: '0' },
+      { v: 0.5, label: '12' },
+      { v: 1, label: '24' }
+    ], [0, 4, 8, 12, 16, 18], 18);
+    const norm = (age, sex) => clamp(sexRate(age, sex) / 24, 0, 1);
     [
       { id: 'female', color: PINK, sex: 'f' },
       { id: 'male', color: BLUE, sex: 'm' }
-    ].forEach(s => strokeSeries(ctx, plot, 18, age => norm(age, s.sex), s.color, focus === s.id ? 3.6 : 2.2));
+    ].forEach(sr => strokeSeries(ctx, plot, 18, age => norm(age, sr.sex), sr.color, focus === sr.id ? 3.6 : 2.2));
+    ageLine(ctx, plot, 18);
+    if (model2dShown()) {
+      const a = (state.playT || 0) * 18;
+      ['f', 'm'].forEach(sx => disk(ctx, plot.x + a / 18 * plot.w, plot.y + plot.h - norm(a, sx) * plot.h, 4.5, sx === 'f' ? PINK : BLUE, '#fff', 1.5));
+    }
     keyRow(ctx, w, [
-      { id: 'female', label: 'Female 女', color: PINK },
-      { id: 'male', label: 'Male 男', color: BLUE }
+      { id: 'female', label: 'Girls 女', color: PINK },
+      { id: 'male', label: 'Boys 男', color: BLUE }
     ], h - 12, focus);
   }
 
   const MASS_ITEMS = [
     item({
       id: 'fresh', en: 'Fresh mass', zh: '鮮重',
-      fn: 'Fresh mass is quick to measure, and the organism stays alive, so the same individual can be weighed again. The reading includes water. Water content changes, so fresh mass is a less accurate measure of growth.',
-      fnZh: '鮮重量度快，生物仍然活著，所以同一個體可以再稱。讀數包含水分。含水量會改變，所以鮮重較不能準確表示生長。',
+      fn: 'Fresh mass is quick to measure and keeps the organism alive, but water content fluctuates so it is less accurate.',
+      fnZh: '鮮重量度快速且不殺死生物，但含水量會波動，因此較不準確。',
       rows: [
-        pair('Advantage: quick, and the organism is not killed.', '優點：快速，而且不用殺死生物。'),
-        pair('The same individual can be measured again.', '同一個體可以再次量度。'),
-        pair('Disadvantage: the amount of water changes, so the reading does not show organic matter alone.', '缺點：水分會變，讀數不只反映有機物。')
+        pair('Advantage:', '優點：'),
+        pair('   Quick and easy to measure.', '   量度快速簡便。'),
+        pair('   The organism is not killed.', '   不用殺死生物。'),
+        pair('   The same individual can be measured repeatedly.', '   可重複量度同一個體。'),
+        pair('Disadvantage:', '缺點：'),
+        pair('   Reading includes water.', '   讀數包含水分。'),
+        pair('   Water content fluctuates, so it does not accurately reflect organic matter.', '   含水量會波動，不能準確反映有機物含量。')
       ]
     }),
     item({
       id: 'dry', en: 'Dry mass', zh: '乾重',
-      fn: 'Dry mass measures the amount of organic matter, so it is more accurate. The organism is killed, and the same individual cannot be followed.',
-      fnZh: '乾重量度有機物的量，所以較準確。生物會被殺死，不能追蹤同一個體。',
+      fn: 'Dry mass measures only organic matter (more accurate), but the organism is killed and cannot be followed over time.',
+      fnZh: '乾重只量度有機物（較準確），但生物會被殺死，不能長期追蹤同一個體。',
       rows: [
-        pair('Advantage: it measures organic matter, and water content does not change the reading.', '優點：量度的是有機物，含水量不會改變讀數。'),
-        pair('It is a more accurate measure of growth.', '它較準確地表示生長。'),
-        pair('Disadvantage: the organism is killed, so one individual cannot be followed over time.', '缺點：生物被殺死，不能長期追蹤同一個體。')
+        pair('Advantage:', '優點：'),
+        pair('   Measures organic matter only.', '   只量度有機物。'),
+        pair('   Unaffected by water content, so it is an accurate measure of growth.', '   不受含水量影響，能準確反映生長。'),
+        pair('Disadvantage:', '缺點：'),
+        pair('   The organism is killed.', '   生物會被殺死。'),
+        pair('   Time-consuming to dry to constant mass.', '   烘至恆重較費時。'),
+        pair('   The same individual cannot be measured again.', '   不能再次量度同一個體。')
       ]
     })
   ];
   const METHOD_ITEMS = [
     item({
-      id: 'dead', t: 0.08, en: '1 · Dead', zh: '已經死亡',
-      fn: 'The organism is dead before the dry mass is taken. The oven step uses this dead body.',
-      fnZh: '量度乾重之前，生物已經死亡。烘箱這一步用的就是這具屍體。'
+      id: 'dead', t: 0.08, en: '1 · Initial weighing', zh: '初次稱重',
+      fn: 'Weigh the fresh/killed sample (e.g. seedlings) before drying to record its initial mass.',
+      fnZh: '把樣本（例如幼苗）在烘乾前先稱重，記錄初始質量。'
     }),
     item({
-      id: 'oven', t: 0.36, en: '2 · 105°C', zh: '105°C',
-      fn: 'Put the dead body in an oven at 105°C. The heat drives off the water.',
-      fnZh: '把屍體放進 105°C 的烘箱。熱力把水分趕走。'
+      id: 'oven', t: 0.36, en: '2 · Oven drying at 105°C', zh: '105°C 烘箱加熱',
+      fn: 'Heat the sample in an oven at 105°C to evaporate all water without burning organic matter.',
+      fnZh: '把樣本放進 105°C 烘箱加熱，使水分蒸發，同時避免燒焦有機物。'
     }),
     item({
-      id: 'weigh', t: 0.6, en: '3 · Weigh again', zh: '再稱',
-      fn: 'Weigh it, heat it again, and weigh it again. In this example the reading falls from 3.2 g to 2.6 g while water is still leaving.',
-      fnZh: '稱一次，再烘，再稱。這個例子裡，水分仍在離開，讀數由 3.2 g 降到 2.6 g。',
-      rows: [
-        pair('Weigh it, heat it again, and weigh it again.', '稱一次，再烘，再稱。'),
-        pair('In this example the reading falls from 3.2 g to 2.6 g while water is still leaving.', '這個例子裡，水分仍在離開，讀數由 3.2 g 降到 2.6 g。'),
-        pair('The gram readings are an example of the method. They are not a result from the notes.', '克數是方法的例子，不是筆記裡的實驗結果。')
-      ]
+      id: 'weigh', t: 0.6, en: '3 · Cool & weigh again', zh: '冷卻並再稱重',
+      fn: 'Cool the sample in a desiccator (to prevent moisture absorption) and weigh it again. Mass drops as water leaves.',
+      fnZh: '在乾燥器中冷卻（防止吸收空氣中的水分），然後再次稱重。隨著水分流失，質量下降。'
     }),
     item({
-      id: 'constant', t: 0.88, en: '4 · Constant mass', zh: '恆定質量',
-      fn: 'Continue until a constant mass is recorded. Two readings match, at 2.6 g in this example. That constant mass is the dry mass. It measures the organic matter, so it is more accurate.',
-      fnZh: '繼續到錄得恆定質量。這個例子裡，兩次讀數都是 2.6 g。這個恆定質量就是乾重。它量度有機物，所以較準確。',
-      rows: [
-        pair('Continue until a constant mass is recorded.', '繼續到錄得恆定質量。'),
-        pair('Two readings match, at 2.6 g in this example.', '這個例子裡，兩次讀數都是 2.6 g。'),
-        pair('That constant mass is the dry mass.', '這個恆定質量就是乾重。'),
-        pair('It measures the organic matter, so it is more accurate.', '它量度有機物，所以較準確。'),
-        pair('Constant mass means the water has been removed.', '恆定質量表示水分已經除去。')
-      ]
+      id: 'constant', t: 0.88, en: '4 · Constant mass', zh: '達到恆重',
+      fn: 'Repeat heating, cooling, and weighing until two consecutive readings are identical (constant mass). All water is now removed.',
+      fnZh: '重複加熱、冷卻和稱重，直到連續兩次讀數相同（恆重），表示水分已完全除去。'
     })
   ];
   function methodRegion(t) {
-    const id = methodStep(t) === 0 ? 'dead' : methodStep(t) === 1 ? 'oven' : methodStep(t) === 2 ? 'weigh' : 'constant';
-    return METHOD_ITEMS.find(row => row.id === id);
+    const idx = t < 0.22 ? 0 : t < 0.52 ? 1 : t < 0.78 ? 2 : 3;
+    return METHOD_ITEMS[idx] || METHOD_ITEMS[0];
   }
-
   const TUBE_ITEMS = [
     item({
       id: 'all', en: 'Complete', zh: '齊全',
@@ -668,6 +1140,40 @@
     return ANNUAL_ITEMS.find(row => row.id === annualId(t));
   }
 
+
+  const HUMAN_MODEL_ITEMS = [
+    item({
+      id: 'child', t: 0.2, en: 'Childhood', zh: '兒童期',
+      fn: 'Height increases steadily. The head is large compared with the body, because the head and brain grow fastest in the early years.',
+      fnZh: '身高穩定增加。頭部相對身體較大，因為頭部和腦在早年生長最快。',
+      rows: [
+        pair('Steady growth in height.', '身高穩定增加。'),
+        pair('The head is large compared with the body.', '頭部相對身體較大。')
+      ]
+    }),
+    item({
+      id: 'puberty', t: 0.62, en: 'Puberty', zh: '青春期',
+      fn: 'A rapid growth spurt. The female spurt starts earlier, so girls are taller for a while. The male spurt starts later, lasts longer, and the male overtakes the female.',
+      fnZh: '生長快速突增。女性較早開始突增，所以有一段時間女孩較高。男性較遲開始，持續較久，其後超越女性。',
+      rows: [
+        pair('Rapid growth spurt.', '快速生長突增。'),
+        pair('Female spurt first; male spurt later and longer.', '女性先突增；男性較遲而且較久。')
+      ]
+    }),
+    item({
+      id: 'adult', t: 0.9, en: 'Adult', zh: '成年',
+      fn: 'Growth in height levels off. Adult males are usually taller than adult females.',
+      fnZh: '身高的生長趨於平穩。成年男性通常比成年女性高。',
+      rows: [
+        pair('Growth levels off.', '生長趨於平穩。'),
+        pair('Adult males are usually taller.', '成年男性通常較高。')
+      ]
+    })
+  ];
+  function humanRegion(t) {
+    return HUMAN_MODEL_ITEMS.find(row => row.id === humanId(t));
+  }
+
   const PART_ITEMS = [
     item({
       id: 'head', en: 'Head and brain', zh: '頭部和腦',
@@ -722,19 +1228,25 @@
 
   function cells(list) { return list.map(row => pair(row[0], row[1])); }
   const MASS_TABLE = {
-    heads: [pair('Measure', '量度'), pair('Advantage', '優點'), pair('Disadvantage', '缺點')],
+    heads: [pair('Method', '方法'), pair('Advantage', '優點'), pair('Disadvantage', '缺點')],
     rows: [
-      { id: 'fresh', cells: cells([['Fresh mass', '鮮重'], ['Quick. The organism stays alive.', '快速。生物仍然活著。'], ['Water content changes.', '含水量會改變。']]) },
-      { id: 'dry', cells: cells([['Dry mass', '乾重'], ['Measures organic matter. More accurate.', '量度有機物。較準確。'], ['The organism is killed.', '生物被殺死。']]) }
+      { id: 'fresh', cells: cells([['Fresh mass', '鮮重'], ['• Quick & easy', '• 快速簡便'], ['• Includes water', '• 包含水分']]) },
+      { id: 'fresh', cells: cells([['', ''], ['• Organism stays alive', '• 生物保持存活'], ['• Water content fluctuates', '• 含水量會波動']]) },
+      { id: 'fresh', cells: cells([['', ''], ['• Same individual can be re-measured', '• 可重複量度同一個體'], ['• Less accurate', '• 較不準確']]) },
+      { id: 'dry', cells: cells([['Dry mass', '乾重'], ['• Measures organic matter only', '• 只量度有機物'], ['• Kills the organism', '• 殺死生物']]) },
+      { id: 'dry', cells: cells([['', ''], ['• Unaffected by water', '• 不受水分影響'], ['• Time-consuming', '• 較費時']]) },
+      { id: 'dry', cells: cells([['', ''], ['• Accurate measure of growth', '• 準確反映生長'], ['• Cannot track same individual', '• 不能追蹤同一個體']]) }
     ]
   };
   const TUBE_TABLE = {
-    heads: [pair('Tube', '試管'), pair('What it has', '管內有什麼'), pair('Result', '結果')],
+    heads: [pair('Condition', '條件'), pair('Importance', '重要性')],
     rows: [
-      { id: 'all', cells: cells([['Complete', '齊全'], ['Water, oxygen, 25°C', '水、氧、25°C'], ['Germinates', '萌發']]) },
-      { id: 'dry', cells: cells([['No water', '沒有水'], ['Oxygen, 25°C, dry cotton', '氧、25°C、乾棉花'], ['No radicle', '沒有胚根']]) },
-      { id: 'oil', cells: cells([['No oxygen', '沒有氧'], ['Boiled water, oil, 25°C', '煮沸的水、油、25°C'], ['No radicle', '沒有胚根']]) },
-      { id: 'cold', cells: cells([['Cold', '低溫'], ['Water, oxygen, 4°C', '水、氧、4°C'], ['No radicle', '沒有胚根']]) }
+      { id: 'dry', cells: cells([['Water', '水'], ['• Softens seed coat & makes cotyledons swell so radicle can emerge', '• 軟化種皮並使子葉膨脹，讓胚根長出']]) },
+      { id: 'dry', cells: cells([['', ''], ['• Activates enzymes in the seed', '• 活化種子內的酶']]) },
+      { id: 'dry', cells: cells([['', ''], ['• Reactant in hydrolysis of insoluble food', '• 作為不溶性食物水解作用的反應物']]) },
+      { id: 'dry', cells: cells([['', ''], ['• Medium for transporting soluble food to growing regions', '• 作為運輸可溶性食物至生長區域的介質']]) },
+      { id: 'cold', cells: cells([['Heat (Warmth)', '熱度（溫暖）'], ['• Allows enzymes in the seed to work efficiently', '• 讓種子內的酶有效運作']]) },
+      { id: 'oil', cells: cells([['Oxygen', '氧'], ['• Needed for respiration to provide energy for embryo growth', '• 進行呼吸作用，為胚的生長提供能量']]) }
     ]
   };
   const TEMP_TABLE = {
@@ -780,6 +1292,195 @@
   function sideName(ctx, x, y, en, zh, on) {
     text(ctx, en, x, y, { size: 13, weight: '700', color: on ? BLUE : INK });
     text(ctx, zh, x, y + 16, { size: 12, weight: '700', color: on ? BLUE : TEAL });
+  }
+
+
+  function drawSeedExternal(ctx, w, h, focus) {
+    caption(ctx, w, 'External structure of a kidney bean  菜豆的外部構造');
+    const on = id => focus === id;
+    const cx = w * 0.44;
+    const cy = Math.max(120, h * 0.48);
+    const rx = Math.min(w * 0.16, Math.max(46, h * 0.18));
+    const ry = rx * 1.9;
+
+    // Kidney-bean outer shape (vertical orientation like textbook)
+    ctx.beginPath();
+    ctx.moveTo(cx + rx * 0.1, cy - ry);
+    ctx.bezierCurveTo(cx + rx * 0.85, cy - ry * 0.95, cx + rx * 0.95, cy - ry * 0.25, cx + rx * 0.72, cy - ry * 0.05);
+    ctx.bezierCurveTo(cx + rx * 0.56, cy + ry * 0.08, cx + rx * 0.56, cy + ry * 0.16, cx + rx * 0.72, cy + ry * 0.28);
+    ctx.bezierCurveTo(cx + rx * 0.95, cy + ry * 0.5, cx + rx * 0.78, cy + ry * 0.98, cx + rx * 0.05, cy + ry);
+    ctx.bezierCurveTo(cx - rx * 0.82, cy + ry * 0.98, cx - rx * 1.05, cy + ry * 0.25, cx - rx * 1.02, cy);
+    ctx.bezierCurveTo(cx - rx * 1.0, cy - ry * 0.45, cx - rx * 0.65, cy - ry * 1.02, cx + rx * 0.1, cy - ry);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+    grad.addColorStop(0, '#7a5a44');
+    grad.addColorStop(0.5, '#624735');
+    grad.addColorStop(1, '#493325');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = on('testa') ? BLUE : '#2f1f16';
+    ctx.lineWidth = on('testa') ? 3.5 : 1.8;
+    ctx.stroke();
+    hot({ id: 'testa', x: cx - rx * 1.05, y: cy - ry, w: rx * 1.9, h: ry * 2 });
+
+    // Hilum (scar)
+    const hx = cx + rx * 0.56;
+    const hy = cy + ry * 0.12;
+    ctx.beginPath();
+    ctx.ellipse(hx, hy, Math.max(5, rx * 0.11), Math.max(12, ry * 0.11), 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = on('hilum') ? '#d6efff' : '#d8c8a2';
+    ctx.fill();
+    ctx.strokeStyle = on('hilum') ? BLUE : '#3e2b1e';
+    ctx.lineWidth = on('hilum') ? 2.5 : 1.3;
+    ctx.stroke();
+    hot({ id: 'hilum', x: hx - 14, y: hy - 18, w: 28, h: 36 });
+
+    // Micropyle (small hole above hilum)
+    const mx = cx + rx * 0.58;
+    const my = cy - ry * 0.06;
+    disk(ctx, mx, my, Math.max(3.5, rx * 0.06), on('micropyle') ? '#d6efff' : '#1e120c', on('micropyle') ? BLUE : '#cbb994', on('micropyle') ? 2.5 : 1.2);
+    hot({ id: 'micropyle', x: mx - 14, y: my - 14, w: 28, h: 28 });
+
+    // Callout lines & labels
+    function callout(id, lx, ly, tx, ty, label, align) {
+      ctx.strokeStyle = on(id) ? BLUE : '#475f59';
+      ctx.lineWidth = on(id) ? 2.2 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      text(ctx, label, tx + (align === 'right' ? -6 : 6), ty, { align: align, size: 12, weight: '700', color: on(id) ? BLUE : INK });
+    }
+    callout('testa', cx - rx * 0.6, cy - ry * 0.35, Math.max(105, cx - rx * 1.2), cy - ry * 0.35, 'Seed coat 種皮', 'right');
+    callout('micropyle', mx + 4, my, Math.min(w - 14, cx + rx * 1.45), cy - ry * 0.32, 'Micropyle 珠孔', 'left');
+    callout('hilum', hx + 6, hy, Math.min(w - 14, cx + rx * 1.45), cy + ry * 0.25, 'Hilum 種臍', 'left');
+  }
+
+  function drawSeedInternal(ctx, w, h, focus) {
+    caption(ctx, w, 'Internal structure of a kidney bean  菜豆的內部構造');
+    const on = id => focus === id;
+    const cy = Math.max(120, h * 0.45);
+    const rx = Math.min(w * 0.13, Math.max(40, h * 0.16));
+    const ry = rx * 1.65;
+
+    function beanHalf(cx, flip, showCoat) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(flip, 1);
+      // Outer seed coat
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = showCoat ? (on('testa') ? '#d6efff' : '#8b5a4e') : '#f6e6c2';
+      ctx.fill();
+      ctx.strokeStyle = on('testa') ? BLUE : '#3b241c';
+      ctx.lineWidth = on('testa') ? 3 : 1.8;
+      ctx.stroke();
+      // Inner cotyledon
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * 0.86, ry * 0.9, 0, 0, Math.PI * 2);
+      ctx.fillStyle = on('cotyledon') ? '#d6efff' : '#e6d7b0';
+      ctx.fill();
+      ctx.strokeStyle = on('cotyledon') ? BLUE : '#9a8458';
+      ctx.lineWidth = on('cotyledon') ? 2.4 : 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 1. Cut open longitudinally (left: two halves side by side)
+    const lx1 = w * 0.23;
+    const lx2 = lx1 + rx * 1.95;
+    beanHalf(lx1, 1, true);
+    beanHalf(lx2, -1, true);
+    hot({ id: 'testa', x: lx1 - rx, y: cy - ry, w: rx * 3.9, h: ry * 2 });
+    hot({ id: 'cotyledon', x: lx1 - rx * 0.8, y: cy - ry * 0.85, w: rx * 3.5, h: ry * 1.7 });
+
+    // Embryo on left half (plumule, hypocotyl, radicle)
+    const ex = lx1 + rx * 0.36;
+    const ey = cy - ry * 0.42;
+    // Radicle
+    ctx.beginPath();
+    ctx.moveTo(ex - 2, ey + 14);
+    ctx.quadraticCurveTo(ex + 6, ey + 30, ex + 8, ey + 44);
+    ctx.lineTo(ex - 3, ey + 38);
+    ctx.closePath();
+    ctx.fillStyle = on('radicle') ? '#9fd4f5' : '#c8b288';
+    ctx.fill();
+    ctx.strokeStyle = on('radicle') ? BLUE : '#5a462c';
+    ctx.lineWidth = on('radicle') ? 2.4 : 1.3;
+    ctx.stroke();
+    hot({ id: 'radicle', x: ex - 10, y: ey + 14, w: 26, h: 34 });
+
+    // Hypocotyl (region directly above radicle)
+    ctx.beginPath();
+    ctx.ellipse(ex - 2, ey + 8, 6, 9, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = on('hypocotyl') ? '#9fd4f5' : '#d8c59e';
+    ctx.fill();
+    ctx.strokeStyle = on('hypocotyl') ? BLUE : '#5a462c';
+    ctx.lineWidth = on('hypocotyl') ? 2.4 : 1.2;
+    ctx.stroke();
+    hot({ id: 'hypocotyl', x: ex - 12, y: ey - 2, w: 22, h: 20 });
+
+    // Plumule (two tiny folded leaves)
+    ctx.beginPath();
+    ctx.moveTo(ex - 4, ey + 2);
+    ctx.quadraticCurveTo(ex - 22, ey - 14, ex - 28, ey - 2);
+    ctx.quadraticCurveTo(ex - 16, ey + 2, ex - 6, ey + 4);
+    ctx.moveTo(ex - 4, ey + 2);
+    ctx.quadraticCurveTo(ex - 16, ey - 20, ex - 8, ey - 24);
+    ctx.quadraticCurveTo(ex - 2, ey - 12, ex - 2, ey + 2);
+    ctx.fillStyle = on('plumule') ? '#9fd4f5' : '#b7c98a';
+    ctx.fill();
+    ctx.strokeStyle = on('plumule') ? BLUE : '#4d662e';
+    ctx.lineWidth = on('plumule') ? 2.4 : 1.3;
+    ctx.stroke();
+    hot({ id: 'plumule', x: ex - 32, y: ey - 26, w: 32, h: 30 });
+
+    text(ctx, 'Cut open longitudinally 縱切打開', (lx1 + lx2) / 2, cy + ry + 18, { align: 'center', size: 11, weight: '700', color: TEAL });
+
+    // 2. Vertical section (right: showing two cotyledons + embryo in middle)
+    const vx = w * 0.76;
+    ctx.save();
+    ctx.translate(vx, cy);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx * 0.95, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = on('testa') ? '#d6efff' : '#8b5a4e';
+    ctx.fill();
+    ctx.strokeStyle = on('testa') ? BLUE : '#3b241c';
+    ctx.lineWidth = on('testa') ? 3 : 1.8;
+    ctx.stroke();
+    // Left & right cotyledons separated by a vertical cleft
+    [-1, 1].forEach(dir => {
+      ctx.beginPath();
+      ctx.ellipse(dir * rx * 0.38, 0, rx * 0.36, ry * 0.86, 0, 0, Math.PI * 2);
+      ctx.fillStyle = on('cotyledon') ? '#d6efff' : '#e6d7b0';
+      ctx.fill();
+      ctx.strokeStyle = on('cotyledon') ? BLUE : '#9a8458';
+      ctx.lineWidth = on('cotyledon') ? 2.2 : 1.2;
+      ctx.stroke();
+    });
+    // Plumule & radicle in the upper cleft
+    ctx.beginPath();
+    ctx.ellipse(0, -ry * 0.48, rx * 0.14, ry * 0.16, 0, 0, Math.PI * 2);
+    ctx.fillStyle = on('plumule') ? '#9fd4f5' : '#b7c98a';
+    ctx.fill();
+    ctx.strokeStyle = on('plumule') ? BLUE : '#4d662e';
+    ctx.lineWidth = on('plumule') ? 2.2 : 1.2;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.08, -ry * 0.32);
+    ctx.lineTo(rx * 0.08, -ry * 0.32);
+    ctx.lineTo(0, -ry * 0.08);
+    ctx.closePath();
+    ctx.fillStyle = on('radicle') ? '#9fd4f5' : '#c8b288';
+    ctx.fill();
+    ctx.strokeStyle = on('radicle') ? BLUE : '#5a462c';
+    ctx.lineWidth = on('radicle') ? 2.2 : 1.2;
+    ctx.stroke();
+    ctx.restore();
+    hot({ id: 'plumule', x: vx - rx * 0.25, y: cy - ry * 0.65, w: rx * 0.5, h: ry * 0.32 });
+    hot({ id: 'radicle', x: vx - rx * 0.2, y: cy - ry * 0.32, w: rx * 0.4, h: ry * 0.28 });
+    text(ctx, 'Vertical section 垂直切面', vx, cy + ry + 18, { align: 'center', size: 11, weight: '700', color: TEAL });
   }
 
   function drawSeed(ctx, w, h, focus) {
@@ -1148,13 +1849,14 @@
     ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.moveTo(x - 28, zTop + 10);
-    ctx.lineTo(cx - 12, zTop + 10);
-    ctx.moveTo(x - 28, zTop + 24);
-    ctx.lineTo(cx + 12, zTop + 24);
-    ctx.stroke();
     if (focus === 'diff') {
-      text(ctx, 'xylem 木質部', x - 30, zTop + 44, { size: 11, weight: '700', color: '#d64545' });
-      text(ctx, 'phloem 韌皮部', x - 30, zTop + 58, { size: 11, weight: '700', color: '#3d78c8' });
+      const lx = x - 36;
+      ctx.strokeStyle = '#d64545';
+      ctx.beginPath(); ctx.moveTo(lx, zTop + 16); ctx.lineTo(cx - 8, zTop + 16); ctx.stroke();
+      ctx.strokeStyle = '#3d78c8';
+      ctx.beginPath(); ctx.moveTo(lx, zTop + 36); ctx.lineTo(cx - 16, zTop + 36); ctx.stroke();
+      text(ctx, 'xylem 木質部', lx - 4, zTop + 16, { align: 'right', size: 11, weight: '700', color: '#d64545' });
+      text(ctx, 'phloem 韌皮部', lx - 4, zTop + 36, { align: 'right', size: 11, weight: '700', color: '#3d78c8' });
     }
   }
 
@@ -1191,6 +1893,62 @@
     mark('lateral', sx, ground - plantH * 0.45, 'Lateral', '側生');
     mark('root', sx, ground + 28, 'Apical · root', '頂端 · 根');
   }
+
+
+  const SEED_EXT_ITEMS = [
+    item({ id: 'testa', en: 'Seed coat (Testa)', zh: '種皮', fn: 'Protects the embryo from damage and attack by microorganisms.', fnZh: '保護胚免受損傷和微生物侵襲。', rows: [
+      pair('Protects the embryo from damage.', '保護胚免受損傷。'),
+      pair('Protects against attack by microorganisms.', '防止微生物侵襲。')
+    ] }),
+    item({ id: 'micropyle', en: 'Micropyle', zh: '珠孔', fn: 'A small hole for the entry of water during seed germination.', fnZh: '種子萌發時讓水進入的小孔。', rows: [
+      pair('A small hole in the seed coat.', '種皮上的小孔。'),
+      pair('Allows water to enter during seed germination.', '種子萌發時讓水進入。')
+    ] }),
+    item({ id: 'hilum', en: 'Hilum', zh: '種臍', fn: 'The scar left from where the seed was attached to the fruit wall.', fnZh: '種子曾經連接果實壁所留下的疤痕。', rows: [
+      pair('The scar left on the seed coat.', '種皮上留下的疤痕。'),
+      pair('Marks where the seed was attached to the fruit wall.', '標示種子原來連接果實壁的位置。')
+    ] })
+  ];
+  const SEED_INT_ITEMS = [
+    item({ id: 'plumule', en: 'Plumule', zh: '胚芽', fn: 'Develops into the shoot.', fnZh: '發育成莖和葉（枝條）。', rows: [
+      pair('Part of the embryo.', '胚的一部分。'),
+      pair('Develops into the shoot.', '發育成枝條（莖和葉）。')
+    ] }),
+    item({ id: 'hypocotyl', en: 'Hypocotyl', zh: '下胚軸', fn: 'Region directly above the radicle; it lifts the cotyledons above the soil surface during germination.', fnZh: '緊接胚根上方的區域；萌發時把子葉舉離泥土表面。', rows: [
+      pair('Region directly above the radicle.', '緊接胚根上方的區域。'),
+      pair('Lifts the cotyledons above the soil surface during germination.', '萌發時把子葉舉離泥土表面。')
+    ] }),
+    item({ id: 'radicle', en: 'Radicle', zh: '胚根', fn: 'Develops into the root.', fnZh: '發育成根。', rows: [
+      pair('Part of the embryo.', '胚的一部分。'),
+      pair('Develops into the root.', '發育成根。')
+    ] }),
+    item({ id: 'cotyledon', en: 'Cotyledons', zh: '子葉', fn: 'Two cotyledons can be seen in a dicot seed. They store food reserves for the plumule and radicle during germination.', fnZh: '雙子葉種子可見兩片子葉。它們貯存養料，在萌發時供胚芽和胚根使用。', rows: [
+      pair('Two cotyledons can be seen.', '可見兩片子葉。'),
+      pair('Store food reserves for the plumule and radicle during germination.', '貯存養料供萌發時胚芽和胚根使用。')
+    ] }),
+    item({ id: 'testa', en: 'Seed coat (Testa)', zh: '種皮', fn: 'The tough outer layer that protects the embryo.', fnZh: '堅韌的外層，保護內部的胚。', rows: [
+      pair('Outer protective layer.', '外層保護構造。'),
+      pair('Protects the embryo.', '保護胚。')
+    ] })
+  ];
+  const SEED_EXT_TABLE = {
+    heads: [pair('Part', '部分'), pair('Feature / Role', '特徵 / 作用')],
+    rows: [
+      { id: 'testa', cells: cells([['Seed coat', '種皮'], ['Protects the embryo from damage and microorganisms', '保護胚免受損傷和微生物侵襲']]) },
+      { id: 'micropyle', cells: cells([['Micropyle', '珠孔'], ['Small hole for entry of water during germination', '萌發時讓水進入的小孔']]) },
+      { id: 'hilum', cells: cells([['Hilum', '種臍'], ['Scar where the seed was attached to the fruit wall', '種子連接果實壁的疤痕']]) }
+    ]
+  };
+  const SEED_INT_TABLE = {
+    heads: [pair('Part', '部分'), pair('Role', '作用')],
+    rows: [
+      { id: 'plumule', cells: cells([['Plumule', '胚芽'], ['Develops into the shoot', '發育成枝條']]) },
+      { id: 'hypocotyl', cells: cells([['Hypocotyl', '下胚軸'], ['Lifts cotyledons above soil during germination', '萌發時把子葉舉離泥土']]) },
+      { id: 'radicle', cells: cells([['Radicle', '胚根'], ['Develops into the root', '發育成根']]) },
+      { id: 'cotyledon', cells: cells([['Cotyledons (2)', '子葉（兩片）'], ['Food reserves for plumule and radicle', '為胚芽和胚根貯存養料']]) },
+      { id: 'testa', cells: cells([['Seed coat', '種皮'], ['Protects the embryo', '保護胚']]) }
+    ]
+  };
 
   const SEED_ITEMS = [
     item({ id: 'testa', en: 'Testa', zh: '種皮', fn: 'The testa is the seed coat. It protects the embryo.', fnZh: '種皮是種子的外皮。它保護胚。', rows: [
@@ -1384,6 +2142,47 @@
       { id: 'leaves', cells: cells([['7', '7'], ['Green leaves open.', '綠葉張開。']]) }
     ]
   };
+
+  const SEC_ITEMS = [
+    item({ id: 'bundles', t: 0.1, en: '1 · Primary vascular bundles', zh: '初生維管束', fn: 'Vascular bundles are arranged in a ring. Each bundle has primary phloem (outer), cambium (middle), and primary xylem (inner).', fnZh: '維管束排成一環。每個維管束由外至內為初生韌皮部、形成層和初生木質部。' }),
+    item({ id: 'ring', t: 0.36, en: '2 · Cambium ring forms', zh: '形成層環形成', fn: 'Cells of the vascular cambium divide to form a continuous cambium ring.', fnZh: '維管形成層的細胞分裂，形成一個連續的形成層環。' }),
+    item({ id: 'year1', t: 0.62, en: '3 · First year', zh: '第一年', fn: 'Cells of the cambium ring divide and differentiate to form secondary xylem inwards and secondary phloem outwards.', fnZh: '形成層環的細胞分裂並分化，向內形成次生木質部，向外形成次生韌皮部。' }),
+    item({ id: 'year2', t: 0.88, en: '4 · Second year', zh: '第二年', fn: 'In the second year, a new layer of secondary xylem is added inside the cambium ring, increasing the girth further.', fnZh: '第二年，形成層環內側再添一層次生木質部，令莖的粗度進一步增加。' })
+  ];
+  function secRegion(t) {
+    return SEC_ITEMS[t < 0.25 ? 0 : t < 0.5 ? 1 : t < 0.75 ? 2 : 3];
+  }
+  const SEC_TABLE = {
+    heads: [pair('Layer', '構造'), pair('Produced by', '由何產生'), pair('Direction', '方向')],
+    rows: [
+      { id: 'divide', cells: cells([['Secondary xylem', '次生木質部'], ['Vascular cambium', '維管形成層'], ['Inwards', '向內']]) },
+      { id: 'divide2', cells: cells([['Secondary phloem', '次生韌皮部'], ['Vascular cambium', '維管形成層'], ['Outwards', '向外']]) },
+      { id: 'girth', cells: cells([['Result', '結果'], ['Mitotic cell division', '有絲分裂'], ['Increase in girth', '粗度增加']]) }
+    ]
+  };
+  const RING_ITEMS = [
+    item({ id: 'spring', en: 'Spring wood (early wood)', zh: '春材', fn: 'In spring and summer, conditions are warm and wet. The vascular cambium is active and forms larger, thin-walled xylem vessels, appearing as a light-coloured band.', fnZh: '春夏兩季溫暖濕潤，維管形成層活躍，形成較大、壁較薄的木質部導管，呈淺色環帶。', rows: [
+      pair('Warm and wet conditions.', '溫暖濕潤的環境。'),
+      pair('Larger, thin-walled xylem vessels (light band).', '較大、壁較薄的木質部導管（淺色帶）。')
+    ] }),
+    item({ id: 'autumn', en: 'Autumn wood (late wood)', zh: '秋材', fn: 'In autumn and winter, conditions are cool and dry. The vascular cambium is less active and forms smaller, thick-walled xylem vessels, appearing as a dark-coloured band.', fnZh: '秋冬兩季寒冷乾燥，維管形成層較不活躍，形成較小、壁較厚的木質部導管，呈深色環帶。', rows: [
+      pair('Cool and dry conditions.', '寒冷乾燥的環境。'),
+      pair('Smaller, thick-walled xylem vessels (dark band).', '較小、壁較厚的木質部導管（深色帶）。')
+    ] }),
+    item({ id: 'count', en: 'Annual ring & tree age', zh: '年輪與樹齡', fn: 'One light band (spring wood) and one dark band (autumn wood) together form one annual ring. Counting the rings estimates the age of the tree.', fnZh: '一條淺色春材加一條深色秋材組成一個年輪。數算年輪可估算樹木的年齡。', rows: [
+      pair('1 light band + 1 dark band = 1 annual ring (1 year).', '1 條淺色帶 + 1 條深色帶 = 1 個年輪（1 年）。'),
+      pair('Wider rings indicate better growing conditions.', '較寬的年輪代表該年生長條件較佳。')
+    ] })
+  ];
+  const RING_TABLE = {
+    heads: [pair('Wood', '木材'), pair('Season', '季節'), pair('Xylem vessels', '木質部導管')],
+    rows: [
+      { id: 'spring', cells: cells([['Spring wood (light)', '春材（淺色）'], ['Spring / summer', '春 / 夏'], ['Larger, thin-walled', '較大、壁較薄']]) },
+      { id: 'autumn', cells: cells([['Autumn wood (dark)', '秋材（深色）'], ['Autumn / winter', '秋 / 冬'], ['Smaller, thick-walled', '較小、壁較厚']]) },
+      { id: 'count', cells: cells([['Annual ring', '年輪'], ['1 year', '一年'], ['Estimates tree age', '估算樹齡']]) }
+    ]
+  };
+
   const AUXIN_ITEMS = [
     item({ id: 'made', t: 0.1, en: '1 · Made at the tip', zh: '在尖端製造', fn: 'Auxin diffuses from the region of cell division. Light is coming from one side. Both the root and the shoot are on this screen.', fnZh: '生長素從細胞分裂區擴散出來。光從一邊照來。根和莖同時在這個畫面裡。' }),
     item({ id: 'shade', t: 0.45, en: '2 · Shaded side', zh: '背光一側', fn: 'A higher auxin concentration builds up on the shaded side. This happens in the root and in the shoot.', fnZh: '背光一側的生長素濃度較高。根和莖都是這樣。' }),
@@ -1412,14 +2211,18 @@
 
   function drawGerm(ctx, w, h, api) {
     const step = Math.min(6, Math.floor((api.t || 0) * 7 + 1e-6));
+    const p = clamp((api.t || 0) * 7 - step, 0, 1);
     const time = api.time || 0;
     const titles = ['Water enters  水分進入', 'Enzymes work  酶活動', 'Starch hydrolyzed  澱粉被水解', 'Respiration  呼吸作用', 'Radicle down  胚根向下', 'Plumule up  胚芽向上', 'Green leaves  綠葉'];
     caption(ctx, w, (step + 1) + ' · ' + titles[step]);
-    const ground = Math.max(118, Math.min(h * 0.7, h - 40));
-    ctx.fillStyle = '#e7d3a4';
-    ctx.fillRect(16, ground, w - 32, 12);
+    const ground = Math.max(96, Math.min(h * 0.48, h - 96));
+    // Brown soil below ground
+    ctx.fillStyle = '#c8a679';
+    ctx.fillRect(16, ground, w - 32, h - ground - 12);
+    ctx.fillStyle = '#9e7a4f';
+    ctx.fillRect(16, ground, w - 32, 4);
     const sx = Math.max(150, Math.min(w * 0.46, w - 130));
-    const seedY = ground - 42;
+    const seedY = ground + 34;
     const swell = step === 0 ? 1 + 0.05 * (0.5 + 0.5 * Math.sin(time * 2.2)) : 1.04;
     const poreX = sx - 42 * swell;
     const poreY = seedY + 8;
@@ -1431,7 +2234,10 @@
       ctx.beginPath();
       ctx.ellipse(sx + 2, seedY, 34 * swell, 19 * swell, -0.18, 0, Math.PI * 2);
     }
-    if (step < 6) {
+    const seedFade = step === 6 ? 0 : 1;
+    if (seedFade > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = seedFade;
       seedShell();
       ctx.fillStyle = '#c4533e';
       ctx.fill();
@@ -1442,13 +2248,21 @@
       ctx.fillStyle = '#f6e6c2';
       ctx.fill();
       disk(ctx, poreX, poreY, 3.4, '#2a1810', '#f6e6c2', 1);
+      ctx.restore();
     }
     if (step === 0) {
+      // Raindrops falling from above ground, then seeping down through soil to micropyle
       for (let i = 0; i < 5; i++) {
-        const p = (time * 0.55 + i * 0.2) % 1;
-        const x = lerp(poreX - 86, poreX - 2, p);
-        const y = lerp(seedY - 70, poreY, smooth(p));
-        disk(ctx, x, y, 5, 'rgba(70,158,214,0.95)', BLUE, 1.2);
+        const dp = (time * 0.65 + i * 0.2) % 1;
+        const rx = poreX - 36 + i * 16;
+        const ry = lerp(26, ground - 2, dp);
+        disk(ctx, rx, ry, 3.5, 'rgba(70,158,214,0.9)', BLUE, 1);
+      }
+      for (let i = 0; i < 4; i++) {
+        const sp = (time * 0.5 + i * 0.25) % 1;
+        const x = lerp(poreX - 18, poreX - 2, sp);
+        const y = lerp(ground + 4, poreY, smooth(sp));
+        disk(ctx, x, y, 4.2, 'rgba(70,158,214,0.95)', BLUE, 1.1);
       }
       ctx.save();
       seedFlesh();
@@ -1459,7 +2273,7 @@
       ctx.ellipse(sx + 2, seedY + 16 - rise * 0.3, 30 * swell, rise, -0.18, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-      text(ctx, 'water 水', poreX - 92, seedY - 82, { size: 13, weight: '700', color: BLUE });
+      text(ctx, 'rain / water 雨水', poreX - 96, 36, { size: 13, weight: '700', color: BLUE });
     }
     if (step === 1) {
       const sunX = Math.max(34, sx - 118);
@@ -1543,26 +2357,322 @@
       for (let i = 0; i < 5; i++) disk(ctx, sx - 14 + i * 7, seedY, 2.3, GOLD, '#8a5a12', 1);
       ctx.restore();
     }
-    if (step >= 4) {
-      const tip = ground + (step === 4 ? 32 : 44);
-      ctx.strokeStyle = '#6b4f32';
-      ctx.lineWidth = 4.5;
+    const axX = sx - 14, axY = seedY + 2;
+    if (step === 4 || step === 5) {
+      // embryo axis lying on the cotyledon, inside the seed
+      ctx.save();
+      seedFlesh();
+      ctx.clip();
+      ctx.strokeStyle = '#8a6a3a';
+      ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(step < 6 ? poreX + 6 : sx, step < 6 ? poreY : ground - 2);
-      ctx.quadraticCurveTo(sx - 16, ground + 8, sx + 4, tip);
+      ctx.moveTo(axX, axY);
+      ctx.quadraticCurveTo((axX + poreX) / 2, poreY + 2, poreX + 6, poreY);
       ctx.stroke();
+      disk(ctx, axX, axY, 4, '#d8e8b0', '#7d9a48', 1.4);
+      ctx.restore();
     }
+    if (step >= 4) {
+      // 5: radicle grows out slowly; 7: its top moves to the base of the new shoot
+      const grow = step === 4 ? smooth(p) : 1;
+      const k7 = step === 6 ? smooth((p - 0.15) / 0.5) : 0;
+      const bx = lerp(poreX + 6, sx, k7);
+      const by = lerp(poreY, ground + 2, k7);
+      const tipX = lerp(poreX + 4, sx + 4, grow);
+      const tipY = lerp(poreY + 4, ground + 86, grow);
+      ctx.strokeStyle = '#6b4f32';
+      ctx.lineWidth = lerp(2.5, 4.5, grow);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(lerp(bx, sx - 16, grow), lerp(by, ground + 46, grow), tipX, tipY);
+      ctx.stroke();
+      if (step === 4 && p > 0.15 && p < 0.95) text(ctx, 'radicle 胚根', tipX + 12, tipY, { size: 12, weight: '700', color: '#6b4f32' });
+    }
+    const fullH = Math.min(72, ground - 24);
     if (step === 5) {
+      // 6: plumule grows up slowly, hooked at the tip
+      const g = smooth(p);
+      // plumule starts where the radicle starts (same embryo axis)
+      const x0 = axX, y0 = axY;
+      const ex = lerp(axX + 2, sx - 6, g), ey = lerp(axY - 8, ground - 38, g);
       ctx.strokeStyle = '#7d9a48';
       ctx.lineWidth = 3.5;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(sx + 8, seedY - 10);
-      ctx.quadraticCurveTo(sx + 20, seedY - 40, sx + 4, seedY - 64);
+      ctx.moveTo(x0, y0);
+      ctx.quadraticCurveTo(lerp(x0 + 3, sx + 6, g), lerp(y0 - 4, ground - 8, g), ex, ey);
+      if (g > 0.25) ctx.quadraticCurveTo(ex - 6, ey - 8 * g, ex - 10 * g, ey + 2);
+      ctx.stroke();
+      if (p > 0.2) text(ctx, 'plumule 胚芽', ex + 16, ey, { size: 12, weight: '700', color: '#5d7a30' });
+    }
+    if (step >= 6) {
+      // 7: seed coat splits and falls off, cotyledons are lifted up and open, leaves grow, cotyledons shrink
+      const split = smooth(p / 0.3);
+      const lift = smooth((p - 0.15) / 0.5);
+      const shrink = smooth((p - 0.6) / 0.4);
+      const coatColor = '#c4533e';
+      [[-1, Math.PI, Math.PI * 2], [1, 0, Math.PI]].forEach(([dir, a0, a1]) => {
+        const hx = lerp(sx, sx + dir * 74, split);
+        const hy = lerp(seedY, seedY + 12, split);
+        const rot = lerp(-0.18, dir < 0 ? 0 : Math.PI, split);
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 48 * 1.04 * lerp(1, 0.7, split), 28 * 1.04 * lerp(1, 0.55, split), 0, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = coatColor;
+        ctx.fill();
+        ctx.strokeStyle = '#6e2a22';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.restore();
+      });
+      if (split > 0.95) text(ctx, 'seed coat falls off 種皮脫落', sx - 74, seedY + 34, { align: 'center', size: 12, weight: '700', color: '#8a3a2a' });
+      // cotyledons ride up on the stem and open
+      // Continuous stem from radicle top -> cotyledons -> shoot tip (no fading/separate parts)
+      const cy = lerp(seedY, ground - fullH * 0.45, lift);
+      const cx = sx;
+      const topX = sx;
+      const topY = lerp(ground - 38, ground - fullH, lift);
+      const bX = lerp(poreX + 6, sx, lift);
+      const bY = lerp(poreY, ground + 2, lift);
+      ctx.strokeStyle = lift < 1 ? '#7d9a48' : '#2f7a4e';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bX, bY);
+      ctx.quadraticCurveTo(lerp(bX + 4, sx, lift), (bY + cy) / 2, cx, cy);
+      ctx.quadraticCurveTo(lerp(sx + 6, sx, lift), (cy + topY) / 2, topX, topY);
+      if (lift < 0.9) {
+        const hk = 1 - lift / 0.9;
+        ctx.quadraticCurveTo(topX - 6 * hk, topY - 8 * hk, topX - 10 * hk, topY + 2 * hk);
+      }
+      ctx.stroke();
+      const size = lerp(1, 0.55, shrink);
+      const rx = 17 * size;
+      const cotColor = mixColor('#f6e6c2', '#b9cf7a', lift);
+      [-1, 1].forEach(dir => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-dir * 0.45 * lift);
+        ctx.beginPath();
+        ctx.ellipse(dir * rx, 0, rx, 11 * size, 0, 0, Math.PI * 2);
+        ctx.fillStyle = cotColor;
+        ctx.fill();
+        ctx.strokeStyle = '#8a7a4a';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+      disk(ctx, cx, cy, 2.5, '#5f8f3e', '#5f8f3e', 1);
+      if (lift > 0.3 && shrink < 0.5) text(ctx, 'cotyledons 子葉', cx + rx * 2 + 10, cy - 8, { size: 12, weight: '700', color: '#6b6a2a' });
+      if (shrink >= 0.5) text(ctx, 'cotyledons shrink (food used) 子葉萎縮', cx + rx * 2 + 8, cy - 6, { size: 11, weight: '700', color: '#6b6a2a' });
+      const lk = smooth((p - 0.5) / 0.5);
+      if (lk > 0) {
+        ctx.fillStyle = '#7dba6a';
+        ctx.beginPath();
+        ctx.ellipse(topX - fullH * 0.2 * lk, topY + fullH * 0.12, fullH * 0.2 * lk, fullH * 0.09 * lk, -0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(topX + fullH * 0.2 * lk, topY + fullH * 0.18, fullH * 0.2 * lk, fullH * 0.09 * lk, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (p > 0.75) text(ctx, 'shoot tip 莖尖 · green leaves 綠葉', topX + 14, topY - 6, { size: 12, weight: '700', color: '#2f7a4e' });
+    }
+  }
+
+
+  function drawSecondaryGrowth(ctx, w, h, api) {
+    const t = clamp(api.t || 0, 0, 1);
+    const step = t < 0.25 ? 0 : t < 0.5 ? 1 : t < 0.75 ? 2 : 3;
+    const titles = [
+      '1 · Primary vascular bundles  初生維管束',
+      '2 · Cambium ring forms  形成層環形成',
+      '3 · First year: secondary xylem & phloem  第一年：次生木質部與韌皮部',
+      '4 · Second year: girth increases further  第二年：粗度進一步增加'
+    ];
+    caption(ctx, w, titles[step]);
+    const cx = w * 0.35;
+    const cy = Math.max(118, h * 0.5);
+    const r0 = Math.min(w * 0.17, h * 0.23, 62);
+    const y1 = smooth((t - 0.5) / 0.25);
+    const y2 = smooth((t - 0.75) / 0.25);
+    const outerR = r0 * (1 + 0.16 * y1 + 0.18 * y2);
+    const camR = r0 * (0.62 + 0.12 * y1 + 0.15 * y2);
+    const nBundles = 8;
+
+    // Outer stem boundary
+    disk(ctx, cx, cy, outerR, '#f7f5ef', '#203b37', 2);
+
+    // Year 1 & Year 2 secondary phloem (outer) and secondary xylem (inner)
+    if (y1 > 0.01) {
+      const ph1R = camR + r0 * 0.13 * y1 + r0 * 0.07 * y2;
+      disk(ctx, cx, cy, ph1R, '#8aaec8', '#5e829c', 1.2);
+      const xy1In = r0 * (0.62 - 0.15 * y1);
+      disk(ctx, cx, cy, camR, '#b8766a', '#8c4c42', 1.2);
+      if (y2 > 0.01) {
+        disk(ctx, cx, cy, camR, '#ddb3a8', '#b8766a', 1.2);
+        disk(ctx, cx, cy, camR - r0 * 0.17 * y2, '#b8766a', '#8c4c42', 1);
+      }
+      disk(ctx, cx, cy, xy1In, '#f7f5ef', '#c9b8a8', 1);
+    }
+
+    // 8 vascular bundles (kept inside outerR)
+    for (let i = 0; i < nBundles; i++) {
+      const ang = (i / nBundles) * Math.PI * 2;
+      const cos = Math.cos(ang), sin = Math.sin(ang);
+      const phR = Math.min(outerR - r0 * 0.11, camR + r0 * 0.12 * y1 + r0 * 0.16 * y2 + r0 * 0.06);
+      const px = cx + cos * phR;
+      const py = cy + sin * phR;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r0 * 0.1, r0 * 0.14, 0, -Math.PI * 0.5, Math.PI * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = '#5c85a6';
+      ctx.fill();
+      ctx.strokeStyle = '#36556e';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      const xInR = r0 * (0.5 - 0.08 * y1 - 0.06 * y2);
+      const xx = cx + cos * xInR;
+      const xy = cy + sin * xInR;
+      ctx.save();
+      ctx.translate(xx, xy);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r0 * 0.12, r0 * 0.13, 0, Math.PI * 0.5, Math.PI * 1.5);
+      ctx.closePath();
+      ctx.fillStyle = '#9c3d32';
+      ctx.fill();
+      ctx.strokeStyle = '#63221b';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      if (step === 0) {
+        const kx = cx + cos * camR;
+        const ky = cy + sin * camR;
+        ctx.save();
+        ctx.translate(kx, ky);
+        ctx.rotate(ang);
+        ctx.fillStyle = '#d9a520';
+        ctx.fillRect(-2.5, -r0 * 0.13, 5, r0 * 0.26);
+        ctx.restore();
+      }
+    }
+
+    if (t >= 0.25) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, camR, 0, Math.PI * 2);
+      ctx.strokeStyle = '#d9a520';
+      ctx.lineWidth = 3.5;
       ctx.stroke();
     }
-    if (step >= 6) seedling(ctx, sx, ground, Math.min(84, ground - 28), false);
+
+    // Callout lines + non-clipping labels on the right
+    const lx = cx + outerR + 18;
+    const maxLW = Math.max(80, w - lx - 10);
+    function callout(px, py, ty, label, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(lx - 4, ty);
+      ctx.stroke();
+      disk(ctx, px, py, 2.5, color, color, 1);
+      text(ctx, label, lx, ty, { size: fitSize(ctx, label, maxLW, 11, 9), weight: '700', color: color });
+    }
+    if (step === 0) {
+      callout(cx + camR + r0 * 0.08, cy - 10, cy - 36, 'Primary phloem 初生韌皮部', '#36556e');
+      callout(cx + camR, cy, cy, 'Cambium 形成層', '#a67c1d');
+      callout(cx + r0 * 0.48, cy + 10, cy + 36, 'Primary xylem 初生木質部', '#9c3d32');
+    } else if (step === 1) {
+      callout(cx + camR, cy, cy, 'Cambium ring 形成層環', '#a67c1d');
+    } else {
+      callout(cx + camR + r0 * 0.12, cy - 18, cy - 42, 'Primary & sec. phloem 韌皮部', '#36556e');
+      callout(cx + camR, cy, cy, 'Cambium ring 形成層環', '#a67c1d');
+      callout(cx + camR - r0 * 0.16, cy + 18, cy + 42, 'Secondary xylem 次生木質部', '#8c4c42');
+    }
+  }
+
+  function drawAnnualRings(ctx, w, h, focus) {
+    caption(ctx, w, 'Annual rings in a woody stem (T.S.)  木本莖的年輪（橫切面）');
+    const on = id => focus === id;
+    const cx = w * 0.35;
+    const cy = Math.max(118, h * 0.5);
+    const maxR = Math.min(w * 0.22, h * 0.3, 88);
+
+    // Outer bark / cork + cortex + phloem
+    disk(ctx, cx, cy, maxR + 9, '#6a2648', '#3b1228', 2);
+    disk(ctx, cx, cy, maxR + 2, '#9ec9df', '#5a8ba6', 1.2);
+
+    // 3 annual rings (microscope-style: light/open spring wood with large vessels, dark/dense autumn wood with small vessels)
+    const rings = [
+      { rOut: maxR, rMid: maxR * 0.9, rIn: maxR * 0.72 },
+      { rOut: maxR * 0.72, rMid: maxR * 0.62, rIn: maxR * 0.44 },
+      { rOut: maxR * 0.44, rMid: maxR * 0.35, rIn: maxR * 0.2 }
+    ];
+    rings.forEach(rg => {
+      // Autumn wood (outer, smaller thick-walled vessels, darker)
+      disk(ctx, cx, cy, rg.rOut, on('autumn') ? '#9fd4f5' : '#c99ab8', on('autumn') ? BLUE : '#6e3458', on('autumn') ? 2.2 : 1.1);
+      // Spring wood (inner, larger thin-walled vessels, lighter)
+      disk(ctx, cx, cy, rg.rMid, on('spring') ? '#d6efff' : '#f7edf4', on('spring') ? BLUE : '#a66b90', on('spring') ? 2.2 : 1);
+
+      // Draw representative xylem vessel pores: larger in spring wood, smaller & denser in autumn wood
+      const nSpr = Math.round(rg.rMid * 0.45);
+      for (let i = 0; i < nSpr; i++) {
+        const ang = (i / nSpr) * Math.PI * 2 + 0.1;
+        const rr = (rg.rIn + rg.rMid) * 0.5;
+        disk(ctx, cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, 2.6, '#ffffff', '#94527a', 0.8);
+      }
+      const nAut = Math.round(rg.rOut * 0.75);
+      for (let i = 0; i < nAut; i++) {
+        const ang = (i / nAut) * Math.PI * 2;
+        const rr = (rg.rMid + rg.rOut) * 0.5;
+        disk(ctx, cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr, 1.3, '#f0dce8', '#5e2448', 0.8);
+      }
+    });
+
+    // Radial medullary rays
+    ctx.strokeStyle = 'rgba(110, 52, 88, 0.35)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * (maxR * 0.2), cy + Math.sin(ang) * (maxR * 0.2));
+      ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+      ctx.stroke();
+    }
+
+    // Central pith
+    disk(ctx, cx, cy, maxR * 0.2, '#e8f3f8', '#5a3a52', 1.4);
+
+    hot({ id: 'spring', x: cx - maxR * 0.85, y: cy - maxR * 0.85, w: maxR * 1.7, h: maxR * 1.7 });
+    hot({ id: 'autumn', x: cx - maxR, y: cy - maxR, w: maxR * 2, h: maxR * 2 });
+    hot({ id: 'count', x: cx - maxR * 0.25, y: cy - maxR * 0.25, w: maxR * 0.5, h: maxR * 0.5 });
+
+    const lx = cx + maxR + 22;
+    const maxLW = Math.max(80, w - lx - 10);
+    function callout(px, py, ty, label, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(lx - 4, ty);
+      ctx.stroke();
+      disk(ctx, px, py, 2.5, color, color, 1);
+      text(ctx, label, lx, ty, { size: fitSize(ctx, label, maxLW, 11, 9), weight: '700', color: color });
+    }
+    callout(cx + maxR * 0.8, cy - 12, cy - 36, 'Spring wood 春材 (large vessels)', on('spring') ? BLUE : '#8a4a72');
+    callout(cx + maxR * 0.95, cy + 4, cy, 'Autumn wood 秋材 (small vessels)', on('autumn') ? BLUE : '#5e2448');
+    callout(cx + maxR * 0.56, cy + 20, cy + 36, '3 rings = 3 years  3年輪 = 3年', on('count') ? BLUE : TEAL);
   }
 
   function drawAuxin(ctx, w, h, api) {
@@ -1606,7 +2716,10 @@
   const ALL_TOPICS = [
     {
       id: 'seed', label: 'Seed 種子', title: 'Parts of a seed 種子的部分',
-      tags: [{ id: 'seed', label: 'Seed 種子', hint: 'Click a part · 點選部分', items: SEED_ITEMS, table: SEED_TABLE, note: { en: 'This is an opened dicot seed. The testa is drawn open so the cotyledon and the embryo on it can be seen.', zh: '這是切開的雙子葉種子。種皮畫成打開，以便看見子葉和貼在上面的胚。' }, draw: function (ctx, w, h, api) { drawSeed(ctx, w, h, api.focus); } }]
+      tags: [
+        { id: 'external', label: 'External 外部構造', hint: 'Click a part · 點選部分', items: SEED_EXT_ITEMS, table: SEED_EXT_TABLE, note: { en: 'External structure of a kidney bean (a dicotyledonous plant).', zh: '菜豆（雙子葉植物）的外部構造。' }, draw: function (ctx, w, h, api) { drawSeedExternal(ctx, w, h, api.focus); } },
+        { id: 'internal', label: 'Internal 內部構造', hint: 'Click a part · 點選部分', items: SEED_ITEMS, table: SEED_TABLE, note: { en: 'This is an opened dicot seed. The testa is drawn open so the cotyledon and the embryo on it can be seen.', zh: '這是切開的雙子葉種子。種皮畫成打開，以便看見子葉和貼在上面的胚。' }, draw: function (ctx, w, h, api) { drawSeed(ctx, w, h, api.focus); } }
+      ]
     },
     {
       id: 'root', label: 'Root tip 根尖', title: 'Regions of the root tip 根尖的區域',
@@ -1625,6 +2738,13 @@
       tags: [{ id: 'steps', label: 'Steps 步驟', hint: 'Play or drag · 播放或拖動', video: true, duration: 21, items: GERM_ITEMS, region: germRegion, table: GERM_TABLE, draw: function (ctx, w, h, api) { drawGerm(ctx, w, h, api); } }]
     },
     {
+      id: 'secondary', label: 'Secondary growth 次生生長', title: 'Secondary growth & annual rings 次生生長與年輪',
+      tags: [
+        { id: 'girth', label: 'Stem & root 莖和根', hint: 'Play or drag · 播放或拖動', video: true, duration: 12, items: SEC_ITEMS, region: secRegion, table: SEC_TABLE, note: { en: 'Secondary growth occurs in older dicot stems and roots.', zh: '次生生長發生在較老的雙子葉植物莖和根。' }, draw: function (ctx, w, h, api) { drawSecondaryGrowth(ctx, w, h, api); } },
+        { id: 'rings', label: 'Annual rings 年輪', hint: 'Click a band · 點選環帶', items: RING_ITEMS, table: RING_TABLE, note: { en: 'Each annual ring consists of one light spring wood band and one dark autumn wood band.', zh: '每個年輪由一條淺色春材和一條深色秋材組成。' }, draw: function (ctx, w, h, api) { drawAnnualRings(ctx, w, h, api.focus); } }
+      ]
+    },
+    {
       id: 'auxin', label: 'Auxin 生長素', title: 'Auxin in the root and the shoot 根和莖的生長素',
       tags: [{ id: 'both', label: 'Both 根和莖', hint: 'Both organs stay on the screen · 根和莖同時顯示', video: true, duration: 12, items: AUXIN_ITEMS, region: auxinRegion, table: AUXIN_TABLE, note: { en: 'Auxin diffuses from the region of cell division. The shaded side has the higher concentration.', zh: '生長素從細胞分裂區擴散出來。背光一側的濃度較高。' }, draw: function (ctx, w, h, api) { drawAuxin(ctx, w, h, api); } }]
     },
@@ -1637,13 +2757,14 @@
     },
     {
       id: 'conditions', label: 'Conditions 條件', title: 'Germination conditions 萌發條件',
+      model2d: { btnLabel: 'Graph 圖表', panelLabel: 'GRAPH · 圖表', title: 'Water, Heat & Oxygen graphs 水、熱度與氧圖表', isGraph: true, draw: function (ctx, w, h) { drawConditionGraphs(ctx, w, h); } },
       tags: [
-        { id: 'tubes', label: 'Tubes 試管', hint: 'Play the three days, or click a tube · 播放三天，或點選一管', video: true, duration: 9, counter: 'day', items: TUBE_ITEMS, table: TUBE_TABLE, note: PATTERN, draw: function (ctx, w, h, api) { drawTubes(ctx, w, h, api); } },
-        { id: 'temp', label: 'Temperature 溫度', hint: 'Click 5°C, 25°C, or 45°C · 點選 5°C、25°C 或 45°C', items: TEMP_ITEMS, table: TEMP_TABLE, note: PATTERN, draw: function (ctx, w, h, api) { drawTemp(ctx, w, h, api.focus); } }
+        { id: 'tubes', label: 'Tubes 試管', hint: 'Play the three days, or click a tube · 播放三天，或點選一管', video: true, duration: 9, counter: 'day', items: TUBE_ITEMS, table: TUBE_TABLE, note: PATTERN, draw: function (ctx, w, h, api) { drawTubes(ctx, w, h, api); } }
       ]
     },
     {
       id: 'annual', label: 'Annual 一年生', title: 'S-shaped curve  S 形曲線',
+      model2d: { title: '2D plant model 植物模型', duration: 18, draw: function (ctx, w, h, t) { drawAnnualModel(ctx, w, h, { t: t }); } },
       tags: [
         {
           id: 'curve', label: 'Dry mass 乾質量', hint: 'Play or drag · 播放或拖動',
@@ -1655,9 +2776,11 @@
     },
     {
       id: 'humans', label: 'Humans 人類', title: 'Human curves 人類生長曲線',
+      model2d: { title: '2D human model 人體模型', duration: 16, draw: function (ctx, w, h, t) { drawHumanModel(ctx, w, h, { t: t }); } },
       tags: [
-        { id: 'parts', label: 'Body parts 部位', hint: 'Click a curve · 點選一條曲線', items: PART_ITEMS, table: PART_TABLE, note: SCHEMATIC, draw: function (ctx, w, h, api) { drawParts(ctx, w, h, api.focus); } },
-        { id: 'sexes', label: 'Sexes 性別', hint: 'Both curves stay on the screen · 兩條曲線同時顯示', items: SEX_ITEMS, table: SEX_TABLE, note: SCHEMATIC, draw: function (ctx, w, h, api) { drawSexes(ctx, w, h, api.focus); } }
+        { id: 'overall', label: 'Overall 整體生長', video: true, duration: 16, hint: 'Play the 2D model · 播放 2D 模型', items: HUMAN_MODEL_ITEMS, table: SEX_TABLE, note: SCHEMATIC, draw: function (ctx, w, h, api) { drawOverallHuman(ctx, w, h, api.focus); } },
+        { id: 'sexes', label: 'Sexes 性別', video: true, duration: 16, hint: 'Both curves stay on the screen · 兩條曲線同時顯示', items: SEX_ITEMS, table: SEX_TABLE, note: SCHEMATIC, draw: function (ctx, w, h, api) { drawSexes(ctx, w, h, api.focus); } },
+        { id: 'parts', label: 'Body parts 部位', video: true, duration: 16, hint: 'Click a curve · 點選一條曲線', items: PART_ITEMS, table: PART_TABLE, note: SCHEMATIC, draw: function (ctx, w, h, api) { drawParts(ctx, w, h, api.focus); } }
       ]
     }
   ];
@@ -1665,12 +2788,12 @@
   const PART = window.GROWTH_PART || 'classroom';
   const PART_IDS = {
     structure: ['seed', 'root', 'shoot', 'meristem'],
-    process: ['germ', 'auxin'],
+    process: ['germ', 'secondary'],
     classroom: ['mass', 'conditions', 'annual', 'humans']
   };
   const TOPICS = ALL_TOPICS.filter(topic => (PART_IDS[PART] || PART_IDS.classroom).indexOf(topic.id) >= 0);
 
-  const state = { topic: 0, tag: 0, label: null, panels: { model: true, text: true, note: true, table: true }, playT: 0, playing: false };
+  const state = { topic: 0, tag: 0, label: null, panels: { model: true, model2d: true, text: true, note: true, table: true }, playT: 0, playing: false, play2d: false, speed: 1 };
   const $ = id => document.getElementById(id);
   const canvas = $('modelCanvas');
 
@@ -1710,8 +2833,36 @@
     const tg = currentTag();
     const act = activeItem();
     tg.draw(ctx, w, h, { focus: act && act.id, t: state.playT || 0, time: animTime });
+    paint2d();
   }
 
+  function sync2d() {
+    if (!model2dAvailable() || !$('scrub2d')) return;
+    const t = state.playT || 0;
+    $('scrub2d').value = String(Math.round(t * 1000));
+    const running = currentTag().video ? state.playing : state.play2d;
+    $('play2dBtn').textContent = running ? 'Pause 暫停' : 'Play 播放';
+    $('stage2d').textContent = currentTopic().id === 'humans' ? 'Age 年齡 ' + (t * HUMAN_AGE_MAX).toFixed(1) : Math.round(t * 100) + '%';
+  }
+  function paint2d() {
+    const c = $('model2dCanvas');
+    if (!model2dShown() || !c) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth || 400;
+    const h = c.clientHeight || 300;
+    if (w < 8 || h < 8) return;
+    if (c.width !== Math.floor(w * dpr) || c.height !== Math.floor(h * dpr)) { c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr); }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    const saved = hots;
+    hots = [];
+    currentTopic().model2d.draw(ctx, w, h, state.playT || 0);
+    hots = saved;
+    sync2d();
+  }
   function renderTopics() {
     $('topics').innerHTML = TOPICS.map((topic, i) =>
       '<button type="button" data-topic="' + i + '" aria-pressed="' + (i === state.topic) + '">' + topic.label + '</button>'
@@ -1742,7 +2893,10 @@
     return points;
   }
   function pointList(points) {
-    return '<ul>' + points.map(row => '<li>' + cell(row.en, row.zh) + '</li>').join('') + '</ul>';
+    return '<ul>' + points.map(row => {
+      const hd = row.en === 'Advantage:' || row.en === 'Disadvantage:';
+      return (hd ? '<li style="list-style:none;font-weight:700;margin-left:-16px;margin-top:6px;">' : '<li>') + cell(row.en, row.zh) + '</li>';
+    }).join('') + '</ul>';
   }
   function renderLabels() {
     ensureLabel();
@@ -1766,7 +2920,7 @@
       ? '<table class="notes"><thead><tr>' + spec.heads.map(head => '<th>' + cell(head.en, head.zh) + '</th>').join('') + '</tr></thead><tbody>'
         + spec.rows.map(row => {
           const on = row.ids ? row.ids.indexOf(rowId) >= 0 : row.id === rowId;
-          return '<tr class="' + (on ? 'on' : '') + '">' + row.cells.map((c, i) => '<' + (i === 0 ? 'th' : 'td') + '>' + cell(c.en, c.zh) + '</' + (i === 0 ? 'th' : 'td') + '>').join('') + '</tr>';
+          const sub = row.cells[0] && !row.cells[0].en && !row.cells[0].zh; const cls = [on ? 'on' : '', sub ? 'subrow' : ''].filter(Boolean).join(' '); return '<tr class="' + cls + '">' + row.cells.map((c, i) => '<' + (i === 0 ? 'th' : 'td') + '>' + cell(c.en, c.zh) + '</' + (i === 0 ? 'th' : 'td') + '>').join('') + '</tr>';
         }).join('')
         + '</tbody></table>'
       : '';
@@ -1807,7 +2961,10 @@
     const act = activeItem();
     return !!((act && act.note) || (tg && tg.note));
   }
+  function model2dAvailable() { return !!currentTopic().model2d; }
+  function model2dShown() { return model2dAvailable() && !!state.panels.model2d; }
   function panelShown(id) {
+    if (id === 'model2d') return model2dShown();
     if (id === 'table') return tableAvailable() && !!state.panels.table;
     if (id === 'note') return noteAvailable() && !!state.panels.note;
     return !!state.panels[id];
@@ -1816,6 +2973,25 @@
     const showTable = panelShown('table');
     const showNote = panelShown('note');
     $('modelPanel').hidden = !state.panels.model;
+    const show2d = model2dShown() && !!$('model2dPanel');
+    if ($('model2dPanel')) $('model2dPanel').hidden = !show2d;
+    const m2d = currentTopic().model2d;
+    const b2d = document.querySelector('[data-panel="model2d"]');
+    if (b2d) {
+      b2d.hidden = !model2dAvailable();
+      if (m2d) b2d.textContent = m2d.btnLabel || '2D model 2D 模型';
+    }
+    const bModel = document.querySelector('[data-panel="model"]');
+    if (bModel) bModel.textContent = (m2d && !m2d.isGraph) ? 'Graph 圖表' : 'Model 模型';
+    if (m2d && $('model2dPanel')) {
+      if ($('model2dTitle')) $('model2dTitle').textContent = m2d.title;
+      const lbl = $('model2dPanel').querySelector('.panel-label');
+      if (lbl) lbl.textContent = m2d.panelLabel || '2D MODEL · 2D 模型';
+      const vb = $('model2dPanel').querySelector('.video-bar');
+      if (vb) vb.hidden = !!m2d.isGraph;
+      const ht = $('model2dPanel').querySelector('.hint');
+      if (ht) ht.hidden = !!m2d.isGraph;
+    }
     $('textPanel').hidden = !state.panels.text;
     $('tablePanel').hidden = !showTable;
     if ($('notePanel')) $('notePanel').hidden = !showNote;
@@ -1826,8 +3002,8 @@
     document.querySelectorAll('.toolbar [data-panel]').forEach(btn => {
       if (!btn.hidden) btn.setAttribute('aria-pressed', String(!!state.panels[btn.dataset.panel]));
     });
-    const n = [state.panels.model, state.panels.text, showNote, showTable].filter(Boolean).length;
-    const cols = ['1fr', '1fr', '1.12fr 0.88fr', '1.15fr 0.72fr 0.95fr', '1.02fr 0.74fr 0.58fr 1.2fr'];
+    const n = [state.panels.model, show2d, state.panels.text, showNote, showTable].filter(Boolean).length;
+    const cols = ['1fr', '1fr', '1.12fr 0.88fr', '1.15fr 0.72fr 0.95fr', '1.02fr 0.74fr 0.58fr 1.2fr', '1fr 1fr 0.72fr 0.56fr 1fr'];
     $('workspace').style.gridTemplateColumns = cols[n] || '1fr';
   }
   function render() {
@@ -1838,11 +3014,13 @@
     paint();
   }
   function openAt(topicIndex, tagIndex) {
+    const sameTopic = topicIndex === state.topic;
     state.topic = topicIndex;
     state.tag = tagIndex;
     state.label = null;
-    state.playT = 0;
+    if (!sameTopic) state.playT = 0;
     state.playing = false;
+    state.play2d = false;
     shownId = '';
     render();
   }
@@ -1871,7 +3049,9 @@
     if (!state.playing && state.playT >= 0.999) state.playT = 0;
     if (state.label === 'write') state.label = null;
     state.playing = !state.playing;
+    state.play2d = state.playing;
     syncPlayhead();
+    sync2d();
   };
   $('replayBtn').onclick = () => {
     if (!currentTag().video) return;
@@ -1894,7 +3074,7 @@
     if (!btn) return;
     const id = btn.dataset.panel;
     const next = !state.panels[id];
-    if (!next && !['model', 'text', 'note', 'table'].some(k => k !== id && panelShown(k))) return;
+    if (!next && !['model', 'model2d', 'text', 'note', 'table'].some(k => k !== id && panelShown(k))) return;
     state.panels[id] = next;
     renderLayout();
     paint();
@@ -1927,22 +3107,46 @@
       paint();
     }
   });
+  if ($('play2dBtn')) $('play2dBtn').onclick = () => {
+    if (currentTag().video) { $('playBtn').onclick(); return; }
+    if (!state.play2d && state.playT >= 0.999) state.playT = 0;
+    state.play2d = !state.play2d;
+    state.playing = false;
+    sync2d();
+  };
+  if ($('scrub2d')) $('scrub2d').oninput = e => {
+    state.playing = false;
+    state.play2d = false;
+    if (state.label === 'write') state.label = null;
+    state.playT = Number(e.target.value) / 1000;
+    renderLabels();
+    paint();
+  };
+  const SPEEDS = [0.5, 1, 1.5, 2];
+  if ($('speedBtn')) $('speedBtn').onclick = () => {
+    state.speed = SPEEDS[(SPEEDS.indexOf(state.speed) + 1) % SPEEDS.length];
+    $('speedBtn').textContent = 'Speed 速度 ' + state.speed + '×';
+  };
   window.addEventListener('resize', () => { paint(); });
 
   let lastNow = 0;
   function tick(now) {
     const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0;
     lastNow = now;
-    animTime += dt;
+    if (state.playing || state.play2d) animTime += dt;
     const tg = currentTag();
+    if (state.play2d && !tg.video && model2dShown()) {
+      state.playT = Math.min(1, (state.playT || 0) + dt / (currentTopic().model2d.duration || 16));
+      if (state.playT >= 1) state.play2d = false;
+    }
     if (state.playing && tg.video) {
-      state.playT = Math.min(1, (state.playT || 0) + dt / (tg.duration || 12));
+      state.playT = Math.min(1, (state.playT || 0) + dt * (state.speed || 1) / (tg.duration || 12));
       if (state.playT >= 1) state.playing = false;
       const id = activeItem().id;
       if (id !== shownId) renderLabels();
       else syncPlayhead();
     }
-    paint();
+    try { paint(); } catch (e) {}
     requestAnimationFrame(tick);
   }
 
