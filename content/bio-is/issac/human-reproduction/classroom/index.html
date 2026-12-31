@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Human classroom · 激素、避孕與胎盤</title>
-<link rel="stylesheet" href="app.css?v=39">
+<link rel="stylesheet" href="app.css?v=41">
 </head>
 <body class="part-classroom">
 <header>
@@ -26,6 +26,7 @@
   <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
   <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
   <button type="button" data-panel="table" aria-pressed="true">Table 表</button>
+  <button type="button" data-panel="photo" aria-pressed="false" hidden>Real photo 實物圖</button>
 </section>
 <main id="workspace">
   <section class="panel" id="modelPanel">
@@ -58,9 +59,13 @@
     <div class="panel-label">TABLE · 表</div>
     <div id="tableText"></div>
   </section>
+  <section class="panel" id="photoPanel" hidden>
+    <div class="panel-label">REAL PHOTO · 實物圖</div>
+    <div id="photoBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:calc(100% - 28px);padding:8px;box-sizing:border-box;"></div>
+  </section>
 </main>
 <footer>Hormone levels are schematic, not a measured graph · 激素水平是示意，不是實測曲線</footer>
 <script>window.HUMAN_PART = 'classroom';</script>
-<script src="app.js?v=146"></script>
+<script src="app.js?v=70"></script>
 </body>
 </html>

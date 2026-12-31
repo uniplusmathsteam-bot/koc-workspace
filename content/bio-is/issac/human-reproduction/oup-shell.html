@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Reproductive systems</title>
+  <style>
+    html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; background:#5c5c5c; }
+    #stage { position:absolute; inset:0; overflow:hidden; background:#5c5c5c; }
+    #gameContainer { position:absolute; left:0; top:0; width:100%; height:100%; }
+    canvas { width:100%; height:100%; display:block; }
+    #glow { position:absolute; inset:0; pointer-events:none; z-index:5; }
+    #loader { display:none; }
+    .mask { position:absolute; background:#5c5c5c; z-index:6; pointer-events:auto; }
+    .hud-tl { left:0; top:0; width:38%; height:34px; }
+    .hud-tr { right:0; top:0; width:96px; height:64px; }
+    .hud-quiz { left:0; bottom:0; width:220px; height:28px; }
+    body.sex-male .hud-open { display:none; }
+    body.sex-female .hud-open { display:none; }
+    body.sex-male #gameContainer {
+      left:-78%; top:-36%; width:320%; height:175%;
+    }
+    body.sex-female .hud-tr { width:170px; height:170px; }
+    body.sex-female #gameContainer {
+      left:-102%; top:-10%; width:200%; height:128%;
+    }
+    body.sex-female.opened #gameContainer {
+      left:-52%; top:-12%; width:200%; height:132%;
+    }
+    #openFemale {
+      display:none;
+      position:absolute; left:10px; bottom:36px; z-index:8;
+      font: 13px/1.2 Arial, sans-serif;
+      padding:8px 12px;
+      border:0;
+      border-radius:4px;
+      background:#f3f3f3;
+      color:#222;
+      cursor:pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,.25);
+    }
+    body.sex-female:not(.opened) #openFemale { display:block; }
+  </style>
+</head>
+<body class="sex-male">
+  <div id="stage">
+    <div id="gameContainer"></div>
+    <canvas id="glow"></canvas>
+  </div>
+  <div class="mask hud-tl" aria-hidden="true"></div>
+  <div class="mask hud-tr" aria-hidden="true"></div>
+  <div class="mask hud-open" aria-hidden="true"></div>
+  <div class="mask hud-quiz" aria-hidden="true"></div>
+  <button id="openFemale" type="button">Open female reproductive system</button>
+  <div id="loader"></div>
+  <script src="Build/UnityLoader.js"></script>
+  <script>
+  var sex = 'male';
+  var selected = '';
+  var opened = false;
+  var gameInstance = UnityLoader.instantiate('gameContainer', 'Build/ReproductiveSystem_output_e.json', {
+    onProgress: function (instance, progress) {
+      if (progress === 1 && !instance.removeTimeout) {
+        instance.removeTimeout = setTimeout(function () { applySex(); hookClicks(); paintGlow(); }, 80);
+      }
+    }
+  });
+  var UNITY = {
+    testis: 'Testis', scrotum: 'Testis', epididymis: 'Epididymis', duct: 'Vas deferens',
+    vesicle: 'Seminal vesicle', prostate: 'Prostate gland', cowper: "Cowper's gland",
+    urethra: 'Urethra', penis: 'Penis', bladder: 'Bladder',
+    ovary: 'Ovary', funnel: 'Oviduct', oviduct: 'Oviduct', uterus: 'Uterus',
+    lining: 'Uterus', cervix: 'Cervix', vagina: 'Vagina'
+  };
+  var MALE_HITS = [
+    { id: 'duct', poly: [[0.42,0.00],[0.78,0.00],[0.80,0.20],[0.40,0.20]] },
+    { id: 'bladder', poly: [[0.44,0.16],[0.72,0.16],[0.72,0.36],[0.44,0.36]] },
+    { id: 'vesicle', poly: [[0.34,0.20],[0.50,0.18],[0.52,0.36],[0.32,0.38]] },
+    { id: 'prostate', poly: [[0.50,0.32],[0.66,0.32],[0.66,0.46],[0.50,0.46]] },
+    { id: 'cowper', poly: [[0.52,0.44],[0.64,0.44],[0.64,0.52],[0.52,0.52]] },
+    { id: 'urethra', poly: [[0.56,0.50],[0.62,0.50],[0.62,0.84],[0.56,0.84]] },
+    { id: 'testis', poly: [[0.46,0.80],[0.70,0.78],[0.72,0.94],[0.44,0.96]] },
+    { id: 'scrotum', poly: [[0.42,0.86],[0.76,0.84],[0.78,1.00],[0.40,1.00]] },
+    { id: 'epididymis', poly: [[0.66,0.78],[0.80,0.78],[0.80,0.96],[0.66,0.96]] },
+    { id: 'penis', poly: [[0.50,0.48],[0.68,0.48],[0.70,0.78],[0.64,0.92],[0.52,0.92],[0.48,0.78]] }
+  ];
+  var FEMALE_HITS = [
+    { id: 'oviduct', poly: [[0.18,0.12],[0.82,0.10],[0.80,0.34],[0.20,0.36]] },
+    { id: 'funnel', poly: [[0.08,0.28],[0.28,0.24],[0.30,0.44],[0.06,0.46]] },
+    { id: 'ovary', poly: [[0.08,0.38],[0.28,0.36],[0.30,0.54],[0.08,0.56]] },
+    { id: 'uterus', poly: [[0.34,0.28],[0.66,0.26],[0.64,0.56],[0.36,0.58]] },
+    { id: 'lining', poly: [[0.40,0.34],[0.60,0.34],[0.58,0.52],[0.42,0.52]] },
+    { id: 'cervix', poly: [[0.42,0.52],[0.58,0.52],[0.58,0.62],[0.42,0.62]] },
+    { id: 'vagina', poly: [[0.40,0.60],[0.60,0.60],[0.62,0.86],[0.38,0.86]] },
+    { id: 'bladder', poly: [[0.22,0.46],[0.40,0.44],[0.42,0.62],[0.22,0.64]] }
+  ];
+  function hits() { return sex === 'female' ? FEMALE_HITS : MALE_HITS; }
+  function send(name, method, value) {
+    try { if (gameInstance && gameInstance.SendMessage) gameInstance.SendMessage(name, method, value == null ? '' : value); } catch (err) {}
+  }
+  function inPoly(nx, ny, poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      var hit = ((yi > ny) !== (yj > ny)) && (nx < (xj - xi) * (ny - yi) / ((yj - yi) || 1e-6) + xi);
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+  function applySex() {
+    document.body.className = 'sex-' + sex + (sex === 'female' && opened ? ' opened' : '');
+    if (sex === 'male') {
+      opened = false;
+      send('CameraRotate', 'resetbutton');
+    }
+    paintGlow();
+  }
+  function openFemale() {
+    opened = true;
+    send('CameraRotate', 'openfemale');
+    send('CameraRotate', 'openfemale', '');
+    applySex();
+  }
+  function selectPart(id) {
+    selected = id || '';
+    var obj = UNITY[selected];
+    if (obj) {
+      send(obj, 'Select');
+      send(obj, 'OnPointerClick');
+      send('CameraRotate', 'updateInfo');
+    }
+    paintGlow();
+  }
+  function paintGlow() {
+    var c = document.getElementById('glow');
+    var w = window.innerWidth, h = window.innerHeight;
+    var dpr = window.devicePixelRatio || 1;
+    c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    var ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!selected) return;
+    var box = hits().filter(function (p) { return p.id === selected; })[0];
+    if (!box || !box.poly) return;
+    ctx.beginPath();
+    box.poly.forEach(function (p, i) {
+      var x = p[0] * w, y = p[1] * h;
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(23,110,170,0.45)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#176eaa';
+    ctx.stroke();
+  }
+  window.addEventListener('message', function (e) {
+    if (!e.data) return;
+    if (e.data.type === 'oup-sex' && e.data.sex) {
+      sex = e.data.sex === 'female' ? 'female' : 'male';
+      applySex();
+      selectPart(e.data.part || '');
+    }
+    if (e.data.type === 'oup-select') selectPart(e.data.id || '');
+  });
+  window.addEventListener('resize', paintGlow);
+  function hitPart(nx, ny) {
+    var list = hits();
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (inPoly(nx, ny, list[i].poly)) return list[i].id;
+    }
+    return null;
+  }
+  function hookClicks() {
+    document.addEventListener('pointerup', function (e) {
+      if (e.target && e.target.closest && (e.target.closest('.mask') || e.target.closest('#openFemale'))) return;
+      if (!hookClicks.down) return;
+      var dx = e.clientX - hookClicks.down.x, dy = e.clientY - hookClicks.down.y;
+      hookClicks.down = null;
+      if (Math.hypot(dx, dy) > 8) return;
+      var id = hitPart(e.clientX / window.innerWidth, e.clientY / window.innerHeight);
+      if (id) {
+        selectPart(id);
+        parent.postMessage({ type: 'oup-part', id: id }, '*');
+      }
+    }, true);
+    document.addEventListener('pointerdown', function (e) {
+      hookClicks.down = { x: e.clientX, y: e.clientY };
+    }, true);
+  }
+  document.getElementById('openFemale').addEventListener('click', function (e) {
+    e.preventDefault();
+    openFemale();
+  });
+  </script>
+</body>
+</html>

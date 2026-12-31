@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>3D model 12.1 Flower</title>
+<style>
+  html, body { margin:0; padding:0; overflow:hidden; width:100%; height:100%; background:#4a4a4a; }
+  #gameContainer { position:absolute; left:-16%; top:-50%; width:128%; height:186%; }
+  .clip-note { position:absolute; z-index:6; top:0; right:0; width:210px; height:42px; background:#4a4a4a; }
+  canvas { width:100%; height:100%; display:block; }
+  #loader {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:#4a4a4a; z-index:8;
+  }
+  .spinner {
+    width:42px; height:42px; border-radius:50%;
+    border:6px solid rgba(255,255,255,.25); border-left-color:#fff;
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div id="gameContainer"></div>
+  <div class="clip-note" aria-hidden="true"></div>
+  <div id="loader"><div class="spinner"></div></div>
+  <script src="Build/UnityLoader.js"></script>
+  <script>
+  var gameInstance = UnityLoader.instantiate("gameContainer", "Build/Flower_e.json", {
+    onProgress: function (instance, progress) {
+      if (progress === 1 && !instance.removeTimeout) {
+        instance.removeTimeout = setTimeout(function () {
+          var loader = document.getElementById("loader");
+          if (loader) loader.style.display = "none";
+        }, 400);
+      }
+    }
+  });
+  </script>
+</body>
+</html>

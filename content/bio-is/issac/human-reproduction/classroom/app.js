@@ -32,11 +32,6 @@
   let drag = null;
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function lerp(a, b, t) { return a + (b - a) * t; }
-  function fillStroke(ctx, fill, stroke, width) {
-    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width || 1.5; ctx.stroke(); }
-  }
   function esc(s) {
     return String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   }
@@ -321,17 +316,12 @@
       [P('Holds the testes', '承托睪丸')],
       [P('Keeps the testes slightly cooler than body temperature', '使睪丸溫度比體溫略低')],
       [P('Slightly cooler → sperm can develop', '溫度略低 → 精子可以形成')]),
-    part('erectile', 'Erectile tissue', '勃起組織',
-      [P('Spongy columns inside the penis', '陰莖內的海綿狀柱體')],
-      [P('Richly supplied with blood spaces', '佈滿血竇')],
-      [P('Fills with blood during sexual arousal so the penis becomes erect and firm to transfer semen into the vagina', '受刺激時充血，使陰莖勃起變硬，以便把精液送入陰道')],
-      [P('Spongy blood spaces → fills rapidly with blood for erection', '海綿狀血竇 → 迅速充血勃起')]),
     part('epididymis', 'Epididymis', '附睪',
       [P('A coiled tube on each testis', '每顆睪丸上的一條盤曲細管')],
       [P('Highly coiled', '高度盤曲')],
       [P('Sperm become mature here', '精子在此成熟'), P('Sperm are stored here for a short time', '精子在此短暫貯存')],
       [P('Coiled tube → space to store sperm', '管子盤曲 → 有空間貯存精子')]),
-    part('duct', 'Vas deferens (Sperm duct)', '輸精管',
+    part('duct', 'Sperm duct', '輸精管',
       [P('From the epididymis to the urethra', '由附睪到尿道')],
       [P('Also called the vas deferens', '英文又稱 vas deferens'), P('Muscular wall', '管壁有肌肉'), P('A pair of ducts', '一對')],
       [P('Carries sperm from the epididymis to the urethra', '把精子從附睪運到尿道')],
@@ -510,11 +500,15 @@
     { id: 'protect', t: 0.75, en: '4 · Protection', zh: '保護', fn: 'The placenta is a barrier to some pathogens. Amniotic fluid also protects the fetus.', fnZh: '胎盤阻隔部分病原體。羊水亦保護胎兒。', rows: [P('The fetus is cushioned in the fluid', '胎兒在羊水中得到緩衝')] }
   ];
   const PLACENTA_PARTS = [
-    part('mother', "Mother's blood", '母血',
-      [P('In the spaces around the villi', '在絨毛周圍的空隙')],
-      [P('Brought by the uterine arteries', '由子宮動脈運來')],
+    part('mother', "Intervillous space (Mother's blood)", '絨毛間隙（母血）',
+      [P('Maternal blood-filled space bathing the chorionic villi', '充滿母血、浸潤絨毛的空間')],
+      [P('Brought by uterine spiral arteries and drained by uterine veins', '由子宮螺旋動脈運來，經子宮靜脈帶走')],
       [P('Brings oxygen, food and antibodies', '帶來氧、食物和抗體'), P('Takes away carbon dioxide and urea', '帶走二氧化碳和尿素')],
       [P('Does not mix with fetal blood', '不與胎兒的血混合')]),
+    part('chorionic', 'Chorionic plate', '絨毛膜板',
+      [P('Fetal-side plate where the umbilical cord inserts', '胎兒側的底板，臍帶在此接入')],
+      [P('Connects umbilical vessels into the branching stem villi', '把臍帶血管連接到分支的絨毛幹')],
+      [P('Distributes fetal blood across all chorionic villi', '把胎兒的血分配到所有絨毛')]),
     part('villi', 'Chorionic villi', '絨毛',
       [P('Finger-like folds of the placenta', '胎盤的指狀皺褶')],
       [P('Covered by a thin barrier', '表面有一層薄屏障'), P('Reach into the mother\'s blood', '伸入母血中')],
@@ -534,7 +528,7 @@
       [P('In the umbilical cord, from the fetus', '在臍帶內，來自胎兒')],
       [P('Two arteries, spiral around the vein', '兩條動脈，盤繞靜脈')],
       [P('Carry carbon dioxide and urea to the placenta', '把二氧化碳和尿素運到胎盤')]),
-    part('uterus', 'Uterus', '子宮',
+    part('uterus', 'Uterus wall', '子宮壁',
       [P('The placenta is attached to the uterine wall', '胎盤附在子宮壁上')],
       [P('Muscular wall', '肌肉壁')],
       [P('Holds the fetus and the placenta', '承托胎兒和胎盤')])
@@ -545,7 +539,7 @@
       [P('From the embryo and the uterine lining', '由胚胎和子宮內膜形成'), P('Has many villi', '有很多絨毛')],
       [P('Exchange of materials between mother and fetus', '母體和胎兒之間交換物質'), P('The two bloods do not mix', '兩種血不會混合'), P('Secretes progesterone', '分泌孕酮')],
       [P('Villi → large surface area', '絨毛 → 表面面積大'), P('Thin walls → short diffusion distance', '壁薄 → 擴散距離短'), P('Progesterone keeps the lining thick', '孕酮使內膜保持厚')]),
-    part('uterus', 'Uterus', '子宮',
+    part('uterus', 'Uterus wall', '子宮壁',
       [P('The muscular bag that holds the embryo', '承托胚胎的肌肉囊')],
       [P('Thick wall', '壁厚'), P('The placenta is attached to the lining', '胎盤附在內膜上')],
       [P('Protects and holds the embryo', '保護並承托胚胎'), P('Contracts at birth', '分娩時收縮')]),
@@ -1024,6 +1018,31 @@
     const pulse = 1 + Math.sin(tm * 5) * 0.07;
     const oc = g.p(640, 330);
     const orx = g.s(200), ory = g.s(155);
+    // Curved pink Oviduct funnel with waving fimbriae on the left catching the released ovum!
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(g.p(80, 210)[0], g.p(80, 210)[1]);
+    ctx.quadraticCurveTo(g.p(230, 155)[0], g.p(230, 155)[1], g.p(350, 270)[0], g.p(350, 270)[1]);
+    ctx.lineWidth = g.s(54);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#f2b8c2';
+    ctx.stroke();
+    ctx.lineWidth = g.s(30);
+    ctx.strokeStyle = '#fbe4e8';
+    ctx.stroke();
+    // 6 waving fimbriae fingers fanning toward the ovary
+    for (let fi = 0; fi < 6; fi++) {
+      const ang = -0.65 + fi * 0.28 + Math.sin(tm * 4 + fi) * (s === 2 ? 0.14 : 0.04);
+      const fx = g.p(350, 270)[0], fy = g.p(350, 270)[1];
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(fx + Math.cos(ang) * g.s(36), fy + Math.sin(ang) * g.s(36), fx + Math.cos(ang) * g.s(64), fy + Math.sin(ang) * g.s(64));
+      ctx.lineWidth = g.s(10);
+      ctx.strokeStyle = '#e89ba8';
+      ctx.stroke();
+    }
+    ctx.restore();
+    text(ctx, 'Oviduct 輸卵管', g.p(195, 138)[0], g.p(195, 138)[1], { align: 'center', size: 13, weight: '700', color: '#9c4858' });
     ctx.beginPath();
     for (let i = 0; i <= 36; i++) {
       const a = (i / 36) * Math.PI * 2;
@@ -1190,8 +1209,8 @@
     });
     text(ctx, 'Oviduct 輸卵管', g.p(130, 250)[0], g.p(130, 250)[1], { size: 13, weight: '700', color: s === 3 ? BLUE : INK });
     text(ctx, 'Funnel 喇叭口', fun[0] + g.s(8), fun[1] - g.s(58), { size: 13, weight: '700', color: s === 3 ? BLUE : INK });
-    text(ctx, 'Growing follicle', smallA[0] + g.s(22), smallA[1] - g.s(28), { size: 12, weight: '700', color: s === 0 ? BLUE : MUTED });
-    text(ctx, '發育中卵泡', smallA[0] + g.s(22), smallA[1] - g.s(12), { size: 12, weight: '700', color: s === 0 ? BLUE : MUTED });
+    text(ctx, 'Growing follicle', smallA[0] + g.s(28), smallA[1] - 32, { size: 12, weight: '700', color: s === 0 ? BLUE : MUTED });
+    text(ctx, '發育中卵泡', smallA[0] + g.s(28), smallA[1] - 14, { size: 12, weight: '700', color: s === 0 ? BLUE : MUTED });
 
     let ov = s < 2
       ? [mature[0] + g.s(10), mature[1] - g.s(4)]
@@ -1245,19 +1264,31 @@
     footNote(ctx, w, h, 'Many are produced · an ovum is much larger · 會產生很多條 · 卵大很多');
     const head = g.p(230, 300);
     const rx = g.s(78), ry = g.s(100);
-    const midX = head[0] + rx + g.s(8);
-    const midW = g.s(150);
+    const midX = head[0] + rx - g.s(8);
+    const midW = g.s(154);
     const midH = g.s(36);
     const tailPts = [];
     for (let i = 0; i <= 16; i++) {
       const u = i / 16;
-      const x = midX + midW + u * g.s(420);
+      const x = midX + midW - g.s(3) + u * g.s(420);
       const y = head[1] + Math.sin(u * 5 + animTime * 5) * g.s(18) * u;
       tailPts.push([x, y]);
     }
     function headHit(px, py, front) {
       if (!inEllipse(px, py, head[0], head[1], rx, ry)) return false;
       return front ? px < head[0] - rx * 0.05 : px >= head[0] - rx * 0.05;
+    }
+    roundRect(ctx, midX, head[1] - midH / 2, midW, midH, midH / 2);
+    ctx.fillStyle = focus === 'midpiece' ? SEL : '#e07a5f';
+    ctx.fill();
+    ctx.strokeStyle = focus === 'midpiece' ? BLUE : '#b5523c';
+    ctx.lineWidth = focus === 'midpiece' ? 3 : 1.5;
+    ctx.stroke();
+    ctx.fillStyle = focus === 'midpiece' ? BLUE : '#f6d2b8';
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath();
+      ctx.ellipse(midX + g.s(20) + i * g.s(18), head[1], g.s(7), g.s(11), 0.6, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.beginPath();
     ctx.ellipse(head[0], head[1], rx, ry, 0, 0, Math.PI * 2);
@@ -1275,18 +1306,6 @@
     ctx.strokeStyle = focus === 'acrosome' ? BLUE : '#c4922a';
     ctx.lineWidth = focus === 'acrosome' ? 3 : 1.5;
     ctx.stroke();
-    roundRect(ctx, midX, head[1] - midH / 2, midW, midH, midH / 2);
-    ctx.fillStyle = focus === 'midpiece' ? SEL : '#e07a5f';
-    ctx.fill();
-    ctx.strokeStyle = focus === 'midpiece' ? BLUE : '#b5523c';
-    ctx.lineWidth = focus === 'midpiece' ? 3 : 1.5;
-    ctx.stroke();
-    ctx.fillStyle = focus === 'midpiece' ? BLUE : '#f6d2b8';
-    for (let i = 0; i < 7; i++) {
-      ctx.beginPath();
-      ctx.ellipse(midX + g.s(16) + i * g.s(18), head[1], g.s(7), g.s(11), 0.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
     ctx.beginPath();
     tailPts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
     ctx.strokeStyle = focus === 'tail' ? BLUE : '#5c6b73';
@@ -1454,56 +1473,125 @@
     ctx.fill();
   }
   function drawBigOvum(ctx, cx, cy, R, step, local, time) {
-    for (let i = 0; i < 14; i++) {
-      const a = i / 14 * Math.PI * 2;
+    // 1. 16 surrounding Follicle cells (with nuclei)
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const fx = cx + Math.cos(a) * (R + 28), fy = cy + Math.sin(a) * (R + 28);
+      const fr = Math.max(7, R * 0.13);
       ctx.beginPath();
-      ctx.arc(cx + Math.cos(a) * (R + 28), cy + Math.sin(a) * (R + 28), Math.max(6, R * 0.12), 0, Math.PI * 2);
-      ctx.fillStyle = '#f3b0cb';
+      ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fillStyle = '#f5b8d0';
+      ctx.fill();
+      ctx.strokeStyle = '#d47c9c';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(fx, fy, fr * 0.35, 0, Math.PI * 2);
+      ctx.fillStyle = '#a85070';
       ctx.fill();
     }
+    // 2. Translucent Jelly coat (zona pellucida)
     ctx.beginPath();
     ctx.arc(cx, cy, R + 18, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(242,193,78,0.4)';
+    ctx.fillStyle = step >= 4 ? 'rgba(56,189,248,0.28)' : 'rgba(242,193,78,0.36)';
     ctx.fill();
-    const gap = step === 2 ? 0.15 + local * 0.55 : (step > 2 ? 0.7 : 0);
+    ctx.strokeStyle = step >= 4 ? BLUE : '#d9a42c';
+    ctx.lineWidth = step >= 4 ? 3.5 : 1.5;
+    ctx.stroke();
+
+    // 3. Richly shaded Ovum cytoplasm + Cell membrane (hardens into glowing Fertilisation membrane at step 4!)
+    const grad = ctx.createRadialGradient(cx - R * 0.25, cy - R * 0.25, R * 0.1, cx, cy, R);
+    grad.addColorStop(0, '#fff5f8');
+    grad.addColorStop(1, '#f8c8da');
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.fillStyle = '#fde8ef';
+    ctx.fillStyle = grad;
     ctx.fill();
-    ctx.lineWidth = step >= 4 ? 5 : 2;
+    ctx.lineWidth = step >= 4 ? 5.5 : 2.4;
     ctx.strokeStyle = step >= 4 ? BLUE : '#c45c84';
     ctx.stroke();
-    if (step === 2 && gap > 0.2) {
+    if (step >= 4) {
       ctx.beginPath();
-      ctx.arc(cx - R + 4, cy, 10 + gap * 14, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff';
-      ctx.fill();
+      ctx.arc(cx, cy, R + 5 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(23,110,170,0.45)';
+      ctx.lineWidth = 3;
+      ctx.stroke();
     }
-    const spermIn = step >= 3;
-    const nx = spermIn ? cx + (1 - local) * R * 0.45 : cx;
-    const fused = step === 3 && local > 0.72 || step >= 4;
-    ctx.beginPath();
-    ctx.arc(cx + (fused ? 0 : 16), cy, fused ? 22 : 16, 0, Math.PI * 2);
-    ctx.fillStyle = '#8d4d6a';
-    ctx.fill();
-    if (spermIn && !fused) {
+
+    // 4. Step 2: Acrosome enzyme burst digesting a clear channel through the jelly coat!
+    if (step === 2) {
+      const chW = 14 + local * 22;
       ctx.beginPath();
-      ctx.arc(nx, cy, 12, 0, Math.PI * 2);
+      ctx.ellipse(cx - R - 8 + local * 10, cy, chW, 12, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fill();
+      for (let ei = 0; ei < 8; ei++) {
+        const ea = -0.9 + (ei / 7) * 1.8;
+        const er = 8 + ((time * 28 + ei * 5) % 24);
+        ctx.beginPath();
+        ctx.arc(cx - R - 12 + Math.cos(ea) * er, cy + Math.sin(ea) * er, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#eab308';
+        ctx.fill();
+      }
+      const leadX = cx - R - 34 + local * 28;
+      spermIconAt(ctx, leadX, cy, 0, 1.25, BLUE, time);
+      text(ctx, 'Acrosome enzymes digest jelly coat', cx - R - 20, cy - R * 0.42, { align: 'right', size: 12, weight: '700', color: BLUE });
+      text(ctx, '頂體釋出酶消化膠質膜', cx - R - 20, cy - R * 0.42 + 16, { align: 'right', size: 12, weight: '700', color: BLUE });
+    }
+
+    // 5. Female (23) & Male (23) pronuclei migrating & fusing into Diploid Zygote (2n = 46)!
+    const spermIn = step >= 3;
+    const fused = (step === 3 && local > 0.72) || step >= 4;
+    const mProg = step === 3 ? Math.min(1, local / 0.72) : 1;
+    const fX = cx + (fused ? 0 : 22 * (1 - mProg * 0.5));
+    const mX = cx - R * 0.62 + mProg * (R * 0.62);
+
+    // Ovum nucleus (or fused 2n=46 zygote nucleus)
+    ctx.beginPath();
+    ctx.arc(fX, cy, fused ? 26 : 18, 0, Math.PI * 2);
+    ctx.fillStyle = fused ? '#6b21a8' : '#8d4d6a';
+    ctx.fill();
+    ctx.strokeStyle = fused ? '#facc15' : '#581c3a';
+    ctx.lineWidth = fused ? 3.5 : 1.8;
+    ctx.stroke();
+    text(ctx, fused ? '2n=46' : '23', fX, cy + 4, { align: 'center', size: fused ? 12 : 11, weight: '700', color: '#fff' });
+
+    if (spermIn && !fused) {
+      // Dotted migration path + blue Male pronucleus (23)
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(mX + 14, cy);
+      ctx.lineTo(fX - 18, cy);
+      ctx.strokeStyle = BLUE;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(mX, cy, 14, 0, Math.PI * 2);
       ctx.fillStyle = BLUE;
       ctx.fill();
+      text(ctx, '23', mX, cy + 4, { align: 'center', size: 11, weight: '700', color: '#fff' });
+      // Sperm tail left behind outside the membrane!
+      ctx.beginPath();
+      ctx.moveTo(cx - R - 18, cy);
+      ctx.quadraticCurveTo(cx - R - 46, cy + Math.sin(time * 6) * 8, cx - R - 74, cy - Math.sin(time * 6) * 6);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      text(ctx, 'Tail left outside 尾留在外面', cx - R - 20, cy + 28, { align: 'right', size: 11, weight: '700', color: MUTED });
     }
-    if (fused) text(ctx, '46', cx, cy, { align: 'center', size: 12, weight: '700', color: '#fff' });
-    const leadA = Math.PI;
-    const leadX = cx - R - 8 + (step === 2 ? local * 16 : 0);
-    spermIconAt(ctx, step >= 3 ? cx - R * 0.2 : leadX, cy, leadA, 1.15, BLUE, time);
+
+    // 6. Step 4: Hardened fertilisation membrane blocks 5 trailing sperm with red X markers!
     if (step >= 4) {
-      for (let i = 0; i < 4; i++) {
-        const a = -0.8 + i * 0.5;
-        spermIconAt(ctx, cx + Math.cos(a) * (R + 48), cy + Math.sin(a) * (R + 48), a + Math.PI, 0.8, '#8aa0b8', time + i);
+      const recoil = Math.sin(time * 4) * 5;
+      for (let i = 0; i < 5; i++) {
+        const a = -1.1 + i * 0.55;
+        const sx = cx + Math.cos(a) * (R + 48 + recoil), sy = cy + Math.sin(a) * (R + 48 + recoil);
+        spermIconAt(ctx, sx, sy, a + Math.PI, 0.85, '#8aa0b8', time + i);
+        text(ctx, '✕', cx + Math.cos(a) * (R + 26), cy + Math.sin(a) * (R + 26) + 4, { align: 'center', size: 13, weight: '800', color: '#dc2626' });
       }
-      text(ctx, 'stopped 被阻止', cx, cy + R + 40, { align: 'center', size: 13, weight: '700', color: BLUE });
-    } else if (step === 2) {
-      text(ctx, 'enzymes 酶', cx - R - 18, cy - R * 0.15, { align: 'right', size: 13, weight: '700', color: BLUE });
+      text(ctx, 'Fertilisation membrane blocks other sperm · 受精膜阻止其他精子進入', cx, cy + R + 46, { align: 'center', size: 13, weight: '700', color: BLUE });
     }
   }
   function cluster(ctx, x, y, n, r) {
@@ -1522,23 +1610,79 @@
     banner(ctx, w, item.en, item.zh);
     if (step >= 2) {
       ctx.save();
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.22;
       drawTract(ctx, stageGeom(w, h, { top: 52, bottom: 12 }), {});
       ctx.restore();
       drawBigOvum(ctx, w * 0.52, Math.min(h * 0.56, h - 36), Math.min(w * 0.18, (h - 88) * 0.34), step, local, time);
       return;
     }
+    if (step === 1) {
+      // Step 2 (In the oviduct): Zoomed-in oviduct lumen with waving cilia, large ovum on right & racing sperm!
+      const topY = h * 0.24, botY = h * 0.82, midY = (topY + botY) * 0.5;
+      ctx.fillStyle = '#fbe8ee';
+      ctx.fillRect(24, topY, w - 48, botY - topY);
+      // Top & bottom pink oviduct walls
+      ctx.fillStyle = '#e89ba8';
+      ctx.fillRect(24, topY - 18, w - 48, 22);
+      ctx.fillRect(24, botY - 4, w - 48, 22);
+      // Waving cilia lining the oviduct wall
+      ctx.strokeStyle = '#c45c84';
+      ctx.lineWidth = 1.6;
+      for (let x = 40; x < w - 40; x += 16) {
+        const sway = Math.sin(time * 6 + x * 0.08) * 5;
+        ctx.beginPath(); ctx.moveTo(x, topY + 4); ctx.quadraticCurveTo(x + sway, topY + 12, x + sway * 1.4, topY + 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, botY - 4); ctx.quadraticCurveTo(x + sway, botY - 12, x + sway * 1.4, botY - 18); ctx.stroke();
+      }
+      // Large ovum waiting on the right
+      const ovX = w * 0.76, ovR = Math.min(w * 0.10, (botY - topY) * 0.28);
+      ctx.beginPath(); ctx.arc(ovX, midY, ovR + 14, 0, Math.PI * 2); ctx.fillStyle = 'rgba(242,193,78,0.35)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ovX, midY, ovR, 0, Math.PI * 2); ctx.fillStyle = '#fde8ef'; ctx.fill();
+      ctx.strokeStyle = '#c45c84'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ovX, midY, ovR * 0.34, 0, Math.PI * 2); ctx.fillStyle = '#8d4d6a'; ctx.fill();
+      text(ctx, 'Ovum 卵', ovX, midY + ovR + 30, { align: 'center', size: 13, weight: '700', color: '#9c4858' });
+      text(ctx, 'Oviduct lumen 輸卵管腔', w * 0.32, topY + 34, { align: 'center', size: 12, weight: '700', color: '#9c4858' });
+      // 6 sperm racing from left toward the ovum
+      for (let i = 0; i < 6; i++) {
+        const lead = i === 0;
+        const sx = w * 0.14 + (lead ? local * w * 0.48 : clamp(local * 0.9 - i * 0.08, 0, 0.85) * w * 0.44);
+        const sy = midY + (lead ? 0 : ((i % 2 === 0 ? 1 : -1) * (22 + i * 10))) + Math.sin(time * 8 + i) * 6;
+        spermIconAt(ctx, sx, sy, 0, lead ? 1.15 : 0.88, lead ? BLUE : '#6e8cba', time + i);
+      }
+      return;
+    }
+    // Step 1 (Towards the oviduct): Full female tract with animated glowing route & 12 swimming sperm + clear labels!
     const g = stageGeom(w, h, { top: 52, bottom: 12 });
     const L = drawTract(ctx, g, {});
     const route = [L.vagina, L.cervix, L.uterus, L.tube[3], L.tube[2], L.tube[1]];
-    const u = step === 0 ? 0.05 + local * 0.45 : 0.72 + local * 0.18;
-    for (let i = 0; i < 8; i++) {
-      const p = polyPoint(route, clamp(u - i * 0.04, 0, 1));
+    // Dashed blue path arrow showing sperm swimming route
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    route.forEach((pt, idx) => idx ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]));
+    ctx.strokeStyle = 'rgba(23,110,170,0.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+    const u = 0.08 + local * 0.65;
+    for (let i = 0; i < 12; i++) {
+      const ui = clamp(u - i * 0.045, 0.01, 0.96);
+      const p = polyPoint(route, ui);
+      const p2 = polyPoint(route, Math.min(1, ui + 0.02));
+      const ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]);
       const lead = i === 0;
-      spermIconAt(ctx, p[0], p[1] + (i - 3) * 6, -0.6, lead ? 0.9 : 0.7, lead ? BLUE : '#7f93ad', time + i);
+      spermIconAt(ctx, p[0], p[1] + ((i % 3) - 1) * 7, ang, lead ? 1.0 : 0.72, lead ? BLUE : '#7f93ad', time + i);
     }
     const ov = polyPoint(L.tube, 0.55);
-    ovumDot(ctx, ov[0], ov[1], g.s(16));
+    ovumDot(ctx, ov[0], ov[1], g.s(18));
+    // Pulsing target ring around waiting ovum
+    ctx.beginPath();
+    ctx.arc(ov[0], ov[1], g.s(24) + Math.sin(time * 5) * 3, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(23,110,170,0.55)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    text(ctx, 'Ovum 卵', ov[0], ov[1] - g.s(30), { align: 'center', size: 12, weight: '700', color: BLUE });
+    text(ctx, 'Vagina 陰道', L.vagina[0] + g.s(76), L.vagina[1] - 4, { align: 'left', size: 12, weight: '700', color: MUTED });
+    text(ctx, 'Uterus 子宮', L.uterus[0] + L.urx + 12, L.uterus[1], { align: 'left', size: 12, weight: '700', color: MUTED });
   }
   function drawImplant(ctx, w, h, step, local) {
     const item = IMPLANT[step];
@@ -2031,27 +2175,34 @@
           c.ellipse(x + cw * 0.74, y + ch / 2, 16, 36, 0, 0, Math.PI * 2);
           c.stroke();
         } else {
-          c.fillStyle = '#f0b0b8';
+          // Abnormal case: high maternal pressure surges into fragile foetal capillary -> bursts & leaks blood!
+          c.fillStyle = '#f8d0d4';
           c.fillRect(x + cw * 0.48, y, cw * 0.52, ch);
-          c.strokeStyle = '#a33b4d';
-          c.lineWidth = 4;
-          c.beginPath();
-          c.ellipse(x + cw * 0.74, y + ch / 2, 10 + pulse, 20 - pulse * 0.4, 0, 0, Math.PI * 2);
-          c.stroke();
-          c.strokeStyle = '#c45c5c';
-          c.beginPath();
-          c.moveTo(x + cw * 0.62, y + ch * 0.35);
-          c.lineTo(x + cw * 0.86, y + ch * 0.65);
-          c.moveTo(x + cw * 0.86, y + ch * 0.35);
-          c.lineTo(x + cw * 0.62, y + ch * 0.65);
-          c.stroke();
+          const surge = (t * 0.9) % 1;
+          // High-pressure surge arrows crossing into foetal side
+          for (let k = 0; k < 3; k++) {
+            const ax = x + cw * (0.42 + surge * 0.24);
+            drawArrow(c, ax - 14, y + 30 + k * 36, ax + 10, y + 30 + k * 36, '#dc2626', 6);
+          }
+          const cx = x + cw * 0.76, cy = y + ch * 0.50;
+          // Fragile foetal vessel rupturing
+          c.strokeStyle = '#991b1b'; c.lineWidth = 4;
+          c.beginPath(); c.ellipse(cx, cy, 14 + wave * 10, 26 - wave * 5, 0, 0, Math.PI * 2); c.stroke();
+          // Bursting red blood droplets flying out of ruptured vessel
+          for (let k = 0; k < 8; k++) {
+            const ang = (k / 8) * Math.PI * 2 + t * 0.6;
+            const dist = 16 + surge * 26;
+            c.beginPath(); c.arc(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 3.5, 0, Math.PI * 2);
+            c.fillStyle = 'rgba(220, 38, 38, ' + (1 - surge * 0.6).toFixed(2) + ')'; c.fill();
+          }
+          text(c, 'Vessel bursts! 胎兒血管破裂', cx, y + ch - 14, { align: 'center', size: 11, weight: '700', color: '#991b1b' });
         }
       });
     } else if (id === 'clump') {
-      twoCol(ctx, w, h, [['Kept apart', '分開 · no clumping 不凝集'], ['If mixed', '若混合 · clumps 凝集']], function (c, x, y, cw, ch, i) {
+      twoCol(ctx, w, h, [['Kept apart', '分開 · no clumping 不凝集'], ['If mixed', '若混合 · clumps block vessel 凝集堵塞']], function (c, x, y, cw, ch, i) {
         function blob(bx, by, color) {
           c.beginPath();
-          c.arc(bx, by, 8, 0, Math.PI * 2);
+          c.arc(bx, by, 7, 0, Math.PI * 2);
           c.fillStyle = color;
           c.fill();
         }
@@ -2065,56 +2216,58 @@
           for (let k = 0; k < 6; k++) blob(x + 18 + (k % 3) * 22, y + 24 + Math.floor(k / 3) * 40 + wave * 4, '#e45c78');
           for (let k = 0; k < 6; k++) blob(x + cw * 0.62 + (k % 3) * 22, y + 30 + Math.floor(k / 3) * 40, '#3d7ad0');
         } else {
-          c.fillStyle = '#e8d0d4';
+          // Abnormal case: incompatible blood mixes -> clumps form & block foetal capillary!
+          c.fillStyle = '#f3d8dc';
           c.fillRect(x, y, cw, ch);
-          const cx = x + cw / 2, cy = y + ch / 2;
+          const cy = y + ch * 0.48;
+          // Foetal capillary tube running left -> right
+          c.fillStyle = '#fee2e2'; c.fillRect(x + 8, cy - 22, cw - 16, 44);
+          c.strokeStyle = '#991b1b'; c.lineWidth = 2.5; c.strokeRect(x + 8, cy - 22, cw - 16, 44);
+          const cx = x + cw * 0.52;
+          // Clumped mass blocking the vessel lumen
           for (let k = 0; k < 10; k++) {
-            const a = k * 0.6 + t;
-            blob(cx + Math.cos(a) * (12 + k * 3), cy + Math.sin(a) * (10 + k * 2), k % 2 ? '#e45c78' : '#3d7ad0');
+            const a = k * 0.65 + t * 0.8;
+            blob(cx + Math.cos(a) * (6 + (k % 3) * 6), cy + Math.sin(a) * (6 + (k % 2) * 7), k % 2 ? '#dc2626' : '#2563eb');
           }
-          c.strokeStyle = '#8a3040';
-          c.lineWidth = 3;
-          c.beginPath();
-          c.arc(cx, cy, 28 + wave * 4, 0, Math.PI * 2);
-          c.stroke();
+          c.strokeStyle = '#7f1d1d'; c.lineWidth = 3;
+          c.beginPath(); c.arc(cx, cy, 20 + wave * 3, 0, Math.PI * 2); c.stroke();
+          text(c, 'Blocked! 血管堵塞 → 胎兒缺氧', x + cw / 2, y + ch - 14, { align: 'center', size: 11, weight: '700', color: '#991b1b' });
         }
       });
     } else if (id === 'pathogen') {
-      twoCol(ctx, w, h, [['Barrier', '屏障 · pathogens blocked 病原體被擋'], ['No barrier', '沒有屏障 · enters embryo 進入胚胎']], function (c, x, y, cw, ch, i) {
+      twoCol(ctx, w, h, [['Barrier', '屏障 · pathogens blocked 病原體被擋'], ['No barrier', '沒有屏障 · infects foetus 感染胎兒']], function (c, x, y, cw, ch, i) {
         function bug(bx, by) {
           c.fillStyle = '#6a5a20';
-          c.beginPath();
-          c.arc(bx, by, 7, 0, Math.PI * 2);
-          c.fill();
-          for (let s = 0; s < 6; s++) {
-            const a = s * Math.PI / 3 + t;
-            c.beginPath();
-            c.moveTo(bx, by);
-            c.lineTo(bx + Math.cos(a) * 12, by + Math.sin(a) * 12);
-            c.strokeStyle = '#6a5a20';
-            c.stroke();
+          c.beginPath(); c.arc(bx, by, 5.5, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#4d3f12'; c.lineWidth = 1.5;
+          for (let a = 0; a < 6; a++) {
+            const ang = (a / 6) * Math.PI * 2;
+            c.beginPath(); c.moveTo(bx + Math.cos(ang) * 5, by + Math.sin(ang) * 5);
+            c.lineTo(bx + Math.cos(ang) * 8.5, by + Math.sin(ang) * 8.5); c.stroke();
           }
         }
-        c.fillStyle = '#f7c8c8';
-        c.fillRect(x, y, cw * 0.5, ch);
         if (!i) {
-          c.fillStyle = BLUE;
-          c.fillRect(x + cw * 0.5, y, 8, ch);
-          c.fillStyle = '#d6efff';
-          c.fillRect(x + cw * 0.5 + 8, y, cw * 0.5 - 8, ch);
-          bug(x + cw * 0.22, y + ch * 0.3 + wave * 8);
-          bug(x + cw * 0.28, y + ch * 0.65);
-          drawArrow(c, x + cw * 0.38, y + ch * 0.45, x + cw * 0.48, y + ch * 0.45, '#c45c5c', 6);
-          c.fillStyle = BLUE;
-          c.font = '700 22px ' + FONT;
-          c.textAlign = 'center';
-          c.fillText('✕', x + cw * 0.54, y + ch * 0.48);
+          c.fillStyle = '#f7c8c8'; c.fillRect(x, y, cw * 0.46, ch);
+          c.fillStyle = BLUE; c.fillRect(x + cw * 0.46, y, 8, ch);
+          c.fillStyle = '#d6efff'; c.fillRect(x + cw * 0.46 + 8, y, cw * 0.54 - 8, ch);
+          for (let k = 0; k < 4; k++) {
+            const bx = x + 14 + ((t * 0.5 + k * 0.25) % 1) * (cw * 0.30);
+            bug(Math.min(x + cw * 0.41, bx), y + 24 + k * 28);
+          }
+          text(c, 'Foetus safe 胎兒安全', x + cw * 0.74, y + ch / 2, { align: 'center', size: 11, weight: '700', color: '#1d4ed8' });
         } else {
-          c.fillStyle = '#d6efff';
-          c.fillRect(x + cw * 0.5, y, cw * 0.5, ch);
-          const u = wave;
-          bug(x + cw * 0.25 + u * cw * 0.45, y + ch * 0.45);
-          fetusShape(c, x + cw * 0.78, y + ch * 0.55, 0.55);
+          c.fillStyle = '#f8d8dc'; c.fillRect(x, y, cw, ch);
+          // Mini foetus silhouette on right turning pulsing red as pathogens enter
+          const fx = x + cw * 0.76, fy = y + ch * 0.48;
+          c.fillStyle = 'rgba(220, 38, 38, ' + (0.25 + wave * 0.35).toFixed(2) + ')';
+          c.beginPath(); c.arc(fx, fy - 14, 14, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.ellipse(fx, fy + 14, 16, 20, 0, 0, Math.PI * 2); c.fill();
+          // Pathogens streaming directly into the foetus
+          for (let k = 0; k < 5; k++) {
+            const u = (t * 0.55 + k * 0.2) % 1;
+            bug(x + 14 + u * (fx - x - 14), y + 22 + k * 22);
+          }
+          text(c, 'Foetus infected! 胎兒受感染', x + cw / 2, y + ch - 14, { align: 'center', size: 11, weight: '700', color: '#991b1b' });
         }
       });
     } else if (id === 'shock') {
@@ -2429,284 +2582,12 @@
     if (step >= 2) text(ctx, 'vagina 陰道', g.p(640, 560)[0], g.p(640, 560)[1], { size: 13, weight: '700', color: BLUE });
     if (step === 3) text(ctx, 'placenta detaches 胎盤脫離', c[0], diskY - 28, { align: 'center', size: 13, weight: '700', color: BLUE });
   }
-  function drawPlacentaProcess(ctx, w, h, step, local, time) {
-    // 4 COMPLETELY DISTINCT animated scenes (one per step) driven by local (0 -> 1)
-    const p = clamp(local, 0, 1);
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#fff8f9');
-    bg.addColorStop(1, '#f4f8fc');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-
-    if (step === 0) {
-      // STEP 1: Embryo implants into thickened uterine lining & early villi sprout
-      const liningY = h * 0.58;
-      // Thickened spongy uterine lining
-      ctx.fillStyle = '#e8a2b4';
-      ctx.fillRect(0, liningY, w, h - liningY);
-      ctx.strokeStyle = '#b45872';
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(0, liningY);
-      ctx.lineTo(w, liningY);
-      ctx.stroke();
-
-      // Blastocyst physically sinking from uterine cavity into lining as p: 0 -> 1
-      const embY = lerp(h * 0.24, liningY + 26, p);
-      const embR = 34;
-      // Sprouting finger-like chorionic villi around sinking embryo
-      if (p > 0.35) {
-        const vLen = (p - 0.35) / 0.65 * 26;
-        ctx.strokeStyle = '#c45b78';
-        ctx.lineWidth = 4;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < 7; i++) {
-          const a = Math.PI * 0.15 + (i / 6) * Math.PI * 0.7;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * embR, embY + Math.sin(a) * embR);
-          ctx.lineTo(cx + Math.cos(a) * (embR + vLen), embY + Math.sin(a) * (embR + vLen));
-          ctx.stroke();
-        }
-      }
-      // Embryo sphere + inner cell mass
-      ctx.beginPath();
-      ctx.arc(cx, embY, embR, 0, Math.PI * 2);
-      ctx.fillStyle = '#fde6ec';
-      ctx.fill();
-      ctx.strokeStyle = '#a84e68';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx, embY + 6, 15, 0, Math.PI * 2);
-      ctx.fillStyle = '#f29eb4';
-      ctx.fill();
-      text(ctx, 'Embryo embeds into thick uterine lining 胚胎植入子宮內膜', cx, 24, { align: 'center', size: 13, weight: '700', color: '#8f3f54' });
-      text(ctx, 'Uterine lining 子宮內膜', cx, h - 20, { align: 'center', size: 12, weight: '700', color: '#7a3048' });
-    } else if (step === 1) {
-      // STEP 2: Anatomically accurate crescent/disc-shaped placenta with chorionic villi embedded in uterine wall
-      const wallX = w * 0.22;
-      const fetusX = w * 0.74;
-      // Uterine wall curve on left
-      ctx.beginPath();
-      ctx.moveTo(0, 20);
-      ctx.quadraticCurveTo(wallX + 26, cy, 0, h - 20);
-      ctx.closePath();
-      ctx.fillStyle = '#d9849c';
-      ctx.fill();
-      ctx.strokeStyle = '#a44a66';
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Anatomically accurate crescent-disc placenta embedded along the uterine wall (expands naturally along wall)
-      const span = lerp(38, h * 0.30, p);
-      const thick = lerp(18, 34, p);
-      const baseX = wallX + 10;
-      // Finger-like chorionic villi anchoring into uterine wall on maternal side
-      ctx.fillStyle = '#b84868';
-      for (let i = -3; i <= 3; i++) {
-        const vy = cy + (i / 3.4) * span * 0.88;
-        ctx.beginPath();
-        ctx.ellipse(baseX - 8, vy, 12, 5.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // Curved disc body (flat/concave against uterine wall, gently domed on fetal side)
-      ctx.beginPath();
-      ctx.moveTo(baseX - 4, cy - span);
-      ctx.quadraticCurveTo(baseX + thick * 1.35, cy, baseX - 4, cy + span);
-      ctx.quadraticCurveTo(baseX + 8, cy, baseX - 4, cy - span);
-      ctx.closePath();
-      ctx.fillStyle = '#c95c7a';
-      ctx.fill();
-      ctx.strokeStyle = '#8a304a';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Umbilical cord physically growing from center of fetal surface to fetus
-      const cordStartX = baseX + thick * 0.65;
-      const cordEndX = lerp(cordStartX + 12, fetusX - 44, p);
-      // Fanning chorionic vessels on fetal face of placenta
-      ctx.strokeStyle = '#d93b4b';
-      ctx.lineWidth = 2;
-      [-0.55, 0, 0.55].forEach(f => {
-        ctx.beginPath();
-        ctx.moveTo(cordStartX, cy);
-        ctx.quadraticCurveTo(baseX + thick * 0.3, cy + f * span * 0.6, baseX + 4, cy + f * span * 0.78);
-        ctx.stroke();
-      });
-      ctx.strokeStyle = '#e7b5c4';
-      ctx.lineWidth = 14;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(cordStartX, cy);
-      ctx.bezierCurveTo(cx - 24, cy - 36, cx + 24, cy + 36, cordEndX, cy);
-      ctx.stroke();
-      // Oxygenated red umbilical vein & deoxygenated blue arteries pulsing
-      ctx.strokeStyle = '#d93b4b';
-      ctx.lineWidth = 3.2;
-      ctx.beginPath();
-      ctx.moveTo(cordStartX, cy - 3);
-      ctx.bezierCurveTo(cx - 24, cy - 39, cx + 24, cy + 33, cordEndX, cy - 3);
-      ctx.stroke();
-      ctx.strokeStyle = '#4272b8';
-      ctx.beginPath();
-      ctx.moveTo(cordStartX, cy + 3);
-      ctx.bezierCurveTo(cx - 24, cy - 33, cx + 24, cy + 39, cordEndX, cy + 3);
-      ctx.stroke();
-      // Fetus silhouette on right
-      ctx.beginPath();
-      ctx.ellipse(fetusX, cy, 42, 54, 0.2, 0, Math.PI * 2);
-      ctx.fillStyle = '#fce8ee';
-      ctx.fill();
-      ctx.strokeStyle = '#c47a90';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      text(ctx, 'Fetus 胎兒', fetusX, cy, { align: 'center', size: 13, weight: '700', color: '#8f3f54' });
-      text(ctx, 'Placenta 胎盤', baseX + 12, cy - span - 14, { align: 'center', size: 12, weight: '700', color: '#8a304a' });
-      text(ctx, 'Umbilical cord connects fetus to placenta 臍帶連接胎兒與胎盤', cx, 24, { align: 'center', size: 13, weight: '700', color: BLUE });
-    } else if (step === 2) {
-      // STEP 3: Magnified cross-section of material exchange by diffusion (bloods never mix)
-      const midY = cy;
-      // Top half: Maternal blood space
-      ctx.fillStyle = '#fde0e7';
-      ctx.fillRect(24, 42, w - 48, midY - 46);
-      // Bottom half: Fetal capillary blood
-      ctx.fillStyle = '#e4f1fc';
-      ctx.fillRect(24, midY + 4, w - 48, h - midY - 46);
-      // Thin semi-permeable placental membrane
-      ctx.fillStyle = '#c46c86';
-      ctx.fillRect(24, midY - 4, w - 48, 8);
-      text(ctx, 'Maternal Blood 母血', 40, 62, { size: 12, weight: '700', color: '#9e3b54' });
-      text(ctx, 'Fetal Blood 胎兒血 (Does NOT mix 不混合)', 40, h - 56, { size: 12, weight: '700', color: '#1d5b8a' });
-      // Distinct shapes & colors diffusing DOWN (Mother -> Fetus):
-      // 1) Oxygen (O2): orange circle
-      // 2) Nutrients (food/glucose): green block
-      // 3) Antibody: orange Y-shape
-      const u1 = (p + 0.0) % 1;
-      const u2 = (p + 0.33) % 1;
-      const u3 = (p + 0.66) % 1;
-      // Oxygen (orange circle)
-      const oxX = w * 0.18;
-      const oxY = lerp(76, h - 76, u1);
-      ctx.beginPath();
-      ctx.arc(oxX, oxY, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#f08024';
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      text(ctx, 'O₂', oxX, oxY, { align: 'center', size: 8, weight: '700', color: '#fff' });
-
-      // Nutrients (green rounded block)
-      const nuX = w * 0.31;
-      const nuY = lerp(76, h - 76, u2);
-      roundRect(ctx, nuX - 8, nuY - 8, 16, 16, 3);
-      ctx.fillStyle = '#1b8a5a';
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Antibody (orange Y-shape)
-      const abX = w * 0.44;
-      const abY = lerp(76, h - 76, u3);
-      ctx.strokeStyle = '#d96818';
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(abX, abY + 8);
-      ctx.lineTo(abX, abY);
-      ctx.lineTo(abX - 7, abY - 7);
-      ctx.moveTo(abX, abY);
-      ctx.lineTo(abX + 7, abY - 7);
-      ctx.stroke();
-
-      // Distinct shapes diffusing UP (Fetus -> Mother):
-      // 4) CO2: steel-blue circle
-      const coX = w * 0.66;
-      const coY = lerp(h - 76, 76, u2);
-      ctx.beginPath();
-      ctx.arc(coX, coY, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#4a7aa8';
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      text(ctx, 'CO₂', coX, coY, { align: 'center', size: 7, weight: '700', color: '#fff' });
-
-      // 5) Urea: purple diamond
-      const urX = w * 0.80;
-      const urY = lerp(h - 76, 76, u1);
-      ctx.beginPath();
-      ctx.moveTo(urX, urY - 9);
-      ctx.lineTo(urX + 9, urY);
-      ctx.lineTo(urX, urY + 9);
-      ctx.lineTo(urX - 9, urY);
-      ctx.closePath();
-      ctx.fillStyle = '#7a4ea3';
-      ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      text(ctx, '● O₂  ■ Food  Y Antibody ↓', w * 0.31, 24, { align: 'center', size: 11, weight: '700', color: '#c45b18' });
-      text(ctx, '● CO₂  ◆ Urea ↑', w * 0.74, 24, { align: 'center', size: 11, weight: '700', color: '#4a6494' });
-    } else {
-      // STEP 4: Protection — amniotic fluid cushions fetus + placental barrier blocks pathogens
-      const barrierX = w * 0.36;
-      // Maternal side (left)
-      ctx.fillStyle = '#fde4ea';
-      ctx.fillRect(16, 40, barrierX - 16, h - 64);
-      // Placental barrier shield
-      ctx.fillStyle = '#2a7a68';
-      ctx.fillRect(barrierX, 40, 12, h - 64);
-      // Incoming pathogens bouncing off the barrier!
-      for (let i = 0; i < 3; i++) {
-        const phase = (p * 2 + i * 0.33) % 1;
-        const hit = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
-        const px = lerp(42, barrierX - 10, hit);
-        const py = h * 0.30 + i * (h * 0.20);
-        ctx.beginPath();
-        ctx.arc(px, py, 8, 0, Math.PI * 2);
-        ctx.fillStyle = '#7a3b8c';
-        ctx.fill();
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
-      // Amniotic sac with gently pulsing cushioning fluid around fetus (right)
-      const sacX = w * 0.68;
-      const pulse = Math.sin(p * Math.PI * 4) * 6;
-      ctx.beginPath();
-      ctx.ellipse(sacX, cy, 86 + pulse, 72 + pulse * 0.8, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#d6eefc';
-      ctx.fill();
-      ctx.strokeStyle = '#2c82b8';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      // Gently floating fetus inside fluid
-      const floatY = cy + Math.sin(p * Math.PI * 2) * 8;
-      ctx.beginPath();
-      ctx.ellipse(sacX, floatY, 38, 46, 0.25, 0, Math.PI * 2);
-      ctx.fillStyle = '#fce4ec';
-      ctx.fill();
-      ctx.strokeStyle = '#b86882';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      text(ctx, 'Fetus 胎兒', sacX, floatY, { align: 'center', size: 12, weight: '700', color: '#8f3f54' });
-      text(ctx, 'Pathogens blocked 阻隔病原體', barrierX * 0.5, 24, { align: 'center', size: 12, weight: '700', color: '#7a3b8c' });
-      text(ctx, 'Amniotic fluid cushions fetus 羊水緩衝保護', sacX, 24, { align: 'center', size: 12, weight: '700', color: '#1d5b8a' });
-    }
-  }
   function drawJourney(ctx, w, h, phase, step, time, t) {
     const steps = currentTag().steps || [];
     const n = steps.length || 1;
     const local = clamp((t || 0) * n - step, 0, 0.999);
     if (phase === 'fert') drawFert(ctx, w, h, step, local, time);
     else if (phase === 'implant') drawImplant(ctx, w, h, step, local);
-    else if (phase === 'placenta') drawPlacentaProcess(ctx, w, h, step, local, time);
     else drawBirth(ctx, w, h, step, local, time);
   }
 
@@ -3012,98 +2893,119 @@
   function stickFigure(ctx, x, headY, scale, color, after, female) {
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.fillStyle = color;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const thick = after ? Math.max(2.4, 3.4 * scale) : Math.max(1.6, 2.4 * scale);
-    ctx.lineWidth = thick;
-    const headR = 22 * scale;
+    const headR = 20 * scale;
+    const neck = headY + headR;
+    const shoulderW = (after && !female ? 38 : after && female ? 26 : 26) * scale;
+    const waistW = (after && !female ? 22 : after && female ? 17 : 20) * scale;
+    const hipW = (after && female ? 34 : after && !female ? 22 : 21) * scale;
+    const armThick = (after && !female ? 11 : 8) * scale;
+    const legThick = (after && female ? 11 : 10) * scale;
+    const hip = neck + (after && !female ? 74 : 68) * scale;
+    const foot = hip + 50 * scale;
+    const bodyFill = after ? '#e8f4fc' : '#f3f7f6';
+
+    // Thick rounded arms
+    ctx.strokeStyle = color;
+    ctx.lineWidth = armThick + 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - shoulderW + 4 * scale, neck + 16 * scale);
+    ctx.lineTo(x - shoulderW - 8 * scale, neck + 56 * scale);
+    ctx.moveTo(x + shoulderW - 4 * scale, neck + 16 * scale);
+    ctx.lineTo(x + shoulderW + 8 * scale, neck + 56 * scale);
+    ctx.stroke();
+    ctx.strokeStyle = bodyFill;
+    ctx.lineWidth = armThick - 1;
+    ctx.stroke();
+
+    // Thick rounded legs
+    ctx.strokeStyle = color;
+    ctx.lineWidth = legThick + 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - hipW * 0.45, hip - 2 * scale);
+    ctx.lineTo(x - hipW * 0.55, foot);
+    ctx.moveTo(x + hipW * 0.45, hip - 2 * scale);
+    ctx.lineTo(x + hipW * 0.55, foot);
+    ctx.stroke();
+    ctx.strokeStyle = bodyFill;
+    ctx.lineWidth = legThick - 1;
+    ctx.stroke();
+
+    // Filled thicker torso (shows broader V-shoulders for male vs wider curved hips for female!)
+    ctx.fillStyle = bodyFill;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.8, 2.4 * scale);
+    ctx.beginPath();
+    ctx.moveTo(x - 7 * scale, neck - 2 * scale);
+    ctx.lineTo(x - shoulderW, neck + 14 * scale);
+    ctx.quadraticCurveTo(x - waistW, neck + 42 * scale, x - hipW, hip + 4 * scale);
+    ctx.lineTo(x + hipW, hip + 4 * scale);
+    ctx.quadraticCurveTo(x + waistW, neck + 42 * scale, x + shoulderW, neck + 14 * scale);
+    ctx.lineTo(x + 7 * scale, neck - 2 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Filled head
     ctx.beginPath();
     ctx.arc(x, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
-    const neck = headY + headR;
-    const shoulderW = (after && !female ? 40 : after && female ? 28 : 30) * scale;
-    const hipW = (after && female ? 34 : after && !female ? 20 : 22) * scale;
-    const hip = neck + (after && !female ? 78 : 70) * scale;
-    const foot = hip + 46 * scale;
-    const armY = neck + 16 * scale;
-    ctx.beginPath();
-    ctx.moveTo(x, neck);
-    ctx.lineTo(x, hip);
-    ctx.moveTo(x, armY);
-    ctx.lineTo(x - shoulderW, neck + 48 * scale);
-    ctx.moveTo(x, armY);
-    ctx.lineTo(x + shoulderW, neck + 48 * scale);
-    ctx.moveTo(x, hip);
-    ctx.lineTo(x - hipW, foot);
-    ctx.moveTo(x, hip);
-    ctx.lineTo(x + hipW, foot);
-    ctx.stroke();
+
     if (after && !female) {
-      ctx.lineWidth = thick + 1.6;
-      ctx.beginPath();
-      ctx.moveTo(x, armY);
-      ctx.lineTo(x + shoulderW * 0.55, neck + 34 * scale);
-      ctx.moveTo(x, armY);
-      ctx.lineTo(x - shoulderW * 0.55, neck + 34 * scale);
-      ctx.stroke();
-      ctx.lineWidth = 1.4;
+      // Facial hair (jaw/chin) + chest hair + Adam's apple
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
       for (let i = 0; i < 5; i++) {
         const jx = x + (i - 2) * 4 * scale;
         ctx.beginPath();
-        ctx.moveTo(jx, headY + 8 * scale);
-        ctx.lineTo(jx + 2 * scale, headY + 16 * scale);
+        ctx.moveTo(jx, headY + 9 * scale);
+        ctx.lineTo(jx + 1.5 * scale, headY + 16 * scale);
         ctx.stroke();
       }
       ctx.fillStyle = color;
       for (let i = 0; i < 8; i++) {
         ctx.beginPath();
-        ctx.arc(x + ((i % 4) - 1.5) * 5 * scale, neck + 28 * scale + Math.floor(i / 4) * 10 * scale, 1.3 * scale, 0, Math.PI * 2);
+        ctx.arc(x + ((i % 4) - 1.5) * 6 * scale, neck + 24 * scale + Math.floor(i / 4) * 9 * scale, 1.4 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
+      // Deeper voice / Adam's apple highlight at neck
       ctx.beginPath();
-      ctx.ellipse(x, hip + 10 * scale, 10 * scale, 8 * scale, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(x, neck + 5 * scale, 3 * scale, 0, Math.PI * 2);
+      ctx.fill();
     }
     if (after && female) {
-      ctx.fillStyle = SEL;
+      // Developing breast contours + armpit & pubic hair
+      ctx.fillStyle = '#d6efff';
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.ellipse(x - 8 * scale, neck + 30 * scale, 8 * scale, 7 * scale, 0, 0, Math.PI * 2);
-      ctx.ellipse(x + 8 * scale, neck + 30 * scale, 8 * scale, 7 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x - 6 * scale, hip - 8 * scale);
-      ctx.lineTo(x - 28 * scale, hip + 18 * scale);
-      ctx.lineTo(x + 28 * scale, hip + 18 * scale);
-      ctx.lineTo(x + 6 * scale, hip - 8 * scale);
-      ctx.closePath();
-      ctx.fillStyle = SEL;
+      ctx.arc(x - 9 * scale, neck + 28 * scale, 8 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 9 * scale, neck + 28 * scale, 8 * scale, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = color;
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();
-        ctx.arc(x - 16 * scale + i * 3 * scale, neck + 24 * scale, 1.2 * scale, 0, Math.PI * 2);
+        ctx.arc(x - shoulderW + 4 * scale + i * 2.5 * scale, neck + 22 * scale, 1.2 * scale, 0, Math.PI * 2);
         ctx.fill();
         ctx.beginPath();
-        ctx.arc(x - 4 * scale + i * 3 * scale, hip + 8 * scale, 1.2 * scale, 0, Math.PI * 2);
+        ctx.arc(x - 4.5 * scale + i * 3 * scale, hip - 2 * scale, 1.2 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
     }
     ctx.restore();
     return {
-      neck: [x, neck + 8 * scale],
-      jaw: [x + 16 * scale, headY + 6 * scale],
-      shoulder: [x + shoulderW * 0.55, neck + 18 * scale],
-      arm: [x + shoulderW * 0.85, neck + 40 * scale],
-      chest: [x + 8 * scale, neck + 34 * scale],
-      armpit: [x - 18 * scale, neck + 28 * scale],
-      hip: [x + hipW * 0.8, hip - 4 * scale],
+      neck: [x, neck + 6 * scale],
+      jaw: [x + 15 * scale, headY + 6 * scale],
+      shoulder: [x + shoulderW * 0.72, neck + 16 * scale],
+      arm: [x + shoulderW + 4 * scale, neck + 42 * scale],
+      chest: [x + 10 * scale, neck + 30 * scale],
+      armpit: [x - shoulderW + 6 * scale, neck + 24 * scale],
+      hip: [x + hipW * 0.85, hip - 2 * scale],
       belly: [x, hip - 16 * scale],
-      low: [x, hip + 6 * scale]
+      low: [x, hip + 4 * scale]
     };
   }
   function changeTag(ctx, x, y, en, zh, ax, ay, limit) {
@@ -3146,22 +3048,7 @@
       ctx.strokeStyle = on ? BLUE : '#d5e0dc';
       ctx.lineWidth = on ? 2.5 : 1;
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x, 78, 22, 0, Math.PI * 2);
-      ctx.strokeStyle = on ? BLUE : INK;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(x, 100);
-      ctx.lineTo(x, 168);
-      ctx.moveTo(x, 120);
-      ctx.lineTo(x - 28, 146);
-      ctx.moveTo(x, 120);
-      ctx.lineTo(x + 28, 146);
-      ctx.moveTo(x, 168);
-      ctx.lineTo(x - 22, 210);
-      ctx.moveTo(x, 168);
-      ctx.lineTo(x + 22, 210);
-      ctx.stroke();
+      stickFigure(ctx, x, 78, 0.86, on ? BLUE : INK, false, col[0] === 'female');
       text(ctx, col[1], x, 236, { align: 'center', size: 18, weight: '700', color: on ? BLUE : INK });
       text(ctx, col[2], x, 258, { align: 'center', size: 14, weight: '650', color: MUTED });
       text(ctx, col[3], x, 284, { align: 'center', size: 13, weight: '700', color: on ? BLUE : MUTED });
@@ -3201,6 +3088,670 @@
     });
   }
 
+  function drawContraDemo(ctx, w, h, focus, time) {
+    const t = ((time || 0) * 0.42) % 1;
+    const g = stageGeom(w, h, { top: 26, bottom: 26 });
+    const P = (x, y) => g.p(x, y);
+    const S = n => g.s(n);
+    const method = focus || 'pill';
+    const isMale = (method === 'vas' || method === 'condom');
+
+    // Auto-fitting text helper: scales font size cleanly to fit inside maxW with zero overflow!
+    function fitText(str, x, y, maxW, maxSize, minSize, opt) {
+      opt = opt || {};
+      let sz = Math.max(minSize, Math.min(maxSize, S(maxSize * 1.45)));
+      const weight = opt.weight || '700';
+      ctx.font = weight + ' ' + sz + 'px ' + FONT;
+      while (ctx.measureText(str).width > maxW && sz > minSize) {
+        sz -= 0.5;
+        ctx.font = weight + ' ' + sz + 'px ' + FONT;
+      }
+      text(ctx, str, x, y, Object.assign({}, opt, { size: sz, weight: weight }));
+    }
+
+    // Helper: draw 2D human body silhouette (head, neck, shoulders, torso, pelvis, upper thighs)
+    function drawBodySilhouette(cx, male) {
+      ctx.save();
+      ctx.fillStyle = '#f5ebe4';
+      ctx.strokeStyle = '#c2a698';
+      ctx.lineWidth = Math.max(1.5, S(2.5));
+      // Head
+      const [hx, hy] = P(cx, 74);
+      ctx.beginPath();
+      ctx.arc(hx, hy, S(38), 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      // Torso + pelvis + upper legs
+      const sw = male ? 98 : 84;
+      const hw = male ? 74 : 96;
+      const pts = [
+        [cx - 18, 110], [cx - sw, 140], [cx - sw - 16, 290], [cx - sw + 18, 290], [cx - sw + 22, 195],
+        [cx - 56, 280], [cx - hw, 390], [cx - hw + 8, 560], [cx - 14, 560], [cx - 8, 435],
+        [cx + 8, 435], [cx + 14, 560], [cx + hw - 8, 560], [cx + hw, 390],
+        [cx + 56, 280], [cx + sw - 22, 195], [cx + sw - 18, 290], [cx + sw + 16, 290], [cx + sw, 140], [cx + 18, 110]
+      ];
+      ctx.beginPath();
+      pts.forEach((pt, i) => {
+        const [px, py] = P(pt[0], pt[1]);
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Helper: draw animated swimming sperm
+    function drawMiniSperm(x, y, ang, dead) {
+      const [px, py] = P(x, y);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      ctx.fillStyle = dead ? '#94a3b8' : '#1d4ed8';
+      ctx.strokeStyle = dead ? '#94a3b8' : '#1d4ed8';
+      ctx.lineWidth = Math.max(1.2, S(2.2));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, S(6.5), S(4), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-S(6), 0);
+      const wag = dead ? 0 : Math.sin((time || 0) * 14 + x) * S(4);
+      ctx.quadraticCurveTo(-S(14), wag, -S(22), -wag * 0.6);
+      ctx.stroke();
+      if (dead) {
+        ctx.strokeStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(-S(5), -S(5)); ctx.lineTo(S(5), S(5));
+        ctx.moveTo(S(5), -S(5)); ctx.lineTo(-S(5), S(5));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 1. Left: 2D Human body silhouette with highlighted pelvic window & zoom lines
+    drawBodySilhouette(185, isMale);
+    const [wx, wy] = P(185, 375);
+    ctx.save();
+    ctx.fillStyle = 'rgba(23,110,170,0.10)';
+    ctx.strokeStyle = BLUE;
+    ctx.lineWidth = Math.max(1.5, S(2.2));
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.arc(wx, wy, S(56), 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    // Zoom connector lines to the right-side internal reproductive system box
+    const [bx1, by1] = P(370, 76);
+    const [bx2, by2] = P(950, 560);
+    ctx.strokeStyle = 'rgba(23,110,170,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(wx + S(48), wy - S(28)); ctx.lineTo(bx1, by1 + 18);
+    ctx.moveTo(wx + S(48), wy + S(28)); ctx.lineTo(bx1, by2 - 18);
+    ctx.stroke();
+    ctx.restore();
+
+    // Right: Internal Reproductive System Demonstration Box
+    roundRect(ctx, bx1, by1, bx2 - bx1, by2 - by1, 14);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    const cx = 660;
+    let badgeEn = '', badgeZh = '';
+
+    if (!isMale) {
+      // Draw internal Female Reproductive System (uterus, lining, oviducts, ovaries, cervix, vagina)
+      ctx.save();
+      ctx.fillStyle = '#f8d4dc';
+      ctx.strokeStyle = '#b85c74';
+      ctx.lineWidth = Math.max(1.6, S(2.6));
+      // Oviducts (left & right)
+      [-1, 1].forEach(s => {
+        ctx.beginPath();
+        const [x0, y0] = P(cx + s * 46, 225);
+        const [x1, y1] = P(cx + s * 135, 195);
+        const [x2, y2] = P(cx + s * 188, 255);
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(x1, y1, x2, y2);
+        ctx.lineWidth = S(20);
+        ctx.strokeStyle = '#f3c0cc';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.lineWidth = S(10);
+        ctx.strokeStyle = '#fff3f6';
+        ctx.stroke();
+        // Ovary
+        const [ox, oy] = P(cx + s * 182, 290);
+        ctx.fillStyle = '#f5a8c0';
+        ctx.strokeStyle = '#b85c74';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, S(28), S(20), 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      });
+      // Uterus + cervix + vagina outer wall
+      const uPts = [
+        [cx - 66, 215], [cx - 48, 325], [cx - 34, 375], [cx - 42, 515],
+        [cx + 42, 515], [cx + 34, 375], [cx + 48, 325], [cx + 66, 215]
+      ];
+      ctx.beginPath();
+      uPts.forEach((pt, i) => {
+        const [px, py] = P(pt[0], pt[1]);
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.quadraticCurveTo(...P(cx, 175), ...P(cx - 66, 215));
+      ctx.closePath();
+      ctx.fillStyle = '#f3c0cc';
+      ctx.strokeStyle = '#b85c74';
+      ctx.lineWidth = 2;
+      ctx.fill(); ctx.stroke();
+      // Uterine cavity & vaginal canal
+      const cPts = [
+        [cx - 42, 228], [cx - 20, 325], [cx - 14, 375], [cx - 24, 515],
+        [cx + 24, 515], [cx + 14, 375], [cx + 20, 325], [cx + 42, 228]
+      ];
+      ctx.beginPath();
+      cPts.forEach((pt, i) => {
+        const [px, py] = P(pt[0], pt[1]);
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.closePath();
+      ctx.fillStyle = '#fff5f7';
+      ctx.fill();
+      ctx.restore();
+
+      // Method-specific live animations inside the Female system (ZERO text overlapping organs!)
+      if (method === 'pill') {
+        // Pituitary signal in head + mini FSH/LH suppression graph in bottom-right of box
+        const [px, py] = P(185, 74);
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath(); ctx.arc(px, py, S(9 + Math.sin(t * Math.PI * 2) * 3), 0, Math.PI * 2); ctx.fill();
+        const [ox, oy] = P(cx + 182, 290);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(ox, oy, S(7), 0, Math.PI * 2); ctx.fill();
+        // Clean mini hormone graph at bottom-right (x: 745..930, y: 405..505)
+        const [gx1, gy1] = P(748, 405);
+        const [gx2, gy2] = P(932, 505);
+        roundRect(ctx, gx1, gy1, gx2 - gx1, gy2 - gy1, 8);
+        ctx.fillStyle = '#f8fafc'; ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2; ctx.stroke();
+        // Dashed normal LH surge peak
+        ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(...P(760, 488)); ctx.lineTo(...P(815, 484)); ctx.lineTo(...P(842, 424)); ctx.lineTo(...P(868, 484)); ctx.lineTo(...P(920, 488));
+        ctx.stroke(); ctx.setLineDash([]);
+        // Solid flat suppressed LH line (with pill)
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(...P(760, 490)); ctx.lineTo(...P(760 + t * 160, 490));
+        ctx.stroke(); ctx.restore();
+        fitText('LH suppressed 抑制', (gx1 + gx2) / 2, gy1 + (gy2 - gy1) * 0.16, (gx2 - gx1) - 10, 11, 8, { align: 'center', weight: '700', color: '#dc2626' });
+        badgeEn = 'Hormones suppress FSH/LH surge → No ovulation';
+        badgeZh = '激素抑制 FSH/LH 高峰 → 卵巢不排卵';
+      } else if (method === 'rhythm') {
+        // Synchronized 28-day cycle animation:
+        // - Safe days (Days 1-9, 18-28): sperm enters empty oviduct -> NO ovum present!
+        // - Fertile window (Days 10-17): ovum is in oviduct -> intercourse avoided (red X at vagina, NO sperm)!
+        const day = Math.floor(t * 28) + 1;
+        const fertile = (day >= 10 && day <= 17);
+        if (fertile) {
+          const fu = (t * 28 - 9) / 8;
+          const u = 0.92 - Math.min(1, Math.max(0, fu)) * 0.55;
+          const bx = (1 - u) * (1 - u) * (cx + 46) + 2 * (1 - u) * u * (cx + 135) + u * u * (cx + 188);
+          const by = (1 - u) * (1 - u) * 225 + 2 * (1 - u) * u * 195 + u * u * 255;
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(...P(bx, by), S(8), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Red X shield at vagina: no intercourse during fertile days
+          const [vx, vy] = P(cx, 420);
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(vx - S(14), vy - S(14)); ctx.lineTo(vx + S(14), vy + S(14));
+          ctx.moveTo(vx + S(14), vy - S(14)); ctx.lineTo(vx - S(14), vy + S(14));
+          ctx.stroke();
+        } else {
+          // Safe days: sperm swims up into empty uterus/oviduct, NO ovum present!
+          const su = (t * 4) % 1;
+          drawMiniSperm(cx, 440 - su * 185, -Math.PI / 2, false);
+        }
+        // Clean 28-day timeline bar (x: 405..915, y: 458..496)
+        const [tx1, ty1] = P(405, 458);
+        const [tx2, ty2] = P(915, 496);
+        const tw = tx2 - tx1, th = ty2 - ty1;
+        ctx.fillStyle = '#dcfce7'; ctx.fillRect(tx1, ty1, tw, th);
+        ctx.fillStyle = '#fecaca'; ctx.fillRect(tx1 + tw * (9 / 28), ty1, tw * (8 / 28), th);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.strokeRect(tx1, ty1, tw, th);
+        const mx = tx1 + tw * t;
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(mx, ty1 - 4); ctx.lineTo(mx, ty2 + 4); ctx.stroke();
+        fitText('Safe 安全 (No ovum)', tx1 + tw * 0.16, ty1 + th * 0.5, tw * 0.30, 10, 8, { align: 'center', weight: '700', color: '#15803d' });
+        fitText('Day ' + day + (fertile ? ' · Avoid 避免' : ''), tx1 + tw * 0.50, ty1 + th * 0.5, tw * 0.28, 10, 8, { align: 'center', weight: '700', color: '#b91c1c' });
+        fitText('Safe 安全 (No ovum)', tx1 + tw * 0.84, ty1 + th * 0.5, tw * 0.30, 10, 8, { align: 'center', weight: '700', color: '#15803d' });
+        badgeEn = fertile ? ('Day ' + day + ' (Fertile): Ovum present → Avoid intercourse (no sperm)') : ('Day ' + day + ' (Safe): No ovum in oviduct → Sperm cannot fertilise');
+        badgeZh = fertile ? ('第 ' + day + ' 日（排卵期）：有卵子 → 避免性交，沒有精子進入') : ('第 ' + day + ' 日（安全期）：輸卵管無卵子 → 精子無法受精');
+      } else if (method === 'diaphragm') {
+        const [dx, dy] = P(cx, 385);
+        ctx.strokeStyle = '#0f766e'; ctx.fillStyle = 'rgba(20,184,166,0.35)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(dx, dy + S(12), S(30), Math.PI, 0); ctx.fill(); ctx.stroke();
+        for (let i = -1; i <= 1; i++) {
+          const sy = 505 - Math.min(1, t * 1.4) * 95 + (t > 0.7 ? (t - 0.7) * 80 : 0);
+          drawMiniSperm(cx + i * 14, sy, -Math.PI / 2, false);
+        }
+        badgeEn = 'Diaphragm cap covers cervix → Blocks sperm from entering uterus';
+        badgeZh = '子宮帽蓋住子宮頸 → 阻擋精子進入子宮';
+      } else if (method === 'mini') {
+        const [mx, my] = P(cx, 368);
+        ctx.fillStyle = 'rgba(217,119,6,0.45)'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(mx, my, S(20), S(26), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (let i = -1; i <= 1; i++) {
+          const sy = 505 - Math.min(1, t * 1.2) * 112;
+          drawMiniSperm(cx + i * 10, sy, -Math.PI / 2, t > 0.8);
+        }
+        badgeEn = 'Thick cervical mucus plug traps sperm at the cervix';
+        badgeZh = '子宮頸黏液變濃稠 → 阻止精子通過';
+      } else if (method === 'ligation') {
+        // Exact quadratic Bezier evaluator for the right oviduct so sperm & ovum stay 100% INSIDE the tube!
+        const ovPt = u => [
+          (1 - u) * (1 - u) * (cx + 46) + 2 * (1 - u) * u * (cx + 135) + u * u * (cx + 188),
+          (1 - u) * (1 - u) * 225 + 2 * (1 - u) * u * 195 + u * u * 255
+        ];
+        [-1, 1].forEach(s => {
+          const [kx, ky] = P(cx + s * 126, 217);
+          ctx.fillStyle = '#fff'; ctx.fillRect(kx - S(8), ky - S(16), S(16), S(32));
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(kx - S(10), ky - S(12)); ctx.lineTo(kx - S(10), ky + S(12));
+          ctx.moveTo(kx + S(10), ky - S(12)); ctx.lineTo(kx + S(10), ky + S(12));
+          ctx.stroke();
+        });
+        // Ovum moves strictly along oviduct curve from u=0.92 to u=0.62 (stops before cut at u=0.50)
+        const [ox, oy] = ovPt(0.92 - Math.min(1, t * 1.3) * 0.30);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(...P(ox, oy), S(7.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Sperm moves strictly along oviduct curve from u=0.06 to u=0.38 (stops before cut at u=0.50)
+        const su = 0.06 + Math.min(1, t * 1.3) * 0.32;
+        const [sx, sy] = ovPt(su);
+        const [sx2, sy2] = ovPt(su + 0.04);
+        drawMiniSperm(sx, sy, Math.atan2(sy2 - sy, sx2 - sx), false);
+        badgeEn = 'Oviducts cut & tied → Ovum and sperm cannot meet';
+        badgeZh = '輸卵管切斷結紮 → 卵與精子無法相遇';
+      } else if (method === 'iucd') {
+        // Pulsing local lining reaction zone around T-shaped IUCD showing WHY embryo cannot implant!
+        ctx.save();
+        ctx.fillStyle = 'rgba(2,132,199,' + (0.12 + 0.10 * Math.sin(t * Math.PI * 4)) + ')';
+        ctx.beginPath(); ctx.ellipse(...P(cx, 275), S(40), S(54), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = '#0284c7'; ctx.lineWidth = Math.max(3, S(5));
+        ctx.beginPath();
+        ctx.moveTo(...P(cx - 26, 244)); ctx.lineTo(...P(cx + 26, 244));
+        ctx.moveTo(...P(cx, 244)); ctx.lineTo(...P(cx, 322));
+        ctx.stroke();
+        // Embryo drifts from left oviduct to uterine lining wall -> repelled with red X -> flushed down & out!
+        let ex, ey;
+        if (t < 0.42) {
+          const u = t / 0.42;
+          ex = cx - 44 + u * 16;
+          ey = 228 + u * 54;
+        } else if (t < 0.65) {
+          const u = (t - 0.42) / 0.23;
+          ex = cx - 28 + u * 14;
+          ey = 282 + u * 18;
+        } else {
+          const u = (t - 0.65) / 0.35;
+          ex = cx - 14 + u * 8;
+          ey = 300 + u * 185;
+        }
+        ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(...P(ex, ey), S(8.5), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (t >= 0.38 && t <= 0.68) {
+          const [rx, ry] = P(cx - 32, 282);
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(rx - S(9), ry - S(9)); ctx.lineTo(rx + S(9), ry + S(9));
+          ctx.moveTo(rx + S(9), ry - S(9)); ctx.lineTo(rx - S(9), ry + S(9));
+          ctx.stroke();
+        }
+        badgeEn = 'IUCD alters uterine lining → Embryo cannot implant & is flushed out';
+        badgeZh = '子宮環改變子宮內膜環境 → 胚胎無法著床並排出';
+      } else if (method === 'sperm') {
+        const [fx, fy] = P(cx, 425);
+        ctx.fillStyle = 'rgba(16,185,129,0.32)';
+        for (let i = -2; i <= 2; i++) {
+          ctx.beginPath(); ctx.arc(fx + i * S(9), fy + Math.sin(i * 2) * S(8), S(14), 0, Math.PI * 2); ctx.fill();
+        }
+        for (let i = -1; i <= 1; i++) {
+          const sy = 508 - Math.min(1, t * 1.4) * 78;
+          drawMiniSperm(cx + i * 14, sy, -Math.PI / 2, t > 0.52);
+        }
+        badgeEn = 'Spermicide foam kills sperm in the vagina';
+        badgeZh = '殺精劑在陰道內殺死精子，阻止進入子宮';
+      }
+    } else {
+      // Draw internal Male Reproductive System (testes, epididymis, sperm ducts, prostate, penis)
+      ctx.save();
+      // Penis shaft & glans
+      ctx.fillStyle = '#f3d2c4'; ctx.strokeStyle = '#a85b58'; ctx.lineWidth = 2;
+      roundRect(ctx, ...P(cx - 26, 285), S(52), S(185), S(24));
+      ctx.fill(); ctx.stroke();
+      // Urethra inside penis
+      ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = S(6);
+      ctx.beginPath(); ctx.moveTo(...P(cx, 255)); ctx.lineTo(...P(cx, 468)); ctx.stroke();
+      // Prostate
+      ctx.fillStyle = '#d98a98'; ctx.strokeStyle = '#a85b58'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(...P(cx, 265), S(28), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Testes & sperm ducts
+      [-1, 1].forEach(s => {
+        ctx.fillStyle = '#e7a090'; ctx.strokeStyle = '#a85b58'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.ellipse(...P(cx + s * 64, 385), S(26), S(34), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Sperm duct looping up to prostate
+        ctx.strokeStyle = '#b85c4c'; ctx.lineWidth = S(8); ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(...P(cx + s * 78, 365));
+        ctx.quadraticCurveTo(...P(cx + s * 105, 195), ...P(cx + s * 18, 252));
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      if (method === 'condom') {
+        // Translucent condom sheath over penis trapping ejaculated sperm at tip!
+        ctx.save();
+        ctx.fillStyle = 'rgba(56,189,248,0.22)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5;
+        roundRect(ctx, ...P(cx - 32, 295), S(64), S(198), S(28));
+        ctx.fill(); ctx.stroke();
+        for (let i = -1; i <= 1; i++) {
+          const sy = 310 + Math.min(1, t * 1.25) * 165;
+          drawMiniSperm(cx + i * 7, sy, Math.PI / 2, false);
+        }
+        ctx.restore();
+        badgeEn = 'Condom sheath traps semen → Sperm cannot enter vagina';
+        badgeZh = '安全套收集精液 → 阻擋精子進入陰道';
+      } else {
+        // Vasectomy: sperm ducts cut & tied -> sperm stop at cut ends!
+        [-1, 1].forEach(s => {
+          const [kx, ky] = P(cx + s * 86, 258);
+          ctx.fillStyle = '#fff'; ctx.fillRect(kx - S(12), ky - S(10), S(24), S(20));
+          ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(kx - S(12), ky - S(10)); ctx.lineTo(kx + S(12), ky - S(10));
+          ctx.moveTo(kx - S(12), ky + S(10)); ctx.lineTo(kx + S(12), ky + S(10));
+          ctx.stroke();
+          const sy = 355 - Math.min(1, t * 1.3) * 76;
+          drawMiniSperm(cx + s * 82, sy, -Math.PI / 2, false);
+        });
+        badgeEn = 'Sperm ducts cut & tied → No sperm in semen';
+        badgeZh = '輸精管切斷結紮 → 精液不含精子';
+      }
+    }
+
+    // Top mechanism banner inside box — auto-scaled to fit cleanly inside box width with generous line spacing!
+    const boxW = (bx2 - bx1) - 24;
+    fitText(badgeEn, (bx1 + bx2) / 2, P(cx, 104)[1], boxW, 13, 9, { align: 'center', weight: '700', color: INK });
+    fitText(badgeZh, (bx1 + bx2) / 2, P(cx, 136)[1], boxW, 12, 9, { align: 'center', weight: '600', color: MUTED });
+  }
+
+  const CONTRA_PHOTOS = {
+    pill: 'contra_photos/pill.jpg',
+    condom: 'contra_photos/condom.png',
+    diaphragm: 'contra_photos/diaphragm.jpg',
+    mini: 'contra_photos/mini.jpg',
+    iucd: 'contra_photos/iucd.jpg',
+    sperm: 'contra_photos/sperm.jpg',
+    rhythm: 'contra_photos/rhythm.jpg',
+    vas: 'contra_photos/vas.jpg',
+    ligation: 'contra_photos/ligation.jpg'
+  };
+  const contraImgCache = {};
+  function drawContraPhoto(ctx, w, h, focus) {
+    const id = focus || 'pill';
+    const item = METHODS.find(m => m.id === id) || METHODS[0];
+    const pad = 16;
+    const hdrH = Math.max(42, Math.min(58, h * 0.14));
+    // Auto-fitting EN + ZH header above photo (zero overflow!)
+    function fitHeader(str, y, maxSz, minSz, weight, color) {
+      let sz = Math.max(minSz, Math.min(maxSz, w * 0.026));
+      ctx.font = weight + ' ' + sz + 'px ' + FONT;
+      while (ctx.measureText(str).width > w - pad * 2 && sz > minSz) {
+        sz -= 0.5;
+        ctx.font = weight + ' ' + sz + 'px ' + FONT;
+      }
+      text(ctx, str, w / 2, y, { align: 'center', size: sz, weight: weight, color: color });
+    }
+    fitHeader(item.en + ' · ' + item.zh, pad + hdrH * 0.35, 18, 11, '700', INK);
+    fitHeader('Real photo / reference 實物圖', pad + hdrH * 0.78, 13, 9, '600', MUTED);
+
+    const bx = pad, by = pad + hdrH + 6, bw = w - pad * 2, bh = Math.max(40, h - by - pad);
+    roundRect(ctx, bx, by, bw, bh, 12);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    const src = CONTRA_PHOTOS[id];
+    if (!src) return;
+    let img = contraImgCache[id];
+    if (!img) {
+      img = new Image();
+      img.onload = () => paint();
+      img.src = src;
+      contraImgCache[id] = img;
+    }
+    if (img.complete && img.naturalWidth > 0) {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const innerPad = 10;
+      const availW = Math.max(20, bw - innerPad * 2);
+      const availH = Math.max(20, bh - innerPad * 2);
+      const scale = Math.min(availW / iw, availH / ih);
+      const dw = iw * scale, dh = ih * scale;
+      ctx.drawImage(img, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+    } else {
+      text(ctx, 'Loading photo… 載入中…', bx + bw / 2, by + bh / 2, { align: 'center', size: 13, weight: '600', color: MUTED });
+    }
+  }
+
+  const TWINS = [
+    {
+      id: 'identical', en: 'Identical twins (Monozygotic)', zh: '單卵雙生',
+      fn: 'Formed when ONE ovum is fertilised by ONE sperm to form a single zygote, which then splits into two separate embryos during early mitotic division.',
+      fnZh: '由一顆卵與一條精子受精形成一個合子，合子在早期有絲分裂時分裂成兩個獨立胚胎而形成。',
+      rows: [
+        P('Origin: 1 ovum + 1 sperm → 1 zygote splits into 2 embryos', '來源：1 顆卵 + 1 條精子 → 1 個合子分裂成 2 個胚胎'),
+        P('Genetic makeup: Genetically identical (exact same DNA)', '遺傳成分：遺傳上完全相同（DNA 完全一樣）'),
+        P('Sex: Always the same sex (both boys or both girls)', '性別：必定相同（同為男或同為女）'),
+        P('Placenta: Usually share ONE placenta (with separate or shared amnion)', '胎盤：通常共用一個胎盤'),
+        P('Appearance: Very similar physical features', '外貌：非常相似')
+      ]
+    },
+    {
+      id: 'fraternal', en: 'Fraternal twins (Dizygotic)', zh: '異卵雙生',
+      fn: 'Formed when TWO separate ova are released and fertilised by TWO different sperm, producing two genetically distinct zygotes that implant in the uterus.',
+      fnZh: '由兩顆不同的卵分別與兩條不同的精子受精，形成兩個獨立合子並各自著床而形成。',
+      rows: [
+        P('Origin: 2 ova + 2 sperm → 2 separate zygotes', '來源：2 顆卵 + 2 條精子 → 2 個獨立合子'),
+        P('Genetic makeup: Genetically different (~50% shared DNA, like ordinary siblings)', '遺傳成分：遺傳上不同（如普通兄弟姊妹）'),
+        P('Sex: May be the same sex or different sexes', '性別：可以相同，亦可以不同'),
+        P('Placenta: Each embryo has its OWN separate placenta and amnion', '胎盤：各有獨立的胎盤和羊膜'),
+        P('Appearance: Different physical features (like ordinary siblings)', '外貌：不相同（如普通兄弟姊妹）')
+      ]
+    }
+  ];
+
+  function drawTwins(ctx, w, h, focus, time) {
+    const pad = 16, midX = w / 2, topY = 44, colW = (w - pad * 3) / 2, colH = h - topY - pad;
+    const pulse = 0.5 + 0.5 * Math.sin((time || 0) * 3.5);
+    const cols = [
+      { id: 'identical', x: pad, title: 'Identical twins 單卵雙生', sub: '1 ovum + 1 sperm → 1 zygote splits', subZh: '1卵 + 1精子 → 1合子分裂成2個', accent: '#2563eb', bg: '#eff6ff' },
+      { id: 'fraternal', x: midX + pad / 2, title: 'Fraternal twins 異卵雙生', sub: '2 ova + 2 sperm → 2 separate zygotes', subZh: '2卵 + 2精子 → 2個獨立合子', accent: '#d97706', bg: '#fffbeb' }
+    ];
+    cols.forEach(c => {
+      const on = focus === c.id;
+      roundRect(ctx, c.x, topY, colW, colH, 12);
+      ctx.fillStyle = on ? c.bg : '#f8fafc';
+      ctx.fill();
+      ctx.strokeStyle = on ? c.accent : '#cbd5e1';
+      ctx.lineWidth = on ? 3 : 1.4;
+      ctx.stroke();
+
+      const cx = c.x + colW / 2;
+      text(ctx, c.title, cx, topY + 22, { align: 'center', size: Math.min(15, colW * 0.06), weight: '700', color: on ? c.accent : INK });
+      text(ctx, c.sub, cx, topY + 40, { align: 'center', size: Math.min(11, colW * 0.042), weight: '600', color: MUTED });
+      text(ctx, c.subZh, cx, topY + 55, { align: 'center', size: Math.min(11, colW * 0.042), weight: '600', color: MUTED });
+
+      const y1 = topY + colH * 0.30, y2 = topY + colH * 0.58, y3 = topY + colH * 0.84;
+      if (c.id === 'identical') {
+        // Stage 1: 1 ovum + 1 sperm
+        ctx.beginPath(); ctx.arc(cx - 18, y1, 16, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.6; ctx.stroke();
+        spermIconAt(ctx, cx + 22 - pulse * 10, y1, Math.PI, 0.85, c.accent, time || 0);
+        // Arrow down -> 1 zygote splitting into 2
+        drawArrow(ctx, cx, y1 + 22, cx, y2 - 22, c.accent, 6);
+        const sep = 10 + pulse * 16;
+        ctx.beginPath(); ctx.arc(cx - sep, y2, 13, 0, Math.PI * 2); ctx.fillStyle = '#93c5fd'; ctx.fill(); ctx.strokeStyle = c.accent; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + sep, y2, 13, 0, Math.PI * 2); ctx.fillStyle = '#93c5fd'; ctx.fill(); ctx.strokeStyle = c.accent; ctx.stroke();
+        // Arrow down -> Shared placenta + 2 identical babies (same sex, same DNA)
+        drawArrow(ctx, cx, y2 + 20, cx, y3 - 26, c.accent, 6);
+        ctx.beginPath(); ctx.ellipse(cx, y3 - 12, 34, 9, 0, 0, Math.PI * 2); ctx.fillStyle = '#e11d48'; ctx.fill();
+        text(ctx, '1 shared placenta 共用1個胎盤', cx, y3 - 25, { align: 'center', size: 10, weight: '700', color: '#be123c' });
+        [-22, 22].forEach(dx => {
+          ctx.beginPath(); ctx.arc(cx + dx, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
+          text(ctx, '♂', cx + dx, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
+        });
+        text(ctx, 'Same DNA · Same sex 相同DNA·同性別', cx, y3 + 34, { align: 'center', size: 10.5, weight: '700', color: c.accent });
+      } else {
+        // Stage 1: 2 ova + 2 sperm
+        [-26, 26].forEach((dx, idx) => {
+          ctx.beginPath(); ctx.arc(cx + dx - 8, y1, 13, 0, Math.PI * 2); ctx.fillStyle = '#fde047'; ctx.fill(); ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 1.6; ctx.stroke();
+          spermIconAt(ctx, cx + dx + 18 - pulse * 8, y1, Math.PI, 0.72, c.accent, (time || 0) + idx);
+        });
+        // Arrow down -> 2 separate zygotes
+        drawArrow(ctx, cx - 24, y1 + 20, cx - 24, y2 - 20, c.accent, 6);
+        drawArrow(ctx, cx + 24, y1 + 20, cx + 24, y2 - 20, c.accent, 6);
+        ctx.beginPath(); ctx.arc(cx - 24, y2, 13, 0, Math.PI * 2); ctx.fillStyle = '#fcd34d'; ctx.fill(); ctx.strokeStyle = c.accent; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx + 24, y2, 13, 0, Math.PI * 2); ctx.fillStyle = '#fda4af'; ctx.fill(); ctx.strokeStyle = '#e11d48'; ctx.stroke();
+        // Arrow down -> 2 separate placentas + 2 different babies
+        drawArrow(ctx, cx - 24, y2 + 18, cx - 24, y3 - 26, c.accent, 6);
+        drawArrow(ctx, cx + 24, y2 + 18, cx + 24, y3 - 26, c.accent, 6);
+        [-24, 24].forEach(dx => {
+          ctx.beginPath(); ctx.ellipse(cx + dx, y3 - 12, 18, 7, 0, 0, Math.PI * 2); ctx.fillStyle = '#e11d48'; ctx.fill();
+        });
+        text(ctx, '2 separate placentas 各有獨立胎盤', cx, y3 - 25, { align: 'center', size: 10, weight: '700', color: '#be123c' });
+        ctx.beginPath(); ctx.arc(cx - 24, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
+        text(ctx, '♂', cx - 24, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
+        ctx.beginPath(); ctx.arc(cx + 24, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#ec4899'; ctx.fill();
+        text(ctx, '♀', cx + 24, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
+        text(ctx, 'Different DNA · Same/diff sex 不同DNA·可不同性別', cx, y3 + 34, { align: 'center', size: 10, weight: '700', color: c.accent });
+      }
+      hot({ id: c.id, x: c.x, y: topY, w: colW, h: colH });
+    });
+  }
+
+  function drawMenstrualAnim(ctx, w, h, day, time) {
+    const d = clamp(day || 1, 1, 28);
+    const st = stageFromDay(d);
+    const stageObj = STAGES[st] || STAGES[0];
+    banner(ctx, w, 'Day ' + Math.round(d) + ' · ' + stageObj.en, '第 ' + Math.round(d) + ' 日 · ' + stageObj.zh);
+    const pad = 16, topY = 50, botH = 44, mainH = h - topY - botH - pad;
+    const utX = w * 0.34, utY = topY + mainH * 0.50;
+    const ovX = w * 0.74, ovY = topY + mainH * 0.46;
+    const sc = Math.min(w / 720, mainH / 340);
+
+    // 1. LEFT: Anatomical Uterus cross-section showing lining thickness & menstrual shedding!
+    const liningThick = d <= 5 ? (1.0 - (d - 1) / 4) * 0.7 + 0.15 : (d <= 14 ? 0.18 + ((d - 5) / 9) * 0.55 : (d <= 25 ? 0.73 + ((d - 14) / 11) * 0.27 : 1.0 - ((d - 25) / 3) * 0.25));
+    ctx.save();
+    ctx.translate(utX, utY);
+    // Outer muscular uterine wall
+    ctx.beginPath();
+    ctx.moveTo(-88 * sc, -78 * sc);
+    ctx.quadraticCurveTo(0, -118 * sc, 88 * sc, -78 * sc);
+    ctx.quadraticCurveTo(96 * sc, 10 * sc, 32 * sc, 74 * sc);
+    ctx.lineTo(28 * sc, 128 * sc);
+    ctx.lineTo(-28 * sc, 128 * sc);
+    ctx.lineTo(-32 * sc, 74 * sc);
+    ctx.quadraticCurveTo(-96 * sc, 10 * sc, -88 * sc, -78 * sc);
+    ctx.closePath();
+    ctx.fillStyle = '#e89ba8';
+    ctx.fill();
+    ctx.strokeStyle = '#a84858';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Inner uterine lining (thickens from Day 6..25, sheds Days 1..5!)
+    const padIn = (38 - liningThick * 22) * sc;
+    ctx.beginPath();
+    ctx.moveTo(-88 * sc + padIn, -72 * sc + padIn * 0.5);
+    ctx.quadraticCurveTo(0, -104 * sc + padIn * 0.7, 88 * sc - padIn, -72 * sc + padIn * 0.5);
+    ctx.quadraticCurveTo(84 * sc - padIn, 6 * sc, 20 * sc, 64 * sc);
+    ctx.lineTo(-20 * sc, 64 * sc);
+    ctx.quadraticCurveTo(-84 * sc + padIn, 6 * sc, -88 * sc + padIn, -72 * sc + padIn * 0.5);
+    ctx.closePath();
+    ctx.fillStyle = d <= 5 ? '#b91c1c' : '#d65a6e';
+    ctx.fill();
+
+    // Inner cavity
+    ctx.beginPath();
+    ctx.moveTo(-42 * sc, -52 * sc);
+    ctx.quadraticCurveTo(0, -68 * sc, 42 * sc, -52 * sc);
+    ctx.quadraticCurveTo(36 * sc, 4 * sc, 10 * sc, 62 * sc);
+    ctx.lineTo(10 * sc, 126 * sc);
+    ctx.lineTo(-10 * sc, 126 * sc);
+    ctx.lineTo(-10 * sc, 62 * sc);
+    ctx.quadraticCurveTo(-36 * sc, 4 * sc, -42 * sc, -52 * sc);
+    ctx.closePath();
+    ctx.fillStyle = '#fff5f7';
+    ctx.fill();
+
+    // Animated menstrual blood droplets shedding out during Days 1–5!
+    if (d <= 5.5) {
+      for (let i = 0; i < 6; i++) {
+        const dropY = (20 + ((time * 65 + i * 22) % 105)) * sc;
+        const dropX = ((i % 3) - 1) * 7 * sc;
+        ctx.beginPath();
+        ctx.arc(dropX, dropY, 4.5 * sc, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    text(ctx, 'Uterine lining 子宮內膜', utX, utY + 144 * sc, { align: 'center', size: 12, weight: '700', color: '#9c4858' });
+
+    // 2. RIGHT: Synchronized Ovary (follicle growth -> Day 14 ovulation -> Corpus luteum!)
+    ctx.save();
+    ctx.translate(ovX, ovY);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 88 * sc, 66 * sc, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4d060';
+    ctx.fill();
+    ctx.strokeStyle = '#c48a14';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    if (d < 13.5) {
+      const fr = (10 + (d / 13.5) * 26) * sc;
+      ctx.beginPath(); ctx.arc(-18 * sc, 6 * sc, fr, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-18 * sc, 6 * sc, fr * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = '#f472b6'; ctx.fill();
+    } else if (d <= 16) {
+      // Ovulation burst!
+      const ej = (d - 13.5) / 2.5;
+      ctx.beginPath(); ctx.arc((-46 - ej * 55) * sc, (-18 - ej * 18) * sc, 13 * sc, 0, Math.PI * 2);
+      ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.4; ctx.stroke();
+      text(ctx, 'Ovum released 排卵!', -75 * sc, -48 * sc, { align: 'center', size: 12, weight: '700', color: BLUE });
+    } else {
+      // Corpus luteum
+      const clR = (d < 25 ? 28 : 28 - ((d - 25) / 3) * 14) * sc;
+      ctx.beginPath(); ctx.arc(10 * sc, -6 * sc, clR, 0, Math.PI * 2);
+      ctx.fillStyle = '#eab308'; ctx.fill(); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.2; ctx.stroke();
+      text(ctx, 'Corpus luteum 黃體', 10 * sc, 42 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+    }
+    ctx.restore();
+    text(ctx, 'Ovary 卵巢', ovX, ovY + 84 * sc, { align: 'center', size: 12, weight: '700', color: '#854d0e' });
+
+    // 3. Bottom 28-day timeline bar
+    const bx = 36, bw = w - 72, by = h - 30;
+    roundRect(ctx, bx, by, bw, 10, 5);
+    ctx.fillStyle = '#e2e8f0'; ctx.fill();
+    const px = bx + ((d - 1) / 27) * bw;
+    ctx.beginPath(); ctx.arc(px, by + 5, 8, 0, Math.PI * 2); ctx.fillStyle = BLUE; ctx.fill();
+    text(ctx, 'Day 1', bx, by - 8, { align: 'left', size: 11, weight: '600', color: MUTED });
+    text(ctx, 'Day 14 (Ovulation 排卵)', bx + bw * 0.5, by - 8, { align: 'center', size: 11, weight: '700', color: BLUE });
+    text(ctx, 'Day 28', bx + bw, by - 8, { align: 'right', size: 11, weight: '600', color: MUTED });
+  }
+
   const CYCLE_NOTE = { en: 'Drawn for a 28-day cycle. Day 1 is the first day of menstruation. Ovulation is about day 14, but cycles vary. The heights are relative, not measured units.', zh: '圖示一個 28 日的週期。第 1 日是月經的第一天。排卵約在第 14 日，但週期長短會不同。高度是相對水平，不是實測單位。' };
 
   const ALL = [
@@ -3218,24 +3769,28 @@
     ] },
     { id: 'placenta', label: 'Placenta 胎盤', title: 'Placenta 胎盤', tags: [
       { id: 'womb', label: 'Womb 子宮內', picker: true, choose: true, model3d: 'womb', views: ['front', 'side'], defaultView: 'front', items: WOMB_PARTS, prompt: { en: 'Click a part on the womb model.', zh: '請點選子宮模型的一個部位。' }, hint: 'Drag to turn. Click a part. Blue is the one you are on · 拖曳轉動，點選部位，藍色是正在看的一個', draw: function (ctx, w, h, api) { drawWomb(ctx, w, h, api.focus); } },
-      { id: 'parts', label: 'Exchange 交換', picker: true, choose: true, hint: 'Click a part. Blue is the one you are on · 點選部位，藍色是正在看的一個', items: PLACENTA_PARTS, prompt: { en: 'Click a part on the exchange diagram.', zh: '請點選交換圖的一個部位。' }, draw: function (ctx, w, h, api) { drawPlacenta(ctx, w, h, api.focus); } }
+      { id: 'parts', label: 'Exchange 交換', picker: true, choose: true, model3d: 'exchange', views: ['front', 'side'], defaultView: 'front', hint: 'Drag to turn. Click a part. Blue is the one you are on · 拖曳轉動，點選部位，藍色是正在看的一個', items: PLACENTA_PARTS, prompt: { en: 'Click a part on the exchange model.', zh: '請點選交換模型的一個部位。' }, draw: function (ctx, w, h, api) { drawPlacenta(ctx, w, h, api.focus); } }
     ] },
     { id: 'journey', label: 'Journey 過程', title: 'From the cycle to birth 由週期到分娩', tags: [
-      { id: 'cycle', label: 'Cycle 週期', video: true, duration: 24, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', draw: function (ctx, w, h, api) { drawCycle(ctx, w, h, { day: (api.t || 0) * 28, hormone: null, pick: false }); } },
-      { id: 'ovulation', label: 'Ovulation 排卵', video: true, duration: 14, steps: OVU_PROC, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawOvulation(ctx, w, h, api.step, api.time, api.t); } },
-      { id: 'fert', label: 'Fertilisation 受精', video: true, duration: 16, steps: FERT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'fert', api.step, api.time, api.t); } },
+      { id: 'menstrual_anim', label: 'Menstrual cycle 月經週期', video: true, duration: 20, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play or scrub to watch the 28-day uterus & ovary animation · 播放或拖動進度觀看 28 日子宮與卵巢動畫', draw: function (ctx, w, h, api) { drawMenstrualAnim(ctx, w, h, 1 + (api.t || 0) * 27, api.time || 0); } },
+      { id: 'cycle', label: 'Cycle graph 週期圖', video: true, duration: 24, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', draw: function (ctx, w, h, api) { drawCycle(ctx, w, h, { day: (api.t || 0) * 28, hormone: null, pick: false }); } },
+      { id: 'ovulation', label: 'Ovulation 排卵', video: true, videoUrl: 'videos/vid_1113.mp4', steps: OVU_PROC, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
+      { id: 'fert', label: 'Fertilisation 受精', video: true, videoUrl: 'videos/vid_1110.mp4', steps: FERT, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
       { id: 'implant', label: 'Implantation 著床', video: true, duration: 12, steps: IMPLANT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'implant', api.step, api.time, api.t); } },
-      { id: 'placenta', label: 'Placenta 胎盤交換', video: true, duration: 16, steps: PLACENTA, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'placenta', api.step, api.time, api.t); } },
       { id: 'birth', label: 'Birth 分娩', video: true, duration: 16, steps: BIRTH, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'birth', api.step, api.time, api.t); } }
     ] },
     { id: 'hormones', label: 'Hormones 激素', title: 'Four hormones 四種激素', tags: [
       { id: 'list', label: 'Hormones', choose: true, table: 'hormones', hormonePick: true, items: HORMONES, prompt: { en: 'Choose one hormone, or click its line.', zh: '請選擇一種激素，或點它的曲線。' }, hint: 'Click a line, or choose a hormone · 點曲線，或選擇激素', draw: function (ctx, w, h, api) { drawCycle(ctx, w, h, { day: null, hormone: api.focus, pick: true }); } }
     ] },
     { id: 'contra', label: 'Contraception 避孕', title: 'Contraception 避孕', tags: [
-      { id: 'list', label: 'Methods', choose: true, table: 'contra', items: METHODS, prompt: { en: 'Choose one method.', zh: '請選擇一種方法。' }, hint: 'Please select a method · 請選擇一種方法', draw: function (ctx, w, h, api) { drawContra(ctx, w, h, api.focus); } }
+      { id: 'list', label: 'Methods', choose: true, table: 'contra', items: METHODS, prompt: { en: 'Choose one method.', zh: '請選擇一種方法。' }, hint: 'Please select a method · 請選擇一種方法', draw: function (ctx, w, h, api) { drawContra(ctx, w, h, api.focus); } },
+      { id: 'demo', label: 'Demonstration 示範', choose: true, table: 'contra', items: METHODS, prompt: { en: 'Choose a method to watch how it prevents pregnancy inside the body.', zh: '請選擇一種避孕方法，觀看體內如何防止懷孕的動畫示範。' }, hint: '2D human body + internal reproductive system animation · 2D 人體與體內生殖系統動畫示範', draw: function (ctx, w, h, api) { drawContraDemo(ctx, w, h, api.focus, api.time); } }
     ] },
     { id: 'puberty', label: 'Puberty 青春期', title: 'Puberty 青春期', tags: [
       { id: 'who', label: 'Sex', table: 'puberty', items: PUBERTY, views: ['before', 'after'], defaultView: 'before', head: 'SEX · 性別', note: { en: 'Puberty is when the body becomes able to reproduce. After shows the body changes and labels them.', zh: '青春期是身體變得能夠生殖的時期。青春期後顯示身體變化並加上標籤。' }, hint: 'Before is the plain figure. After shows each change · 青春期前是原圖，青春期後顯示各項變化', draw: function (ctx, w, h, api) { drawPuberty(ctx, w, h, api.focus, api.view); } }
+    ] },
+    { id: 'twins', label: 'Twins 雙胞胎', title: 'Identical vs Fraternal Twins 單卵雙生與異卵雙生', tags: [
+      { id: 'compare', label: 'Compare 比較', picker: true, table: 'twins', items: TWINS, head: 'TYPE · 類型', hint: 'Click a twin type to compare origin & differences · 點選雙胞胎類型比較來源與差異', draw: function (ctx, w, h, api) { drawTwins(ctx, w, h, api.focus, api.time); } }
     ] },
     { id: 'adapt', label: 'Placenta 胎盤', title: 'Adaptive features of the placenta 胎盤的適應特徵', tags: [
       { id: 'exchange', label: 'Exchange 交換', choose: true, table: 'placenta', items: ADAPT_EX, prompt: { en: 'Choose one adaptive feature.', zh: '請選擇一項適應特徵。' }, hint: 'Choose a feature. The model shows that adaptation · 選擇一項特徵，模型會顯示該適應', draw: function (ctx, w, h, api) { drawPlacentaAdapt(ctx, w, h, api.focus, api.time, ADAPT_EX); } },
@@ -3248,7 +3803,7 @@
   const PART_IDS = {
     structure: ['male', 'female', 'gametes', 'placenta'],
     process: ['journey'],
-    classroom: ['hormones', 'contra', 'puberty', 'adapt']
+    classroom: ['hormones', 'contra', 'puberty', 'twins', 'adapt']
   };
   const TOPICS = ALL.filter(topic => (PART_IDS[PART] || PART_IDS.classroom).indexOf(topic.id) >= 0);
 
@@ -3283,16 +3838,79 @@
     if (tg.views && tg.views.indexOf(state.view) < 0) state.view = tg.defaultView || tg.views[0];
   }
 
+  function syncLocalVideo() {
+    const vid = $('localVideo');
+    if (!vid) return false;
+    const tg = currentTag();
+    const on = !!(tg && tg.videoUrl);
+    if (!on) {
+      if (!vid.hidden) { vid.pause(); vid.hidden = true; }
+      return false;
+    }
+    if (!vid.dataset.bound) {
+      vid.dataset.bound = '1';
+      vid.addEventListener('timeupdate', function () {
+        if (vid.hidden || !vid.duration || !isFinite(vid.duration)) return;
+        const t = clamp(vid.currentTime / vid.duration, 0, 1);
+        state.playT = t;
+        if ($('scrub')) $('scrub').value = Math.round(t * 1000);
+        const curStep = String(stepIndex());
+        if (vid.dataset.lastStep !== curStep) {
+          vid.dataset.lastStep = curStep;
+          renderLabels();
+        }
+      });
+      vid.addEventListener('ended', function () {
+        state.playing = false;
+        if ($('playBtn')) $('playBtn').textContent = 'Play 播放';
+      });
+    }
+    if (vid.dataset.src !== tg.videoUrl) {
+      vid.dataset.src = tg.videoUrl;
+      vid.src = tg.videoUrl;
+      vid.muted = true;
+      vid.playbackRate = 4.0;
+      vid.load();
+    }
+    vid.muted = true;
+    vid.playbackRate = 4.0;
+    vid.hidden = false;
+    canvas.hidden = true;
+    if ($('organs3d')) $('organs3d').hidden = true;
+    if ($('oupModel')) $('oupModel').hidden = true;
+    // Only seek when paused or user scrubbed/clicked a step (never fight active playback!)
+    if (!state.playing && vid.duration && isFinite(vid.duration)) {
+      const targetTime = (state.playT || 0) * vid.duration;
+      if (Math.abs(vid.currentTime - targetTime) > 0.25) vid.currentTime = targetTime;
+    }
+    if (state.playing && vid.paused) vid.play().catch(function () {});
+    if (!state.playing && !vid.paused) vid.pause();
+    return true;
+  }
   function syncExternalModel() {
+    if (syncLocalVideo()) return true;
     const frame = $('oupModel');
     if (!frame) return false;
     const tg = currentTag();
-    const on = !!(tg && tg.externalModel);
-    const src = '/oup-model/?v=31';
-    if (on && frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+    const on = !!(tg && (tg.externalModel || tg.embedUrl));
+    const src = (tg && tg.embedUrl) ? tg.embedUrl : '/oup-model/?v=31';
+    if (on && frame.getAttribute('src') !== src) {
+      frame.setAttribute('src', src);
+      if (tg.embedUrl && tg.embedUrl.indexOf('youtube.com/embed') >= 0) {
+        frame.onload = function () {
+          try {
+            frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'setPlaybackRate', args: [2] }), '*');
+          } catch (err) {}
+        };
+      }
+    }
+    if (!on && frame.getAttribute('src')) frame.removeAttribute('src');
     frame.hidden = !on;
-    if (on) canvas.hidden = true;
-    if (on && frame.contentWindow) {
+    if (on) {
+      canvas.hidden = true;
+      if ($('organs3d')) $('organs3d').hidden = true;
+    }
+    if (on && tg.externalModel && frame.contentWindow) {
       const sex = tg.modelSex || (currentTopic().id === 'female' ? 'female' : 'male');
       try {
         frame.contentWindow.postMessage({ type: 'oup-sex', sex: sex, part: state.label || '' }, '*');
@@ -3323,7 +3941,8 @@
       });
       host.dataset.ready = '1';
     }
-    api.show(tg.model3d, state.label, state.view);
+    const animVal = tg.model3d === 'exchange' ? ((animTime * 0.22) % 1) : (state.playT || 0);
+    api.show(tg.model3d, state.label, state.view, animVal);
     return true;
   }
   function paint() {
@@ -3443,6 +4062,15 @@
         + '<tr class="' + on('prog') + '"><th>' + cell('Placenta also secretes progesterone', '胎盤亦分泌孕酮') + '</th><td>' + keyed('maintain the thickness of the uterine lining for the development of the embryo.', ['thickness of the uterine lining']) + '<span class="zh">維持子宮內膜的厚度，供胚胎發育。</span></td></tr>'
         + '</tbody></table>';
     }
+    if (tg.table === 'twins') {
+      return '<table class="notes"><thead><tr><th>Feature 特徵</th><th>Identical 單卵雙生</th><th>Fraternal 異卵雙生</th></tr></thead><tbody>'
+        + '<tr><th>Origin 來源</th><td>1 ovum + 1 sperm → 1 zygote splits into 2<span class="zh">1卵+1精子→1合子分裂成2胚胎</span></td><td>2 ova + 2 sperm → 2 separate zygotes<span class="zh">2卵+2精子→2獨立合子</span></td></tr>'
+        + '<tr><th>DNA 遺傳成分</th><td>Identical<span class="zh">完全相同</span></td><td>Different (~50% shared)<span class="zh">不相同</span></td></tr>'
+        + '<tr><th>Sex 性別</th><td>Always the same<span class="zh">必定相同</span></td><td>Same or different<span class="zh">可相同或不同</span></td></tr>'
+        + '<tr><th>Placenta 胎盤</th><td>Usually 1 shared<span class="zh">通常共用1個</span></td><td>2 separate<span class="zh">各有獨立胎盤</span></td></tr>'
+        + '<tr><th>Appearance 外貌</th><td>Very similar<span class="zh">非常相似</span></td><td>Different<span class="zh">不相同</span></td></tr>'
+        + '</tbody></table>';
+    }
     if (tg.table === 'puberty') {
       const rows = [
         ['Hormone 激素', 'Testosterone 睾酮', 'Oestrogen 雌激素'],
@@ -3501,13 +4129,13 @@
     if ($('hint')) $('hint').textContent = tg.hint || '';
     const chooseLabel = $('chooseLabel');
     if (chooseLabel && chooseLabel.firstChild) {
-      chooseLabel.firstChild.nodeValue = tg.picker ? '點選模型或選擇 ' : (tg.choose ? 'Please select 請選擇 ' : 'Choose 選擇 ');
+      chooseLabel.firstChild.nodeValue = tg.picker ? 'Part · 部位 ' : (tg.choose ? 'Select · 選擇 ' : 'Choose · 選擇 ');
     }
     if (showSelect && $('itemSelect')) {
       const sel = $('itemSelect');
       const sig = (tg.choose ? 'choose:' : '') + items.map(item => item.id).join(',');
       if (sel.dataset.sig !== sig) {
-        const placeholder = tg.choose ? '<option value="">Please select 請選擇</option>' : '';
+        const placeholder = tg.choose ? '<option value="">— Select a part · 選擇部位 —</option>' : '';
         sel.innerHTML = placeholder + items.map(item => '<option value="' + item.id + '">' + esc(item.en) + ' · ' + esc(item.zh) + '</option>').join('');
         sel.dataset.sig = sig;
       }
@@ -3519,8 +4147,8 @@
     renderViews();
     let html = '';
     if (!act) {
-      const prompt = tg.prompt || { en: 'Choose one.', zh: '請選擇。' };
-      html = '<h2>Please select <span>請選擇</span></h2><p class="lesson">' + esc(prompt.en) + '</p><p class="zh">' + esc(prompt.zh) + '</p>';
+      const prompt = tg.prompt || { en: 'Click any part of the model or choose from the menu.', zh: '點選模型上的部位，或從選單選擇。' };
+      html = '<h2>Overview <span>總覽</span></h2><p class="lesson">' + esc(prompt.en) + '</p><p class="zh">' + esc(prompt.zh) + '</p>';
     } else if (PART === 'structure') {
       if (tg.steps) {
         html = '<h2>' + esc(act.en) + ' <span>' + esc(act.zh) + '</span></h2>'
@@ -3539,6 +4167,14 @@
         + section('Adaptive feature 適應特徵', act.adapt)
         + points(act.rows) + noteHtml(act.note) + noteHtml(tg.note);
     }
+    if (currentTopic().id === 'placenta' && tg.id === 'exchange') {
+      html += '<div class="vessel-legend">'
+        + '<div class="leg-item"><span class="dot" style="background:#dc2626"></span><span>Red: Oxygenated (Umbilical vein) · 紅：含氧血（臍靜脈）</span></div>'
+        + '<div class="leg-item"><span class="dot" style="background:#2563eb"></span><span>Blue: Deoxygenated (Umbilical arteries) · 藍：缺氧血（臍動脈）</span></div>'
+        + '<div class="leg-item"><span class="dot" style="background:#eab308"></span><span>Gold: O₂ &amp; nutrients → Foetus · 金：氧及養料→胎兒</span></div>'
+        + '<div class="leg-item"><span class="dot" style="background:#0ea5e9"></span><span>Cyan: CO₂ &amp; urea → Mother · 青：二氧化碳及尿素→母體</span></div>'
+        + '</div>';
+    }
     const panel = $('textPanel');
     const sc = panel ? panel.scrollTop : 0;
     const key = state.topic + ':' + state.tag + ':' + (act ? act.id : '') + ':' + state.view;
@@ -3549,6 +4185,14 @@
     }
     $('lessonText').innerHTML = html;
     if ($('tableText')) $('tableText').innerHTML = tableFor(tg, act);
+    if ($('photoBox') && currentTopic().id === 'contra') {
+      const pItem = act || METHODS[0];
+      const src = CONTRA_PHOTOS[pItem.id];
+      $('photoBox').innerHTML = src
+        ? '<div style="font-weight:700;font-size:clamp(13px,1.25vw,17px);color:#203b37;text-align:center;line-height:1.3;">' + esc(pItem.en) + ' <span style="font-weight:600;color:#5b706b;">' + esc(pItem.zh) + '</span></div>'
+          + '<img src="' + src + '" alt="' + esc(pItem.en) + '" style="max-width:100%;max-height:calc(100% - 36px);object-fit:contain;border-radius:10px;border:1px solid #d5e0dc;background:#fff;padding:6px;box-sizing:border-box;">'
+        : '';
+    }
     if (panel) panel.scrollTop = reset ? 0 : sc;
     shownId = act ? act.id : '';
     syncPlay();
@@ -3603,20 +4247,26 @@
     }
   }
   function tableAvailable() { return !!(currentTag() && currentTag().table && $('tablePanel')); }
+  function photoAvailable() { return !!(currentTopic() && currentTopic().id === 'contra' && $('photoPanel')); }
   function panelShown(id) {
     if (id === 'table') return tableAvailable() && !!state.panels.table;
+    if (id === 'photo') return photoAvailable() && !!state.panels.photo;
     return !!state.panels[id];
   }
   function renderLayout() {
     const showTable = panelShown('table');
+    const showPhoto = panelShown('photo');
     $('modelPanel').hidden = !state.panels.model;
     $('textPanel').hidden = !state.panels.text;
     if ($('tablePanel')) $('tablePanel').hidden = !showTable;
+    if ($('photoPanel')) $('photoPanel').hidden = !showPhoto;
     const tableBtn = document.querySelector('[data-panel="table"]');
     if (tableBtn) tableBtn.hidden = !tableAvailable();
+    const photoBtn = document.querySelector('[data-panel="photo"]');
+    if (photoBtn) photoBtn.hidden = !photoAvailable();
     document.querySelectorAll('.toolbar [data-panel]').forEach(btn => btn.setAttribute('aria-pressed', String(!!state.panels[btn.dataset.panel])));
-    const n = [state.panels.model, state.panels.text, showTable].filter(Boolean).length;
-    $('workspace').style.gridTemplateColumns = n <= 1 ? '1fr' : n === 2 ? '1.12fr 0.88fr' : '1.05fr 0.78fr 0.95fr';
+    const n = [state.panels.model, state.panels.text, showTable, showPhoto].filter(Boolean).length;
+    $('workspace').style.gridTemplateColumns = n <= 1 ? '1fr' : n === 2 ? '1.12fr 0.88fr' : n === 3 ? '1.05fr 0.78fr 0.95fr' : '1fr 0.75fr 0.85fr 0.85fr';
   }
   function render() {
     renderTopics();
@@ -3712,22 +4362,8 @@
   if ($('playBtn')) $('playBtn').onclick = () => {
     if (!currentTag().video) return;
     if (!state.playing && state.playT >= 0.999) state.playT = 0;
-    state.playTarget = null;
     state.playing = !state.playing;
     syncPlay();
-  };
-  if ($('animateBtn')) $('animateBtn').onclick = () => {
-    if (!currentTag().video) return;
-    const steps = currentTag().steps || [];
-    const n = steps.length || 1;
-    const cur = Math.min(n - 1, Math.floor((state.playT || 0) * n));
-    state.playT = cur / n;
-    state.playTarget = Math.min(1, (cur + 1) / n - 0.001);
-    state.playing = true;
-    syncPlay();
-  };
-  if ($('speed')) $('speed').onchange = e => {
-    state.speed = Number(e.target.value) || 1;
   };
   if ($('replayBtn')) $('replayBtn').onclick = () => {
     if (!currentTag().video) return;
@@ -3792,24 +4428,15 @@
     lastNow = now;
     animTime += dt;
     const tg = currentTag();
-    if (state.playing && tg.video) {
-      const cap = state.playTarget == null ? 1 : state.playTarget;
-      state.playT = Math.min(cap, (state.playT || 0) + dt * (state.speed || 1) / (tg.duration || 12));
-      if (state.playT >= cap - 0.0005) {
-        state.playT = cap;
-        if (state.playTarget != null) {
-          state.playing = false;
-          state.playTarget = null;
-        } else if (PART === 'process' && state.tag < currentTopic().tags.length - 1) {
-          state.tag += 1;
-          state.playT = 0;
-          shownId = '';
-          render();
-          state.playing = true;
-        } else {
-          state.playing = false;
-        }
-      }
+    if (state.playing && tg.video && !tg.videoUrl) {
+      state.playT = Math.min(1, (state.playT || 0) + dt / (tg.duration || 12));
+      if (state.playT >= 1 && PART === 'process' && state.tag < currentTopic().tags.length - 1) {
+        state.tag += 1;
+        state.playT = 0;
+        shownId = '';
+        render();
+        state.playing = true;
+      } else if (state.playT >= 1) state.playing = false;
       syncPlay();
       const act = activeItem();
       const id = act ? act.id : '';
