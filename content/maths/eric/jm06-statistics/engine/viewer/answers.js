@@ -367,8 +367,10 @@ function tableHTML(spec) {
       const names = [];
       const extra = cls(v, r, c);
       if (extra) names.push(extra.slice(8, -1));
-      // The tap cue stays in the first column of every body row, including a total row whose first cell is blank.
-      if (r >= head && c === 0) names.push("cue");
+      const filled = v != null && v !== "";
+      // An empty cell has nothing to reveal, so it stays open. The tap cue sits on the first filled cell.
+      if (!filled) names.push("blank");
+      if (r >= head && filled && !cued) { names.push("cue"); cued = true; }
       return `<td${names.length ? ` class="${names.join(" ")}"` : ""}>${content(v)}</td>`;
     }).join("")}</tr>`;
   }).join("");

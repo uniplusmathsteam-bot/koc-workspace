@@ -332,7 +332,8 @@ function toolbarShown() {
 }
 
 function reservedRight() {
-  return toolbarShown() && toolbar.classList.contains("dock-right") ? 84 : 16;
+  const rail = document.body.classList.contains("local-rail") ? 12 : 0;
+  return (toolbarShown() && toolbar.classList.contains("dock-right") ? 84 : 16) + rail;
 }
 
 function reservedLeft() {
@@ -390,6 +391,85 @@ function updateIndicator() {
     state.currentKey = best.dataset.key;
     document.querySelectorAll(".thumb").forEach((t) => t.classList.toggle("on", t.dataset.key === state.currentKey));
   }
+  syncPageRail();
+}
+
+function localWeb() {
+  return location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname === "::1";
+}
+
+function scrollSpan() {
+  const vh = viewport.clientHeight;
+  const wh = state.worldH * state.scale;
+  const topTy = 16;
+  const botTy = Math.min(16, vh - wh - 60);
+  return { topTy, span: Math.max(0, topTy - botTy) };
+}
+
+function scrollProgress() {
+  const { topTy, span } = scrollSpan();
+  if (span < 1) return 0;
+  return Math.max(0, Math.min(1, (topTy - state.ty) / span));
+}
+
+function placeRailThumb(p) {
+  const rail = document.getElementById("page-rail");
+  if (!rail) return;
+  const thumb = rail.querySelector("i");
+  const span = Math.max(1, rail.clientHeight - 28);
+  thumb.style.top = `${Math.max(0, Math.min(1, p)) * span + 14}px`;
+}
+
+function syncPageRail() {
+  const rail = document.getElementById("page-rail");
+  if (!rail || rail.dataset.drag === "1") return;
+  placeRailThumb(scrollProgress());
+}
+
+function jumpRail(clientY) {
+  const rail = document.getElementById("page-rail");
+  if (!rail) return;
+  const box = rail.getBoundingClientRect();
+  const p = Math.max(0, Math.min(1, (clientY - box.top) / Math.max(1, box.height)));
+  placeRailThumb(p);
+  if (presenting()) {
+    const list = sheets();
+    const sheet = list[Math.round(p * Math.max(0, list.length - 1))];
+    if (sheet) showPage(sheet);
+    return;
+  }
+  const { topTy, span } = scrollSpan();
+  stopInertia();
+  state.ty = topTy - p * span;
+  applyTransform();
+}
+
+function mountPageRail() {
+  if (!localWeb() || document.getElementById("page-rail")) return;
+  document.body.classList.add("local-rail");
+  const rail = document.createElement("div");
+  rail.id = "page-rail";
+  rail.title = "Drag to any place in the book";
+  rail.setAttribute("role", "slider");
+  rail.setAttribute("aria-label", "Page");
+  rail.innerHTML = "<i></i>";
+  document.body.append(rail);
+  const move = (event) => {
+    if (rail.dataset.drag !== "1") return;
+    jumpRail(event.clientY);
+  };
+  rail.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    rail.dataset.drag = "1";
+    rail.setPointerCapture?.(event.pointerId);
+    jumpRail(event.clientY);
+  });
+  rail.addEventListener("pointermove", move);
+  const end = () => { rail.dataset.drag = "0"; syncPageRail(); };
+  rail.addEventListener("pointerup", end);
+  rail.addEventListener("pointercancel", end);
+  syncPageRail();
 }
 
 function currentSheet() {
@@ -1369,6 +1449,7 @@ async function main() {
   ink.bind(world);
   setTool(ink.getTool().type || "read", true);
   layout();
+  mountPageRail();
   fitWidth();
   await document.fonts.ready;
   layout();

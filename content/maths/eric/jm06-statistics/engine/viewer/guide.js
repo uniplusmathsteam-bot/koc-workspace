@@ -8,10 +8,14 @@ import { BOOK_DIR, GUIDE_BY_ID } from "../book.js";
  * shows the whole figure.
  *
  * A guide with "stops" (the ends of its slides, in seconds) plays like a slide
- * deck: the video pauses at each stop until ▶, ›, the space bar, → or Page Down
- * moves it on, and ‹, ← or Page Up goes back a slide. Presentation clickers send
- * Page Down and Page Up. "Pause each slide" can be switched off to play straight
- * through; the choice is remembered.
+ * deck: the video pauses at each stop until ▶ or the space bar plays the next
+ * slide. ›, → or Page Down jumps to the next slide, or to the last frame when
+ * the guide is already on the last slide. ‹, ← or Page Up restarts the current
+ * slide once it has started, otherwise the previous slide or the first frame.
+ * The progress bar
+ * can be dragged anywhere; the picture jumps to the release time. Presentation
+ * clickers send Page Down and Page Up. "Pause each slide" can be switched off
+ * to play straight through; the choice is remembered.
  */
 
 const ICON = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 7.3v5.4l4.6-2.7z" fill="currentColor"/></svg>`;
@@ -27,6 +31,7 @@ let frame = 0;
 let stops = [];
 let target = null;
 let scrubbing = false;
+let scrubAt = null;
 let pending = null;
 let seekTries = 0;
 
@@ -59,16 +64,53 @@ function seekTo(time) {
   showTime();
 }
 
+/** A video that cannot seek makes the bar and the slide arrows look dead. */
+function canSeek(v) {
+  return v.seekable && v.seekable.length > 0 && v.seekable.end(0) > 0;
+}
+
+async function waitForSeek(v) {
+  if (canSeek(v)) return;
+  await new Promise((resolve) => {
+    const done = () => {
+      if (!canSeek(v) && v.readyState < 1) return;
+      v.removeEventListener("loadedmetadata", done);
+      v.removeEventListener("progress", done);
+      resolve();
+    };
+    v.addEventListener("loadedmetadata", done);
+    v.addEventListener("progress", done);
+    setTimeout(done, 2500);
+  });
+}
+
+function slideAt(at) {
+  return stops.filter((s) => at > s + 0.05).length;
+}
+
+function startOfSlide(index) {
+  if (index <= 0) return 0;
+  const start = stops[index - 1] + 0.06;
+  const v = $("video");
+  const end = index < stops.length ? stops[index] : (v.duration || start);
+  return Math.min(start, end);
+}
+
+function paintClock(at, d) {
+  $(".gd-time").textContent = `${clock(at)} / ${clock(d)}`;
+  if (stops.length) {
+    const slide = slideAt(at) + 1;
+    $(".gd-slide").textContent = `Slide ${Math.min(slide, stops.length + 1)} / ${stops.length + 1}`;
+  }
+}
+
 function showTime() {
+  if (scrubbing) return;
   const v = $("video");
   const d = v.duration || 0;
   const at = shownAt();
-  if (!scrubbing) $(".gd-seek").value = d ? String(Math.round((at / d) * 1000)) : "0";
-  $(".gd-time").textContent = `${clock(at)} / ${clock(d)}`;
-  if (stops.length) {
-    const slide = stops.filter((s) => s < at - 0.05).length + 1;
-    $(".gd-slide").textContent = `Slide ${Math.min(slide, stops.length + 1)} / ${stops.length + 1}`;
-  }
+  $(".gd-seek").value = d ? String(Math.round((at / d) * 1000)) : "0";
+  paintClock(at, d);
 }
 
 /** Halts on the armed stop once the video reaches it. */
@@ -93,7 +135,8 @@ function tick() {
 /** The next stop the playing video should halt at, if it pauses at each slide. */
 function arm() {
   const v = $("video");
-  target = stepping() ? (stops.find((s) => s > v.currentTime + 0.05) ?? null) : null;
+  const at = pending != null ? pending : (v.currentTime || 0);
+  target = stepping() ? (stops.find((s) => s > at + 0.05) ?? null) : null;
 }
 
 function showState() {
@@ -126,25 +169,27 @@ function seek(by) {
   seekTo(Math.max(0, Math.min(v.duration || 0, shownAt() + by)));
 }
 
-/** Jump to the end of the next slide. From the middle of a slide, that is this slide's own end. */
+/** Next slide, or the last frame when this is already the last slide. */
 function next() {
   const v = $("video");
   if (!stops.length) return seek(5);
-  const ends = [...stops, v.duration || 0];
   target = null;
   v.pause();
-  const dest = ends.find((s) => s > shownAt() + 0.15);
-  seekTo(dest == null ? (v.duration || 0) : dest);
+  const i = slideAt(shownAt());
+  seekTo(i >= stops.length ? (v.duration || 0) : startOfSlide(i + 1));
 }
 
-/** Back to the end of the slide before this one (the opening frame from the first slide). */
+/** Restart this slide once it has started; otherwise the previous slide, or the first frame. */
 function prev() {
   const v = $("video");
   if (!stops.length) return seek(-5);
-  const before = stops.filter((s) => s < v.currentTime - 0.1);
   target = null;
   v.pause();
-  seekTo(before.length ? before[before.length - 1] : 0);
+  const at = shownAt();
+  const i = slideAt(at);
+  const start = startOfSlide(i);
+  if (at > start + 0.35) seekTo(start);
+  else seekTo(i <= 0 ? 0 : startOfSlide(i - 1));
 }
 
 function showStep() {
@@ -189,9 +234,9 @@ function build() {
       </header>
       <video playsinline preload="auto" disablepictureinpicture></video>
       <div class="gd-bar">
-        <button type="button" data-gd="prev" class="gd-slides" title="Previous slide (← or Page Up)" aria-label="Previous slide">‹</button>
+        <button type="button" data-gd="prev" class="gd-slides" title="Start of this slide, or the previous slide (← or Page Up)" aria-label="Previous slide">‹</button>
         <button type="button" data-gd="play">▶</button>
-        <button type="button" data-gd="next" class="gd-slides" title="Next slide (→ or Page Down)" aria-label="Next slide">›</button>
+        <button type="button" data-gd="next" class="gd-slides" title="Next slide, or the last frame (→ or Page Down)" aria-label="Next slide">›</button>
         <input class="gd-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the guide">
         <span class="gd-slide gd-slides"></span>
         <span class="gd-time">0:00 / 0:00</span>
@@ -224,7 +269,7 @@ function build() {
     }
     pending = null;
     seekTries = 0;
-    if (!v.paused) arm();
+    arm();
     showTime();
   });
   const seek = $(".gd-seek");
@@ -238,16 +283,19 @@ function build() {
   const endScrub = () => {
     if (!scrubbing) return;
     scrubbing = false;
-    if (v.duration) seekTo((Number(seek.value) / 1000) * v.duration);
+    const d = v.duration || 0;
+    const p = scrubAt != null ? scrubAt : Number(seek.value) / 1000;
+    scrubAt = null;
+    if (d) seekTo(p * d);
     arm();
     showTime();
   };
   const scrubTo = (clientX) => {
     const box = seek.getBoundingClientRect();
     const p = Math.max(0, Math.min(1, (clientX - box.left) / Math.max(1, box.width)));
+    scrubAt = p;
     seek.value = String(Math.round(p * 1000));
-    if (v.duration) seekTo(p * v.duration);
-    else showTime();
+    paintClock(p * (v.duration || 0), v.duration || 0);
   };
   seek.addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -267,8 +315,8 @@ function build() {
   window.addEventListener("pointercancel", endScrub, true);
   seek.addEventListener("input", (event) => {
     if (!scrubbing) beginScrub(event);
-    if (v.duration) seekTo((Number(event.target.value) / 1000) * v.duration);
-    else showTime();
+    scrubAt = Number(event.target.value) / 1000;
+    paintClock(scrubAt * (v.duration || 0), v.duration || 0);
   });
   seek.addEventListener("change", endScrub);
   let skipClick = false;
@@ -339,6 +387,7 @@ export function openGuide(id, label) {
   pending = null;
   seekTries = 0;
   scrubbing = false;
+  scrubAt = null;
   modal.querySelectorAll(".gd-slides").forEach((el) => { el.hidden = !stops.length; });
   showStep();
   $("#gd-title").textContent = `${label}: solution guide`;
@@ -346,8 +395,10 @@ export function openGuide(id, label) {
   v.setAttribute("aria-label", `Animated solution guide for ${label}`);
   if (v.dataset.src !== guide.src) {
     v.dataset.src = guide.src;
-    v.poster = BOOK_DIR + guide.poster;
-    v.src = BOOK_DIR + guide.src;
+    // The file name stays the same after a re-render, so ask for the current copy.
+    const stamp = Date.now();
+    v.poster = `${BOOK_DIR}${guide.poster}?r=${stamp}`;
+    v.src = `${BOOK_DIR}${guide.src}?r=${stamp}`;
   } else {
     v.currentTime = 0;
   }
@@ -355,7 +406,15 @@ export function openGuide(id, label) {
   showState();
   window.addEventListener("keydown", onKey, true);
   $('[data-gd="close"]').focus({ preventScroll: true });
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  waitForSeek(v).then(() => {
+    if (modal.hidden) return;
+    if (!canSeek(v)) {
+      // The first load can finish before range requests work. Load it again.
+      const src = v.src;
+      v.src = src;
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  });
 }
 
 function closeGuide() {
@@ -367,6 +426,7 @@ function closeGuide() {
   pending = null;
   seekTries = 0;
   scrubbing = false;
+  scrubAt = null;
   modal.hidden = true;
   window.removeEventListener("keydown", onKey, true);
   trigger?.focus?.({ preventScroll: true });

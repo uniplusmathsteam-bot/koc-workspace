@@ -1,5 +1,5 @@
 // Bump on every release so iPads drop the old copy (docs/04-qa-and-release.md).
-const CACHE = "ebooks-jm06-v3";
+const CACHE = "ebooks-jm06-v4";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -18,13 +18,18 @@ const MEDIA = /\/media\/[^/]+\.mp4$/;
 /* Safari asks for video in byte ranges, which the cache cannot store, so the whole file is cached and sliced. */
 async function media(request) {
   const cache = await caches.open(CACHE);
-  let whole = await cache.match(request.url);
-  if (!whole) {
-    const response = await fetch(request.url);
-    if (response.status !== 200) return response;
-    await cache.put(request.url, response.clone());
-    whole = response;
-  }
+  // Re-read the file. A cache-first copy kept the previous guide after a re-render,
+  // because the video URL itself does not change.
+  let whole = null;
+  try {
+    const response = await fetch(request.url, { cache: "no-store" });
+    if (response.status === 200) {
+      await cache.put(request.url, response.clone());
+      whole = response;
+    }
+  } catch { /* offline: use the copy already stored */ }
+  if (!whole) whole = await cache.match(request.url);
+  if (!whole) return fetch(request.url);
   const range = /bytes=(\d*)-(\d*)/.exec(request.headers.get("range") || "");
   if (!range) return whole;
   const body = await whole.arrayBuffer();
