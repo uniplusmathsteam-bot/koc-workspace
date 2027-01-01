@@ -3651,8 +3651,7 @@
 
   function drawMenstrualAnim(ctx, w, h, day, time) {
     const d = clamp(day || 1, 1, 28);
-    const st = stageFromDay(d);
-    const stageObj = STAGES[st] || STAGES[0];
+    const stageObj = stageFromDay(d) || STAGES[0];
     banner(ctx, w, 'Day ' + Math.round(d) + ' · ' + stageObj.en, '第 ' + Math.round(d) + ' 日 · ' + stageObj.zh);
     const pad = 16, topY = 50, botH = 44, mainH = h - topY - botH - pad;
     const utX = w * 0.36, utY = topY + mainH * 0.52;
@@ -3829,7 +3828,7 @@
     text(ctx, 'Day 1', bx, by - 8, { align: 'left', size: 11, weight: '600', color: MUTED });
     text(ctx, 'Day 14 (Ovulation 排卵)', bx + bw * 0.5, by - 8, { align: 'center', size: 11, weight: '700', color: BLUE });
     text(ctx, 'Day 28', bx + bw, by - 8, { align: 'right', size: 11, weight: '600', color: MUTED });
-    hits.push({ id: 'plot', x: bx - 10, y: by - 16, w: bw + 20, h: 36, dayAt: function (xPos) { return clamp((xPos - bx) / bw, 0, 1); } });
+    hot({ id: 'plot', x: bx - 10, y: by - 16, w: bw + 20, h: 36, dayAt: function (xPos) { return clamp((xPos - bx) / bw, 0, 0.999); } });
   }
 
   const CYCLE_NOTE = { en: 'Drawn for a 28-day cycle. Day 1 is the first day of menstruation. Ovulation is about day 14, but cycles vary. The heights are relative, not measured units.', zh: '圖示一個 28 日的週期。第 1 日是月經的第一天。排卵約在第 14 日，但週期長短會不同。高度是相對水平，不是實測單位。' };
