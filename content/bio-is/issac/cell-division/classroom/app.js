@@ -935,3 +935,31 @@
   render();
   requestAnimationFrame(tick);
 })();
+
+/* Dynamic no-scroll auto-fit for text & table panels */
+(function () {
+  function fitPanels() {
+    [['textPanel', 'lessonText'], ['tablePanel', 'tableText']].forEach(function (pair) {
+      var p = document.getElementById(pair[0]);
+      var inner = document.getElementById(pair[1]);
+      if (!p || !inner || p.hidden || p.clientHeight < 60) return;
+      inner.style.zoom = '';
+      if (p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1) return;
+      var z = 0.96;
+      while (z >= 0.45 && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) {
+        inner.style.zoom = z.toFixed(2);
+        z -= 0.04;
+      }
+    });
+  }
+  function scheduleFit() { fitPanels(); requestAnimationFrame(fitPanels); }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('load', scheduleFit);
+  ['lessonText', 'tableText'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(scheduleFit).observe(el, { childList: true, subtree: true, characterData: true });
+    }
+  });
+  scheduleFit();
+})();

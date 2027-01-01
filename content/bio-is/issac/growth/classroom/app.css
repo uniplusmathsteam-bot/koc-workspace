@@ -88,3 +88,7 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
 tr.subrow th, tr.subrow td { border-top: none !important; padding-top: 2px; }
 
 tr:has(+ tr.subrow) th, tr:has(+ tr.subrow) td { border-bottom: none !important; }
+
+/* Dynamic no-scroll auto-fit for narrow/platform frames */
+#modelPanel, #textPanel, #tablePanel { overflow:hidden !important; }
+#modelStage, #model2dStage { flex:1 1 0 !important; min-height:140px !important; }

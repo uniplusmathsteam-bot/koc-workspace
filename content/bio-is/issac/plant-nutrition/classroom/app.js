@@ -274,43 +274,15 @@
     ctx.beginPath();
     if (opt.curl) {
       ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(len * 0.32, -len * 0.42, len * 0.92, -len * 0.24, len * 0.78, len * 0.1);
-      ctx.bezierCurveTo(len * 0.46, len * 0.22, len * 0.16, len * 0.08, 0, 0);
+      ctx.bezierCurveTo(len * 0.35, -len * 0.45, len, -len * 0.2, len * 0.72, len * 0.12);
+      ctx.bezierCurveTo(len * 0.4, len * 0.18, len * 0.15, len * 0.05, 0, 0);
     } else {
-      ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(len * 0.24, -len * 0.34, len * 0.72, -len * 0.32, len, 0);
-      ctx.bezierCurveTo(len * 0.72, len * 0.32, len * 0.24, len * 0.34, 0, 0);
+      ctx.ellipse(len * 0.46, 0, len * 0.46, len * 0.16, 0, 0, Math.PI * 2);
     }
-    const grad = ctx.createLinearGradient(0, -len * 0.28, len, len * 0.28);
-    if (opt.yellow) {
-      grad.addColorStop(0, '#e3d06b');
-      grad.addColorStop(1, '#c4ad43');
-    } else {
-      grad.addColorStop(0, '#58ad6c');
-      grad.addColorStop(0.55, '#3f8f55');
-      grad.addColorStop(1, '#2f7242');
-    }
-    ctx.fillStyle = grad;
+    ctx.fillStyle = opt.yellow ? '#d6c15a' : '#3f8f55';
     ctx.fill();
-    ctx.lineWidth = opt.darkEdge ? 3.2 : 1.3;
+    ctx.lineWidth = opt.darkEdge ? 3.5 : 1.5;
     ctx.strokeStyle = opt.darkEdge ? '#2c241c' : '#245b38';
-    ctx.stroke();
-    // Midrib and subtle lateral veins
-    ctx.beginPath();
-    ctx.strokeStyle = opt.yellow ? 'rgba(138, 118, 38, 0.55)' : 'rgba(220, 245, 224, 0.55)';
-    ctx.lineWidth = 1.1;
-    ctx.moveTo(2, 0);
-    ctx.quadraticCurveTo(len * 0.48, opt.curl ? -len * 0.08 : 0, len * 0.88, opt.curl ? len * 0.04 : 0);
-    if (!opt.curl && len >= 18) {
-      ctx.moveTo(len * 0.32, 0);
-      ctx.lineTo(len * 0.52, -len * 0.14);
-      ctx.moveTo(len * 0.32, 0);
-      ctx.lineTo(len * 0.52, len * 0.14);
-      ctx.moveTo(len * 0.58, 0);
-      ctx.lineTo(len * 0.74, -len * 0.11);
-      ctx.moveTo(len * 0.58, 0);
-      ctx.lineTo(len * 0.74, len * 0.11);
-    }
     ctx.stroke();
     if (purple) {
       ctx.fillStyle = '#7a4ea3';
@@ -346,16 +318,9 @@
     ctx.moveTo(cx, soil);
     ctx.lineTo(cx, soil - stem);
     ctx.stroke();
-    const len = Math.min(w * 0.30, Math.max(26, h * 0.21)) * (opt.short ? 0.85 : 1);
-    // Symmetrical left & right upward-sweeping leaves + small apical leaf at top
-    [
-      [-2.55, 0.44, len * 0.95],
-      [-0.58, 0.46, len * 0.95],
-      [-2.35, 0.74, len * 0.88],
-      [-0.78, 0.76, len * 0.88],
-      [-Math.PI / 2, 0.98, len * 0.68]
-    ].forEach((pair, i) => {
-      oneLeaf(ctx, cx, soil - stem * pair[1], pair[0], pair[2], opt, !!(opt.purple && i === 2));
+    const len = Math.min(w * 0.32, Math.max(28, h * 0.22)) * (opt.short ? 0.85 : 1);
+    [[-1.05, 0.72], [-0.35, 0.48], [0.45, 0.62], [1.05, 0.4]].forEach((pair, i) => {
+      oneLeaf(ctx, cx, soil - stem * pair[1], pair[0], len, opt, !!(opt.purple && i === 2));
     });
   }
   function drawMinerals(ctx, w, h, focus) {
@@ -393,31 +358,15 @@
     const airColor = focus === 'air' ? BLUE : INK;
     const foilColor = focus === 'foil' ? BLUE : INK;
     const solColor = focus === 'solutions' ? BLUE : INK;
-    // Single clean upright seedling (no cluttered sticks!)
-    const sx = cx + 4;
-    const topY = leafY + 6;
-    ctx.strokeStyle = '#3b7346';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2c3a36';
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.moveTo(sx, topY);
-    ctx.lineTo(sx, solY + 26);
+    [-12, -4, 4, 12].forEach(dx => {
+      ctx.moveTo(cx + dx, leafY + 6);
+      ctx.lineTo(cx + dx * 0.35, solY + 18);
+    });
     ctx.stroke();
-    oneLeaf(ctx, sx, topY, -2.35, 20, {}, false);
-    oneLeaf(ctx, sx, topY, -0.78, 20, {}, false);
-    oneLeaf(ctx, sx, topY - 4, -Math.PI / 2, 16, {}, false);
-    // Submerged feathery roots inside nutrient solution
-    ctx.strokeStyle = '#6c5a44';
-    ctx.lineWidth = 1.3;
-    for (let r = 0; r < 4; r++) {
-      const ry = solY + 8 + r * 5;
-      ctx.beginPath();
-      ctx.moveTo(sx, ry);
-      ctx.lineTo(sx - 7, ry + 6);
-      ctx.moveTo(sx, ry);
-      ctx.lineTo(sx + 7, ry + 6);
-      ctx.stroke();
-    }
+    [-0.9, -0.35, 0.4, 1.05].forEach((rot, i) => oneLeaf(ctx, cx, leafY + 8, rot, 22 + (i % 2) * 6, {}, false));
     ctx.beginPath();
     ctx.moveTo(cx - neck, rim);
     ctx.lineTo(cx - neck, shoulder);
@@ -448,38 +397,14 @@
     ctx.strokeStyle = focus === 'foil' ? BLUE : '#2c3a36';
     ctx.lineWidth = focus === 'foil' ? 2.4 : 1.8;
     ctx.stroke();
-    // Clear, unmistakable L-shaped glass air-supply tube entering from left down into the solution
-    const airTubeX = cx - 9;
-    const airTubeTopY = rim - 18;
-    const airTubeBotY = base - 10;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#2c3a36';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(cx - half * 0.85, airTubeTopY);
-    ctx.lineTo(airTubeX - 4, airTubeTopY);
-    ctx.quadraticCurveTo(airTubeX, airTubeTopY, airTubeX, airTubeTopY + 6);
-    ctx.lineTo(airTubeX, airTubeBotY);
-    ctx.strokeStyle = focus === 'air' ? BLUE : '#1f5c8a';
-    ctx.lineWidth = 6.5;
+    [-12, -4, 4, 12].forEach(dx => {
+      ctx.moveTo(cx + dx * 0.55, shoulder + 1);
+      ctx.lineTo(cx + dx * 0.35, solY + 8);
+    });
     ctx.stroke();
-    ctx.strokeStyle = '#eaf6ff';
-    ctx.lineWidth = 3.2;
-    ctx.stroke();
-    // Animated air bubbles rising from bottom of air tube
-    for (let b = 0; b < 4; b++) {
-      const u = ((time || 0) * 0.7 + b * 0.25) % 1;
-      const by = airTubeBotY - 4 - u * (airTubeBotY - solY - 6);
-      const bx = airTubeX + Math.sin(u * Math.PI * 3 + b) * 4;
-      ctx.beginPath();
-      ctx.arc(bx, by, 2.4, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-      ctx.strokeStyle = BLUE;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-    }
-    ctx.restore();
     ctx.fillStyle = '#f7f4ee';
     ctx.strokeStyle = '#8d877c';
     ctx.lineWidth = 1.2;
@@ -511,7 +436,22 @@
       }
     });
     const tubeX = cx - neck + 6;
-    arrow(ctx, x + 30, rim - 18, cx - half * 0.85 - 4, rim - 18, airColor, focus === 'air' ? 2.6 : 1.8, 9);
+    ctx.strokeStyle = airColor;
+    ctx.lineWidth = focus === 'air' ? 3 : 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x + 18, rim - 18);
+    ctx.lineTo(tubeX, rim - 18);
+    ctx.lineTo(tubeX, solY + 22);
+    ctx.stroke();
+    arrow(ctx, x + 36, rim - 18, x + 16, rim - 18, airColor, focus === 'air' ? 2.4 : 1.6, 8);
+    for (let i = 0; i < 5; i++) {
+      const p = ((time * 0.35) + i / 5) % 1;
+      ctx.beginPath();
+      ctx.strokeStyle = airColor;
+      ctx.lineWidth = 1.2;
+      ctx.arc(tubeX + 8, solY + 16 - p * (solY - shoulder) * 0.7, 2.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     const lx = cx + half + 8;
     function lead(y1, y2) {
       ctx.strokeStyle = '#2c3a36';
@@ -2499,4 +2439,32 @@
 
   render();
   requestAnimationFrame(tick);
+})();
+
+/* Dynamic no-scroll auto-fit for text & table panels */
+(function () {
+  function fitPanels() {
+    [['textPanel', 'lessonText'], ['tablePanel', 'tableText']].forEach(function (pair) {
+      var p = document.getElementById(pair[0]);
+      var inner = document.getElementById(pair[1]);
+      if (!p || !inner || p.hidden || p.clientHeight < 60) return;
+      inner.style.zoom = '';
+      if (p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1) return;
+      var z = 0.96;
+      while (z >= 0.45 && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) {
+        inner.style.zoom = z.toFixed(2);
+        z -= 0.04;
+      }
+    });
+  }
+  function scheduleFit() { fitPanels(); requestAnimationFrame(fitPanels); }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('load', scheduleFit);
+  ['lessonText', 'tableText'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(scheduleFit).observe(el, { childList: true, subtree: true, characterData: true });
+    }
+  });
+  scheduleFit();
 })();

@@ -51,12 +51,12 @@ body.part-process #labelHead, body.part-process #labels { display:none; }
 .model-label { text-align:center; font-size:16px; font-weight:650; min-height:26px; margin-top:8px; flex:none; line-height:1.3; }
 .model-label .sub { display:block; font-size:14px; font-weight:600; color:#3d6a5c; }
 .hint { text-align:center; color:var(--muted); font-size:13px; margin:6px 0 0; flex:none; }
-#modelPanel { overflow:hidden; }
-#textPanel { overflow:hidden; }
+#modelPanel { overflow-y:auto; overflow-x:hidden; }
+#textPanel { overflow-y:auto; overflow-x:hidden; }
 .field-name { font-size:13px; letter-spacing:.08em; color:var(--muted); font-weight:700; margin-bottom:6px; }
 body.part-structure .model-label { font-size:16px; min-height:0; margin-top:4px; }
 body.part-process .label-row button { white-space:nowrap; }
-body.part-process #modelPanel { overflow:hidden; }
+body.part-process #modelPanel { overflow-y:auto; overflow-x:hidden; }
 body.part-process #modelStage { min-height:0; flex:1 1 auto; background:#fff; }
 body.part-process .model-label { display:none; }
 body.part-classroom #modelStage { min-height:0; flex:1 1 auto; }
@@ -76,7 +76,7 @@ body.part-classroom #modelStage { min-height:0; flex:1 1 auto; }
   .photo-layout { flex-direction:column; }
   .photo-key { flex:none; width:100%; }
 }
-body.part-classroom #modelPanel { overflow:hidden; }
+body.part-classroom #modelPanel { overflow-y:auto; overflow-x:hidden; }
 body.part-classroom .model-label { display:none; }
 #lessonText h2, #functionText h2 { font-size:18px; font-weight:700; margin:0 0 8px; padding-bottom:6px; border-bottom:1.5px solid #e2e8f0; color:#0f172a; }
 body.part-structure #lessonText h2,
@@ -139,3 +139,27 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
   body.part-process #modelPanel { overflow:auto; }
   body.part-process #modelStage { flex:none; height:560px; min-height:560px; }
 }
+
+@media (max-width:1180px) {
+  :root { --size:14px; }
+  header { padding:8px 14px 6px; gap:6px; }
+  h1 { font-size:19px; }
+  h1 span { font-size:14px; }
+  #topics { padding:0 14px 6px; }
+  .toolbar { margin:0 14px 6px; padding:5px 10px; }
+  #workspace { gap:8px; margin:0 14px; }
+  .panel { padding:8px 10px; }
+  h2 { font-size:16px; margin:4px 0 6px; }
+  .lesson, #lessonText .zh, p, li { font-size:13.5px; line-height:1.38; }
+  #lessonText li { margin:0 0 5px; }
+  table.notes { font-size:11.5px; }
+  table.notes th, table.notes td { padding:4px 5px; }
+  table.notes .zh { font-size:11px; }
+  #modelStage { min-height:220px; flex:1 1 220px; }
+  #modelPanel, #textPanel, #tablePanel { overflow-y:auto; }
+  footer { padding:4px 10px 6px; font-size:10px; }
+}
+
+/* Dynamic no-scroll auto-fit for narrow/platform frames */
+#modelPanel, #textPanel, #tablePanel { overflow:hidden !important; }
+#modelStage, #model2dStage { flex:1 1 0 !important; min-height:140px !important; }

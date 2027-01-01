@@ -44,7 +44,7 @@ p, li { font-size:var(--size); line-height:1.55; }
 #textPanel { overflow:auto; }
 .field-name { font-size:13px; letter-spacing:.08em; color:var(--muted); font-weight:700; margin-bottom:6px; }
 body.part-structure #modelStage { min-height:480px; }
-body.part-process #modelPanel { overflow:hidden; }
+body.part-process #modelPanel { overflow-y:auto; overflow-x:hidden; }
 body.part-process #modelStage { min-height:0; flex:1 1 auto; }
 body.part-process .model-label { display:none; }
 body.part-structure .model-label { font-size:22px; }
@@ -72,6 +72,16 @@ table.notes tbody th { white-space:nowrap; }
 table.notes .zh { font-size:13px; }
 table.notes tr.on th, table.notes tr.on td { background:#d6efff; color:#176eaa; }
 footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--muted); flex:none; }
+@media (max-width:900px) {
+  body { display:block; height:auto; overflow:auto; }
+  h1 span { display:block; margin-left:0; }
+  #workspace { display:flex; flex-direction:column; height:auto; margin:0 12px 12px; }
+  header, #topics { padding-left:12px; padding-right:12px; }
+  .toolbar { margin-left:12px; margin-right:12px; }
+  .panel { min-height:420px; }
+  #modelStage { flex:none; height:380px; }
+}
+
 @media (max-width:1180px) {
   :root { --size:14px; }
   header { padding:8px 14px 6px; gap:6px; }
@@ -91,12 +101,7 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
   #modelPanel, #textPanel, #tablePanel { overflow-y:auto; }
   footer { padding:4px 10px 6px; font-size:10px; }
 }
-@media (max-width:900px) {
-  body { display:block; height:auto; overflow:auto; }
-  h1 span { display:block; margin-left:0; }
-  #workspace { display:flex; flex-direction:column; height:auto; margin:0 12px 12px; }
-  header, #topics { padding-left:12px; padding-right:12px; }
-  .toolbar { margin-left:12px; margin-right:12px; }
-  .panel { min-height:420px; }
-  #modelStage { flex:none; height:380px; }
-}
+
+/* Dynamic no-scroll auto-fit for narrow/platform frames */
+#modelPanel, #textPanel, #tablePanel { overflow:hidden !important; }
+#modelStage, #model2dStage { flex:1 1 0 !important; min-height:140px !important; }
