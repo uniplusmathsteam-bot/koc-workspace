@@ -2508,79 +2508,154 @@
     footNote(ctx, w, h, 'Cutaway of the uterus. Click a part · 子宮剖面。點選部位');
   }
   function drawBirth(ctx, w, h, step, local, time) {
-    const item = BIRTH[step];
+    const item = BIRTH[step] || BIRTH[0];
     banner(ctx, w, item.en, item.zh);
-    const g = stageGeom(w, h, { top: 52, bottom: 16 });
-    const c = g.p(480, 250);
-    const rx = g.s(200), ry = g.s(175);
+    const pad = 14, topY = 48, mainH = h - topY - pad;
+    const cx = w * 0.46;
+    const sc = Math.min(w / 560, mainH / 340);
+    const utTop = topY + 28 * sc;
+    const utCy = utTop + 98 * sc;
+    const shrink = step === 3 ? 1 - local * 0.16 : 1;
+    const rx = 104 * sc * shrink;
+    const ry = 92 * sc * shrink;
+
+    // Cervix dilation width (narrow -> dilating -> wide -> closing slightly)
+    const cervW = (step === 0 ? 14 : step === 1 ? 14 + local * 30 : step === 2 ? 44 : 34 - local * 10) * sc;
+    const cervTopY = utCy + ry - 8 * sc;
+    const cervBotY = cervTopY + 34 * sc;
+    const vagBotY = cervBotY + 86 * sc;
+    const vagW = Math.max(cervW + 10 * sc, 42 * sc);
+
+    // 1. Seamless Uterus + Cervix + Vagina (Birth canal) outer muscular wall
+    ctx.save();
     ctx.beginPath();
-    ctx.ellipse(c[0], c[1], rx, ry, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#f6d5dc';
-    ctx.fill();
-    ctx.strokeStyle = OVARY_LINE;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    const open = step === 0 ? 18 : step === 1 ? 36 : 52;
-    const neck = mapPts(g, [[480 - open, 400], [480 + open, 400], [480 + open + 10, 470], [480 - open - 10, 470]]);
-    ctx.beginPath();
-    neck.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.moveTo(cx - rx, utCy);
+    ctx.bezierCurveTo(cx - rx, utCy - ry * 1.15, cx + rx, utCy - ry * 1.15, cx + rx, utCy);
+    ctx.bezierCurveTo(cx + rx, utCy + ry * 0.72, cx + cervW + 18 * sc, cervTopY - 6 * sc, cx + cervW + 14 * sc, cervTopY);
+    ctx.lineTo(cx + cervW + 14 * sc, cervBotY);
+    ctx.quadraticCurveTo(cx + vagW + 14 * sc, (cervBotY + vagBotY) * 0.5, cx + vagW + 10 * sc, vagBotY);
+    ctx.lineTo(cx - vagW - 10 * sc, vagBotY);
+    ctx.quadraticCurveTo(cx - vagW - 14 * sc, (cervBotY + vagBotY) * 0.5, cx - cervW - 14 * sc, cervBotY);
+    ctx.lineTo(cx - cervW - 14 * sc, cervTopY);
+    ctx.bezierCurveTo(cx - cervW - 18 * sc, cervTopY - 6 * sc, cx - rx, utCy + ry * 0.72, cx - rx, utCy);
     ctx.closePath();
-    ctx.fillStyle = step === 1 ? SEL : '#e7a8b8';
+    ctx.fillStyle = '#e89ba8';
     ctx.fill();
-    ctx.strokeStyle = step === 1 ? BLUE : OVARY_LINE;
+    ctx.strokeStyle = '#a84858';
+    ctx.lineWidth = 2.2;
     ctx.stroke();
-    const canal = mapPts(g, [[430, 468], [560, 468], [590, 610], [400, 610]]);
+
+    // Inner cavity (uterus + dilated cervix + vagina)
+    const irx = rx - 15 * sc, iry = ry - 15 * sc;
     ctx.beginPath();
-    canal.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.moveTo(cx - irx, utCy);
+    ctx.bezierCurveTo(cx - irx, utCy - iry * 1.12, cx + irx, utCy - iry * 1.12, cx + irx, utCy);
+    ctx.bezierCurveTo(cx + irx, utCy + iry * 0.72, cx + cervW + 3 * sc, cervTopY - 4 * sc, cx + cervW, cervTopY);
+    ctx.lineTo(cx + cervW, cervBotY);
+    ctx.quadraticCurveTo(cx + vagW, (cervBotY + vagBotY) * 0.5, cx + vagW - 4 * sc, vagBotY);
+    ctx.lineTo(cx - vagW + 4 * sc, vagBotY);
+    ctx.quadraticCurveTo(cx - vagW, (cervBotY + vagBotY) * 0.5, cx - cervW, cervBotY);
+    ctx.lineTo(cx - cervW, cervTopY);
+    ctx.bezierCurveTo(cx - cervW - 3 * sc, cervTopY - 4 * sc, cx - irx, utCy + iry * 0.72, cx - irx, utCy);
     ctx.closePath();
-    ctx.fillStyle = '#f3d5dc';
+    ctx.fillStyle = '#fff5f7';
     ctx.fill();
-    ctx.stroke();
-    const drop = step >= 2 ? local * g.s(90) : 0;
-    const fy = c[1] + (step >= 2 ? g.s(40) : 0) + drop;
-    ctx.beginPath();
-    ctx.ellipse(c[0], fy, rx * 0.55, ry * 0.5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(214,232,245,0.55)';
-    ctx.fill();
-    fetusShape(ctx, c[0], fy, 1.15);
-    const diskY = c[1] - ry + g.s(50) + (step === 3 ? local * 24 : 0);
-    ctx.beginPath();
-    ctx.ellipse(c[0], diskY, g.s(80), g.s(24), 0, 0, Math.PI * 2);
-    ctx.fillStyle = step === 3 ? SEL : '#d46a7a';
-    ctx.fill();
-    ctx.strokeStyle = step === 3 ? BLUE : '#a33b4d';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(c[0], diskY + g.s(18));
-    ctx.lineTo(c[0], fy - 30);
-    ctx.strokeStyle = '#b85c6a';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    if (step === 1) {
-      const pulse = 1 + Math.sin(time * 5) * 0.15;
-      ctx.strokeStyle = BLUE;
-      ctx.fillStyle = BLUE;
-      ctx.lineWidth = 3;
-      [[c[0] - rx + 10, c[1], 1], [c[0] + rx - 10, c[1], -1]].forEach(a => {
-        ctx.beginPath();
-        ctx.moveTo(a[0], a[1] - 16 * pulse);
-        ctx.lineTo(a[0] + a[2] * 28, a[1]);
-        ctx.lineTo(a[0], a[1] + 16 * pulse);
-        ctx.stroke();
-      });
-      text(ctx, 'contracts 收縮', c[0], c[1] - ry - 8, { align: 'center', size: 13, weight: '700', color: BLUE });
+
+    // 2. Amnion & Amniotic fluid (intact in step 0; rupturing & draining in step 1)
+    if (step === 0 || step === 1) {
+      const fluidAlpha = step === 0 ? 0.55 : clamp(0.55 * (1 - local * 0.75), 0.12, 0.55);
+      ctx.beginPath();
+      ctx.ellipse(cx, utCy + 4 * sc, irx * 0.84, iry * 0.82, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(186, 224, 248, ' + fluidAlpha + ')';
+      ctx.fill();
+      ctx.strokeStyle = step === 1 ? '#3b82f6' : '#60a5fa';
+      ctx.lineWidth = 1.8;
+      if (step === 1) ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
-    if (step === 1 || step === 2) {
-      ctx.fillStyle = '#9ec9e8';
-      for (let i = 0; i < 4; i++) {
+
+    // Animated amniotic fluid droplets flowing out during Stage 2 (Contractions / water breaks)
+    if (step === 1) {
+      for (let i = 0; i < 7; i++) {
+        const dy = cervTopY + ((time * 95 + i * 24) % (vagBotY - cervTopY));
+        const dx = cx + ((i % 3) - 1) * (cervW * 0.45);
         ctx.beginPath();
-        ctx.arc(c[0] - 20 + i * 14, g.p(480, 520)[1] + i * 8, 4, 0, Math.PI * 2);
+        ctx.ellipse(dx, dy, 3.2 * sc, 5.2 * sc, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
         ctx.fill();
       }
     }
-    text(ctx, step === 0 ? 'cervix still narrow 子宮頸仍然窄' : 'cervix 子宮頸', g.p(760, 440)[0], g.p(760, 440)[1], { size: 13, weight: '700', color: step < 2 ? BLUE : MUTED });
-    if (step >= 2) text(ctx, 'vagina 陰道', g.p(640, 560)[0], g.p(640, 560)[1], { size: 13, weight: '700', color: BLUE });
-    if (step === 3) text(ctx, 'placenta detaches 胎盤脫離', c[0], diskY - 28, { align: 'center', size: 13, weight: '700', color: BLUE });
+
+    // 3. Placenta (attached at upper wall in steps 0–2; detaches & expelled in step 3!)
+    const placY = step < 3 ? utCy - iry + 18 * sc : (utCy - iry + 18 * sc) + local * (cervBotY - (utCy - iry) + 28 * sc);
+    const placRx = (step === 3 ? 42 - local * 10 : 48) * sc;
+    const placRy = 14 * sc;
+    ctx.beginPath();
+    ctx.ellipse(cx, placY, placRx, placRy, 0, 0, Math.PI * 2);
+    ctx.fillStyle = step === 3 ? '#c0445a' : '#d46a7a';
+    ctx.fill();
+    ctx.strokeStyle = step === 3 ? BLUE : '#9c3648';
+    ctx.lineWidth = step === 3 ? 2.4 : 1.8;
+    ctx.stroke();
+
+    // 4. Baby (head-down in steps 0–1; descending through birth canal in step 2; delivered below in step 3!)
+    if (step < 3) {
+      const babyY = step === 0
+        ? utCy + 10 * sc
+        : step === 1
+          ? utCy + (10 + local * 16) * sc
+          : utCy + 26 * sc + local * (vagBotY - utCy - 30 * sc);
+      // Coiled umbilical cord connecting placenta to baby
+      ctx.beginPath();
+      ctx.moveTo(cx, placY + placRy - 2 * sc);
+      ctx.bezierCurveTo(cx + 26 * sc, (placY + babyY) * 0.5 - 10 * sc, cx - 22 * sc, (placY + babyY) * 0.5 + 10 * sc, cx + 4 * sc, babyY - 12 * sc);
+      ctx.strokeStyle = '#c4687a';
+      ctx.lineWidth = 4 * sc;
+      ctx.stroke();
+      fetusShape(ctx, cx, babyY, 0.92 * sc);
+    } else {
+      // Stage 4: Trailing umbilical cord expelled with afterbirth
+      ctx.beginPath();
+      ctx.moveTo(cx, placY + placRy - 2 * sc);
+      ctx.quadraticCurveTo(cx + 14 * sc, placY + 42 * sc, cx - 4 * sc, Math.min(vagBotY + 8 * sc, placY + 76 * sc));
+      ctx.strokeStyle = '#c4687a';
+      ctx.lineWidth = 4 * sc;
+      ctx.stroke();
+    }
+
+    // 5. Pulsing contraction arrows in Stage 2 & Stage 3
+    if (step === 1 || step === 2) {
+      const pulse = Math.sin(time * 5.5) * 6 * sc;
+      ctx.strokeStyle = BLUE;
+      ctx.fillStyle = BLUE;
+      ctx.lineWidth = 2.6;
+      [-1, 1].forEach(side => {
+        const ax = cx + side * (rx + 26 * sc - pulse);
+        const tipX = cx + side * (rx + 6 * sc - pulse);
+        ctx.beginPath();
+        ctx.moveTo(ax, utCy - 12 * sc);
+        ctx.lineTo(tipX, utCy);
+        ctx.lineTo(ax, utCy + 12 * sc);
+        ctx.stroke();
+      });
+    }
+    ctx.restore();
+
+    // 6. Clean non-overlapping margin labels (right side with fixed line spacing)
+    const lx = cx + rx + 24 * sc;
+    const drawTag = (en, zh, y, col) => {
+      text(ctx, en, lx, y, { align: 'left', size: 10.5, weight: '700', color: col });
+      text(ctx, zh, lx, y + 14, { align: 'left', size: 10, weight: '600', color: col });
+    };
+    drawTag(step === 3 ? 'Placenta detaches' : 'Placenta', step === 3 ? '胎盤脫離 (胞衣)' : '胎盤', utCy - iry + 8 * sc, step === 3 ? BLUE : '#9c3648');
+    if (step === 1 || step === 2) {
+      drawTag('Uterus contracts', '子宮肌肉收縮', utCy - 6 * sc, BLUE);
+    } else if (step === 0) {
+      drawTag('Amnion & fluid', '羊膜與羊水', utCy - 6 * sc, '#2563eb');
+    }
+    drawTag(step === 0 ? 'Cervix narrow' : step === 1 ? 'Cervix dilates' : 'Cervix wide', step === 0 ? '子宮頸仍窄' : step === 1 ? '子宮頸擴張' : '子宮頸張開', cervTopY + 8 * sc, step <= 1 ? BLUE : MUTED);
+    drawTag('Vagina (birth canal)', '陰道（產道）', (cervBotY + vagBotY) * 0.5, step >= 2 ? BLUE : MUTED);
   }
   function drawJourney(ctx, w, h, phase, step, time, t) {
     const steps = currentTag().steps || [];
