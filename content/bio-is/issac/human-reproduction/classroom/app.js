@@ -2615,19 +2615,19 @@
       ctx.stroke();
       fetusShape(ctx, cx, babyY, 0.92 * sc);
     } else {
-      // Stage 4: Baby delivered just outside vagina, cord still attached to descending placenta, then clamped & cut!
-      const babyOutY = vagBotY + 20 * sc;
+      // Stage 4: Baby delivered just outside vagina, cord attached to descending placenta, clamped & cut visibly!
+      const babyOutY = vagBotY + 12 * sc;
       const cordStartY = placY + placRy - 2 * sc;
-      const cutY = vagBotY - 8 * sc;
-      const isCut = local >= 0.45;
-      const cutGap = isCut ? clamp((local - 0.45) / 0.25, 0, 1) * 10 * sc : 0;
+      const cutY = (cervBotY + vagBotY) * 0.58;
+      const isCut = local >= 0.35;
+      const cutGap = isCut ? clamp((local - 0.35) / 0.25, 0, 1) * 14 * sc : 0;
 
       // Upper cord (attached to descending placenta)
       ctx.beginPath();
       ctx.moveTo(cx, cordStartY);
-      ctx.quadraticCurveTo(cx + 12 * sc, (cordStartY + cutY) * 0.5, cx + 2 * sc, cutY - cutGap);
+      ctx.quadraticCurveTo(cx + 10 * sc, (cordStartY + cutY) * 0.5, cx + 2 * sc, cutY - cutGap);
       ctx.strokeStyle = '#c4687a';
-      ctx.lineWidth = 4 * sc;
+      ctx.lineWidth = 4.5 * sc;
       ctx.stroke();
 
       // Lower cord (attached to delivered baby's belly)
@@ -2635,33 +2635,32 @@
       ctx.moveTo(cx + 2 * sc, cutY + cutGap);
       ctx.quadraticCurveTo(cx - 4 * sc, (cutY + babyOutY) * 0.5, cx + 6 * sc, babyOutY - 8 * sc);
       ctx.strokeStyle = '#c4687a';
-      ctx.lineWidth = 4 * sc;
+      ctx.lineWidth = 4.5 * sc;
       ctx.stroke();
 
-      // Two clamps + animated scissors cutting the cord when local >= 0.35
-      if (local >= 0.30) {
-        const snip = isCut ? 0.15 : 0.48 - ((local - 0.30) / 0.15) * 0.33;
-        // Blue clamps above and below cut point
-        ctx.strokeStyle = '#1d4ed8';
-        ctx.lineWidth = 3 * sc;
-        ctx.beginPath();
-        ctx.moveTo(cx - 8 * sc, cutY - cutGap - 4 * sc); ctx.lineTo(cx + 12 * sc, cutY - cutGap - 4 * sc);
-        ctx.moveTo(cx - 8 * sc, cutY + cutGap + 4 * sc); ctx.lineTo(cx + 12 * sc, cutY + cutGap + 4 * sc);
-        ctx.stroke();
-        // Scissors icon to the left of the cut point
-        const sx = cx - 22 * sc, sy = cutY;
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(sx - 12 * sc, sy - 8 * sc); ctx.lineTo(sx + 18 * sc, sy + Math.sin(snip) * 14 * sc);
-        ctx.moveTo(sx - 12 * sc, sy + 8 * sc); ctx.lineTo(sx + 18 * sc, sy - Math.sin(snip) * 14 * sc);
-        ctx.stroke();
-        ctx.beginPath(); ctx.arc(sx - 15 * sc, sy - 9 * sc, 4 * sc, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(sx - 15 * sc, sy + 9 * sc, 4 * sc, 0, Math.PI * 2); ctx.stroke();
-      }
+      // Two blue clamps + animated scissors cutting the cord (always visible in Stage 4!)
+      const snip = isCut ? 0.08 : 0.45 - (local / 0.35) * 0.37;
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 3.5 * sc;
+      ctx.beginPath();
+      ctx.moveTo(cx - 10 * sc, cutY - cutGap - 5 * sc); ctx.lineTo(cx + 14 * sc, cutY - cutGap - 5 * sc);
+      ctx.moveTo(cx - 10 * sc, cutY + cutGap + 5 * sc); ctx.lineTo(cx + 14 * sc, cutY + cutGap + 5 * sc);
+      ctx.stroke();
+
+      // Bold scissors icon cutting across the cord
+      const sx = cx - 26 * sc, sy = cutY;
+      ctx.strokeStyle = '#b91c1c';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(sx - 14 * sc, sy - 10 * sc); ctx.lineTo(cx + 12 * sc, sy + Math.sin(snip) * 18 * sc);
+      ctx.moveTo(sx - 14 * sc, sy + 10 * sc); ctx.lineTo(cx + 12 * sc, sy - Math.sin(snip) * 18 * sc);
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(sx - 18 * sc, sy - 11 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx - 18 * sc, sy + 11 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
       // Delivered baby visible below vagina
-      fetusShape(ctx, cx, babyOutY, 0.78 * sc);
+      fetusShape(ctx, cx, babyOutY, 0.72 * sc);
     }
 
     // 5. Pulsing contraction arrows in Stage 2 & Stage 3
@@ -2696,8 +2695,8 @@
     }
     drawTag(step === 0 ? 'Cervix narrow' : step === 1 ? 'Cervix dilates' : 'Cervix wide', step === 0 ? '子宮頸仍窄' : step === 1 ? '子宮頸擴張' : '子宮頸張開', cervTopY + 8 * sc, step <= 1 ? BLUE : MUTED);
     drawTag('Vagina (birth canal)', '陰道（產道）', (cervBotY + vagBotY) * 0.5, step >= 2 ? BLUE : MUTED);
-    if (step === 3 && local >= 0.30) {
-      drawTag('Cord clamped & cut', '夾緊並剪斷臍帶', vagBotY - 10 * sc, '#b91c1c');
+    if (step === 3) {
+      drawTag('Cord clamped & cut', '夾緊並剪斷臍帶', (cervBotY + vagBotY) * 0.58 + 20, '#b91c1c');
     }
   }
   function drawJourney(ctx, w, h, phase, step, time, t) {
