@@ -581,8 +581,8 @@
   ];
   const BIRTH = [
     { id: 'ready', t: 0, en: '1 · Head down', zh: '頭向下', fn: 'Before labour, the full-term foetus turns head down in the uterus. The cervix is still narrow.', fnZh: '分娩前，足月胎兒在子宮內轉為頭向下。子宮頸仍然窄。' },
-    { id: 'contract', t: 0.24, en: '2 · Contractions & dilation', zh: '收縮與擴張', fn: 'Strong, regular contractions of the uterine wall thin and dilate the cervix. The amnion breaks and amniotic fluid flows out.', fnZh: '子宮肌肉壁強烈而有規律地收縮，使子宮頸變薄及擴張。羊膜破裂，羊水流出。', rows: [P('Amniotic fluid passes out (water breaks)', '羊水流出（穿羊水）'), P('Cervix dilates wide enough for the baby\'s head', '子宮頸擴張至足夠讓嬰兒頭部通過')] },
-    { id: 'deliver', t: 0.58, en: '3 · Through the vagina', zh: '經陰道分娩', fn: 'Strong contractions push the baby head-first out through the dilated cervix and the vagina.', fnZh: '強烈收縮把嬰兒頭部先經擴張的子宮頸和陰道推出。', rows: [P('The vagina is the birth canal', '陰道是產道')] },
+    { id: 'contract', t: 0.14, en: '2 · Contractions & dilation', zh: '收縮與擴張', fn: 'Strong, regular contractions of the uterine wall thin and dilate the cervix. The amnion breaks and amniotic fluid flows out.', fnZh: '子宮肌肉壁強烈而有規律地收縮，使子宮頸變薄及擴張。羊膜破裂，羊水流出。', rows: [P('Amniotic fluid passes out (water breaks)', '羊水流出（穿羊水）'), P('Cervix dilates wide enough for the baby\'s head', '子宮頸擴張至足夠讓嬰兒頭部通過')] },
+    { id: 'deliver', t: 0.57, en: '3 · Through the vagina', zh: '經陰道分娩', fn: 'Strong contractions push the baby head-first out through the dilated cervix and the vagina.', fnZh: '強烈收縮把嬰兒頭部先經擴張的子宮頸和陰道推出。', rows: [P('The vagina is the birth canal', '陰道是產道')] },
     { id: 'after', t: 0.86, en: '4 · Cutting cord & afterbirth', zh: '剪斷臍帶與胞衣', fn: 'The umbilical cord is clamped and cut. Further contractions push out the placenta and the rest of the cord (the afterbirth).', fnZh: '臍帶被夾緊並剪斷。其後的收縮把胎盤和餘下的臍帶推出（即胞衣）。' }
   ];
 
