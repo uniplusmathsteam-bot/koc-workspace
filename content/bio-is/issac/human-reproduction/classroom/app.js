@@ -4023,6 +4023,8 @@
     }
     vid.muted = true;
     vid.playbackRate = 4.0;
+    vid.style.objectFit = tg.id === 'fert' ? 'cover' : 'contain';
+    vid.style.transform = tg.id === 'fert' ? 'scale(1.22) translateY(-1.5%)' : '';
     vid.hidden = false;
     canvas.hidden = true;
     if ($('organs3d')) $('organs3d').hidden = true;
