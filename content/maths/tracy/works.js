@@ -209,6 +209,32 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM20 (A), (B), (C), (D) and (E).'
   },
   {
+    id: 's2-jm22-trigonometric-ratios-ebook',
+    title: 'JM22 · Trigonometric Ratios (A/B/C)',
+    type: 'interactive',
+    chapter: 'S2 JM22',
+    submitted: '2027-01-01',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm22.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm22.html',
+    notes: 'Solution ebook for JM22 (A), (B) and (C).'
+  },
+  {
+    id: 's2-jm23-areas-volumes-ii-ebook',
+    title: 'JM23 · Areas and Volumes II (A/B/C)',
+    type: 'interactive',
+    chapter: 'S2 JM23',
+    submitted: '2027-01-01',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S2'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm23.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm23.html',
+    notes: 'Solution ebook for JM23 (A), (B) and (C).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',
