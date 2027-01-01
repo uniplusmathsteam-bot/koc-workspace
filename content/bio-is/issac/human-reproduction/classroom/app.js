@@ -3653,10 +3653,10 @@
     const d = clamp(day || 1, 1, 28);
     const stageObj = stageFromDay(d) || STAGES[0];
     banner(ctx, w, 'Day ' + Math.round(d) + ' · ' + stageObj.en, '第 ' + Math.round(d) + ' 日 · ' + stageObj.zh);
-    const pad = 16, topY = 48, botH = 44, mainH = h - topY - botH - pad;
-    const utX = w * 0.50, utY = topY + mainH * 0.52;
+    const pad = 16, topY = 48, botH = 48, mainH = h - topY - botH - pad;
+    const utX = w * 0.50, utY = topY + mainH * 0.48;
     const sc = Math.min(w / 620, mainH / 320);
-    const ovDX = 168 * sc, ovY = utY - 6 * sc;
+    const ovDX = 168 * sc, ovY = utY - 2 * sc;
     const ovRX = 40 * sc, ovRY = 29 * sc;
     const lOvX = utX - ovDX, rOvX = utX + ovDX;
 
@@ -3675,8 +3675,8 @@
 
       // Arched oviduct tube
       ctx.beginPath();
-      ctx.moveTo(utX + side * 64 * sc, utY - 64 * sc);
-      ctx.bezierCurveTo(utX + side * 118 * sc, utY - 122 * sc, ox - side * 14 * sc, ovY - 108 * sc, ox - side * 4 * sc, ovY - ovRY - 14 * sc);
+      ctx.moveTo(utX + side * 64 * sc, utY - 60 * sc);
+      ctx.bezierCurveTo(utX + side * 114 * sc, utY - 102 * sc, ox - side * 14 * sc, ovY - 94 * sc, ox - side * 4 * sc, ovY - ovRY - 14 * sc);
       ctx.strokeStyle = '#a84858';
       ctx.lineWidth = 20 * sc;
       ctx.lineCap = 'round';
@@ -3706,7 +3706,7 @@
       ctx.stroke();
     });
     ctx.restore();
-    text(ctx, 'Oviduct 輸卵管', utX + 108 * sc, utY - 124 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
+    text(ctx, 'Oviduct 輸卵管', utX + 114 * sc, utY - 114 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
 
     // 1. CENTER: Anatomical Uterus showing CLEAR uterine lining thickness increase & menstrual shedding
     // liningFrac: 0.08 (thin at Day 5) -> 1.0 (thick & spongy at Days 22–25) -> shedding Days 1–5
@@ -3722,13 +3722,13 @@
     ctx.translate(utX, utY);
     // Outer muscular uterine wall (myometrium)
     ctx.beginPath();
-    ctx.moveTo(-78 * sc, -72 * sc);
-    ctx.quadraticCurveTo(0, -108 * sc, 78 * sc, -72 * sc);
-    ctx.quadraticCurveTo(86 * sc, 8 * sc, 28 * sc, 68 * sc);
-    ctx.lineTo(24 * sc, 118 * sc);
-    ctx.lineTo(-24 * sc, 118 * sc);
-    ctx.lineTo(-28 * sc, 68 * sc);
-    ctx.quadraticCurveTo(-86 * sc, 8 * sc, -78 * sc, -72 * sc);
+    ctx.moveTo(-78 * sc, -66 * sc);
+    ctx.quadraticCurveTo(0, -96 * sc, 78 * sc, -66 * sc);
+    ctx.quadraticCurveTo(86 * sc, 6 * sc, 28 * sc, 62 * sc);
+    ctx.lineTo(24 * sc, 102 * sc);
+    ctx.lineTo(-24 * sc, 102 * sc);
+    ctx.lineTo(-28 * sc, 62 * sc);
+    ctx.quadraticCurveTo(-86 * sc, 6 * sc, -78 * sc, -66 * sc);
     ctx.closePath();
     ctx.fillStyle = '#e89ba8';
     ctx.fill();
@@ -3770,10 +3770,10 @@
     ctx.beginPath();
     ctx.moveTo(-cavW, cavTop);
     ctx.quadraticCurveTo(0, cavTop - 18 * sc * (1 - liningFrac * 0.4), cavW, cavTop);
-    ctx.quadraticCurveTo(cavW * 0.9, 8 * sc, 9 * sc, 58 * sc);
-    ctx.lineTo(9 * sc, 117 * sc);
-    ctx.lineTo(-9 * sc, 117 * sc);
-    ctx.lineTo(-9 * sc, 58 * sc);
+    ctx.quadraticCurveTo(cavW * 0.9, 8 * sc, 9 * sc, 56 * sc);
+    ctx.lineTo(9 * sc, 101 * sc);
+    ctx.lineTo(-9 * sc, 101 * sc);
+    ctx.lineTo(-9 * sc, 56 * sc);
     ctx.quadraticCurveTo(-cavW * 0.9, 8 * sc, -cavW, cavTop);
     ctx.closePath();
     ctx.fillStyle = '#fff5f7';
@@ -3782,7 +3782,7 @@
     // Animated menstrual blood droplets shedding out during Days 1–5
     if (d <= 5.5) {
       for (let i = 0; i < 6; i++) {
-        const dropY = (14 + ((time * 65 + i * 20) % 100)) * sc;
+        const dropY = (14 + ((time * 65 + i * 18) % 84)) * sc;
         const dropX = ((i % 3) - 1) * 5.5 * sc;
         ctx.beginPath();
         ctx.arc(dropX, dropY, 4 * sc, 0, Math.PI * 2);
@@ -3793,7 +3793,7 @@
     ctx.restore();
 
     const liningStatus = d <= 5 ? 'Shedding 脫落' : d <= 13 ? 'Thickening 增厚中' : d <= 24 ? 'Thick & vascular 厚且富含血管' : 'Preparing to shed 準備脫落';
-    text(ctx, 'Uterine lining 子宮內膜: ' + liningStatus, utX, utY + 132 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
+    text(ctx, 'Uterine lining 子宮內膜: ' + liningStatus, utX, utY + 116 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
 
     // 2. LEFT OVARY (same size as right ovary!)
     ctx.save();
