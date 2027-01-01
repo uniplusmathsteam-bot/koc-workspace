@@ -72,6 +72,23 @@ table.notes tbody th { white-space:nowrap; }
 table.notes .zh { font-size:13px; }
 table.notes tr.on th, table.notes tr.on td { background:#d6efff; color:#176eaa; }
 footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--muted); flex:none; }
+@media (max-width:1180px) {
+  :root { --size:14px; }
+  header { padding:8px 14px 6px; gap:6px; }
+  h1 { font-size:19px; }
+  h1 span { font-size:14px; }
+  #topics { padding:0 14px 6px; }
+  .toolbar { margin:0 14px 6px; padding:5px 10px; }
+  #workspace { gap:8px; margin:0 14px; }
+  .panel { padding:8px 10px; }
+  h2 { font-size:16px; margin:4px 0 6px; }
+  .lesson, #lessonText .zh, p, li { font-size:13.5px; line-height:1.38; }
+  #lessonText li { margin:0 0 5px; }
+  table.notes { font-size:11.5px; }
+  table.notes th, table.notes td { padding:4px 5px; }
+  table.notes .zh { font-size:11px; }
+  footer { padding:4px 10px 6px; font-size:10px; }
+}
 @media (max-width:900px) {
   body { display:block; height:auto; overflow:auto; }
   h1 span { display:block; margin-left:0; }

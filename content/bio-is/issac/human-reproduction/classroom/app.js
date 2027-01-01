@@ -3589,9 +3589,18 @@
       ctx.stroke();
 
       const cx = c.x + colW / 2;
-      text(ctx, c.title, cx, topY + 22, { align: 'center', size: Math.min(15, colW * 0.06), weight: '700', color: on ? c.accent : INK });
-      text(ctx, c.sub, cx, topY + 40, { align: 'center', size: Math.min(11, colW * 0.042), weight: '600', color: MUTED });
-      text(ctx, c.subZh, cx, topY + 55, { align: 'center', size: Math.min(11, colW * 0.042), weight: '600', color: MUTED });
+      function fitCol(str, yPos, maxSz, color) {
+        let sz = maxSz;
+        ctx.font = '700 ' + sz + 'px ' + FONT;
+        while (ctx.measureText(str).width > colW - 12 && sz > 7.5) {
+          sz -= 0.5;
+          ctx.font = '700 ' + sz + 'px ' + FONT;
+        }
+        text(ctx, str, cx, yPos, { align: 'center', size: sz, weight: '700', color: color });
+      }
+      fitCol(c.title, topY + 20, Math.min(14, colW * 0.065), on ? c.accent : INK);
+      fitCol(c.sub, topY + 37, Math.min(10.5, colW * 0.044), MUTED);
+      fitCol(c.subZh, topY + 51, Math.min(10.5, colW * 0.044), MUTED);
 
       const y1 = topY + colH * 0.30, y2 = topY + colH * 0.58, y3 = topY + colH * 0.84;
       if (c.id === 'identical') {
@@ -3606,12 +3615,12 @@
         // Arrow down -> Shared placenta + 2 identical babies (same sex, same DNA)
         drawArrow(ctx, cx, y2 + 20, cx, y3 - 26, c.accent, 6);
         ctx.beginPath(); ctx.ellipse(cx, y3 - 12, 34, 9, 0, 0, Math.PI * 2); ctx.fillStyle = '#e11d48'; ctx.fill();
-        text(ctx, '1 shared placenta 共用1個胎盤', cx, y3 - 25, { align: 'center', size: 10, weight: '700', color: '#be123c' });
+        fitCol('1 shared placenta 共用1個胎盤', y3 - 25, 10, '#be123c');
         [-22, 22].forEach(dx => {
           ctx.beginPath(); ctx.arc(cx + dx, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
           text(ctx, '♂', cx + dx, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
         });
-        text(ctx, 'Same DNA · Same sex 相同DNA·同性別', cx, y3 + 34, { align: 'center', size: 10.5, weight: '700', color: c.accent });
+        fitCol('Same DNA · Same sex 相同DNA·同性別', y3 + 34, 10, c.accent);
       } else {
         // Stage 1: 2 ova + 2 sperm
         [-26, 26].forEach((dx, idx) => {
@@ -3629,12 +3638,12 @@
         [-24, 24].forEach(dx => {
           ctx.beginPath(); ctx.ellipse(cx + dx, y3 - 12, 18, 7, 0, 0, Math.PI * 2); ctx.fillStyle = '#e11d48'; ctx.fill();
         });
-        text(ctx, '2 separate placentas 各有獨立胎盤', cx, y3 - 25, { align: 'center', size: 10, weight: '700', color: '#be123c' });
+        fitCol('2 separate placentas 各有獨立胎盤', y3 - 25, 10, '#be123c');
         ctx.beginPath(); ctx.arc(cx - 24, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#3b82f6'; ctx.fill();
         text(ctx, '♂', cx - 24, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
         ctx.beginPath(); ctx.arc(cx + 24, y3 + 12, 11, 0, Math.PI * 2); ctx.fillStyle = '#ec4899'; ctx.fill();
         text(ctx, '♀', cx + 24, y3 + 16, { align: 'center', size: 12, weight: '700', color: '#fff' });
-        text(ctx, 'Different DNA · Same/diff sex 不同DNA·可不同性別', cx, y3 + 34, { align: 'center', size: 10, weight: '700', color: c.accent });
+        fitCol('Different DNA · Same/diff sex 不同DNA·可不同性別', y3 + 34, 9.5, c.accent);
       }
       hot({ id: c.id, x: c.x, y: topY, w: colW, h: colH });
     });
