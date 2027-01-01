@@ -2615,52 +2615,85 @@
       ctx.stroke();
       fetusShape(ctx, cx, babyY, 0.92 * sc);
     } else {
-      // Stage 4: Baby delivered just outside vagina, cord attached to descending placenta, clamped & cut visibly!
-      const babyOutY = vagBotY + 12 * sc;
+      // Stage 4: Foetus clearly dragged out to bottom-right, big scissors visibly chopping the cord, leaving only the short tummy stump!
+      const dragProg = clamp(local / 0.40, 0, 1);
+      const babyX = cx + (18 + dragProg * 76) * sc;
+      const babyY = vagBotY - 6 * sc + dragProg * 14 * sc;
+      const navelX = babyX - 10 * sc, navelY = babyY - 2 * sc;
       const cordStartY = placY + placRy - 2 * sc;
-      const cutY = (cervBotY + vagBotY) * 0.58;
-      const isCut = local >= 0.35;
-      const cutGap = isCut ? clamp((local - 0.35) / 0.25, 0, 1) * 14 * sc : 0;
+      const cutX = cx + 32 * sc, cutY = vagBotY - 12 * sc;
+      const isCut = local >= 0.45;
+      const chopAnim = isCut ? 0.04 : 0.50 - clamp((local - 0.18) / 0.27, 0, 1) * 0.46;
 
-      // Upper cord (attached to descending placenta)
+      if (!isCut) {
+        // Continuous umbilical cord from descending placenta -> out of vagina -> to baby's tummy (navel)
+        ctx.beginPath();
+        ctx.moveTo(cx, cordStartY);
+        ctx.bezierCurveTo(cx, vagBotY - 14 * sc, cutX - 10 * sc, cutY, navelX, navelY);
+        ctx.strokeStyle = '#c4687a';
+        ctx.lineWidth = 4.5 * sc;
+        ctx.stroke();
+      } else {
+        // AFTER CHOP: upper cord retracts with placenta/afterbirth; ONLY a short clamped stump remains on baby's tummy!
+        const sep = clamp((local - 0.45) / 0.25, 0, 1) * 14 * sc;
+        ctx.beginPath();
+        ctx.moveTo(cx, cordStartY);
+        ctx.quadraticCurveTo(cx + 4 * sc, (cordStartY + cutY) * 0.5, cutX - sep, cutY - sep * 0.3);
+        ctx.strokeStyle = '#c4687a';
+        ctx.lineWidth = 4.5 * sc;
+        ctx.stroke();
+
+        // Short tummy stump attached to baby's navel
+        ctx.beginPath();
+        ctx.moveTo(navelX - 16 * sc, navelY - 4 * sc);
+        ctx.lineTo(navelX, navelY);
+        ctx.strokeStyle = '#c4687a';
+        ctx.lineWidth = 4.5 * sc;
+        ctx.stroke();
+        // Blue clamp on baby's tummy stump
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 3.5 * sc;
+        ctx.beginPath();
+        ctx.moveTo(navelX - 16 * sc, navelY - 11 * sc);
+        ctx.lineTo(navelX - 16 * sc, navelY + 5 * sc);
+        ctx.stroke();
+      }
+
+      // Large, unmistakable animated scissors chopping the cord in open space
+      const sx = cutX, sy = cutY;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 3.2;
+      // Two blades opening & snapping shut across the cord
       ctx.beginPath();
-      ctx.moveTo(cx, cordStartY);
-      ctx.quadraticCurveTo(cx + 10 * sc, (cordStartY + cutY) * 0.5, cx + 2 * sc, cutY - cutGap);
-      ctx.strokeStyle = '#c4687a';
-      ctx.lineWidth = 4.5 * sc;
+      ctx.moveTo(-24 * sc, -18 * sc * (0.4 + chopAnim)); ctx.lineTo(18 * sc, 16 * sc * chopAnim);
+      ctx.moveTo(-24 * sc, 18 * sc * (0.4 + chopAnim)); ctx.lineTo(18 * sc, -16 * sc * chopAnim);
       ctx.stroke();
-
-      // Lower cord (attached to delivered baby's belly)
-      ctx.beginPath();
-      ctx.moveTo(cx + 2 * sc, cutY + cutGap);
-      ctx.quadraticCurveTo(cx - 4 * sc, (cutY + babyOutY) * 0.5, cx + 6 * sc, babyOutY - 8 * sc);
-      ctx.strokeStyle = '#c4687a';
-      ctx.lineWidth = 4.5 * sc;
-      ctx.stroke();
-
-      // Two blue clamps + animated scissors cutting the cord (always visible in Stage 4!)
-      const snip = isCut ? 0.08 : 0.45 - (local / 0.35) * 0.37;
-      ctx.strokeStyle = '#1d4ed8';
-      ctx.lineWidth = 3.5 * sc;
-      ctx.beginPath();
-      ctx.moveTo(cx - 10 * sc, cutY - cutGap - 5 * sc); ctx.lineTo(cx + 14 * sc, cutY - cutGap - 5 * sc);
-      ctx.moveTo(cx - 10 * sc, cutY + cutGap + 5 * sc); ctx.lineTo(cx + 14 * sc, cutY + cutGap + 5 * sc);
-      ctx.stroke();
-
-      // Bold scissors icon cutting across the cord
-      const sx = cx - 26 * sc, sy = cutY;
+      // Pivot screw
+      ctx.beginPath(); ctx.arc(0, 0, 3 * sc, 0, Math.PI * 2); ctx.fillStyle = '#b91c1c'; ctx.fill();
+      // Finger rings
       ctx.strokeStyle = '#b91c1c';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(sx - 14 * sc, sy - 10 * sc); ctx.lineTo(cx + 12 * sc, sy + Math.sin(snip) * 18 * sc);
-      ctx.moveTo(sx - 14 * sc, sy + 10 * sc); ctx.lineTo(cx + 12 * sc, sy - Math.sin(snip) * 18 * sc);
-      ctx.stroke();
+      ctx.lineWidth = 2.6;
       ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(sx - 18 * sc, sy - 11 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(sx - 18 * sc, sy + 11 * sc, 5.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-28 * sc, -18 * sc * (0.4 + chopAnim), 6.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-28 * sc, 18 * sc * (0.4 + chopAnim), 6.5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Snip flash burst right at the moment of cutting
+      if (local >= 0.43 && local <= 0.62) {
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 6 * sc, Math.sin(a) * 6 * sc);
+          ctx.lineTo(Math.cos(a) * 14 * sc, Math.sin(a) * 14 * sc);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
 
-      // Delivered baby visible below vagina
-      fetusShape(ctx, cx, babyOutY, 0.72 * sc);
+      // Delivered baby (foetus) clearly visible to the right of vagina!
+      fetusShape(ctx, babyX, babyY, 0.76 * sc);
     }
 
     // 5. Pulsing contraction arrows in Stage 2 & Stage 3
@@ -3920,7 +3953,8 @@
     ctx.fillStyle = '#f4d060'; ctx.fill();
     ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 2; ctx.stroke();
     ctx.restore();
-    text(ctx, 'Ovary 卵巢', lOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+    const fz = clamp(Math.round(13 * sc), 8, 11);
+    text(ctx, 'Ovary 卵巢', lOvX, ovY + ovRY + fz + 4, { align: 'center', size: fz, weight: '700', color: '#854d0e' });
 
     // 3. RIGHT OVARY (same size as left: follicle growth -> ovulation -> yellow body forming -> degenerating!)
     ctx.save();
@@ -4001,10 +4035,10 @@
       ovEn = 'Yellow body degenerating'; ovZh = '黃體退化';
     }
     ctx.restore();
-    text(ctx, 'Ovary 卵巢', rOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
     if (ovEn) {
-      text(ctx, ovEn, rOvX + ovRX + 10, ovY - 8, { align: 'left', size: 10, weight: '700', color: '#92400e' });
-      text(ctx, ovZh, rOvX + ovRX + 10, ovY + 10, { align: 'left', size: 10, weight: '700', color: '#92400e' });
+      const fz2 = clamp(Math.round(12 * sc), 7.5, 10);
+      text(ctx, ovEn, rOvX + ovRX + 6, ovY - fz2 * 0.7, { align: 'left', size: fz2, weight: '700', color: '#92400e' });
+      text(ctx, ovZh, rOvX + ovRX + 6, ovY + fz2 * 0.9, { align: 'left', size: fz2, weight: '700', color: '#92400e' });
     }
 
     // 4. Bottom 28-day timeline bar (interactive drag/click!)
@@ -4484,9 +4518,9 @@
       const p = $(panelId), inner = $(innerId);
       if (!p || !inner || p.hidden || p.clientHeight < 60) return;
       inner.style.zoom = '';
-      if (p.scrollHeight <= p.clientHeight + 1) return;
+      if (p.scrollHeight <= p.clientHeight + 1 && p.scrollWidth <= p.clientWidth + 1) return;
       let z = 0.96;
-      while (z >= 0.55 && p.scrollHeight > p.clientHeight + 1) {
+      while (z >= 0.45 && (p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1)) {
         inner.style.zoom = String(z.toFixed(2));
         z -= 0.04;
       }
