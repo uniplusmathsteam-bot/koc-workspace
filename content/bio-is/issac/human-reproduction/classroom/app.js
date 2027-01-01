@@ -3655,9 +3655,69 @@
     const stageObj = STAGES[st] || STAGES[0];
     banner(ctx, w, 'Day ' + Math.round(d) + ' · ' + stageObj.en, '第 ' + Math.round(d) + ' 日 · ' + stageObj.zh);
     const pad = 16, topY = 50, botH = 44, mainH = h - topY - botH - pad;
-    const utX = w * 0.34, utY = topY + mainH * 0.50;
-    const ovX = w * 0.74, ovY = topY + mainH * 0.46;
+    const utX = w * 0.36, utY = topY + mainH * 0.52;
     const sc = Math.min(w / 720, mainH / 340);
+    const ovX = utX + 210 * sc, ovY = utY - 8 * sc;
+
+    // 0. Connected Oviducts (Fallopian tubes) & Ovarian Ligament so Uterus + Ovary are ONE unified system!
+    ctx.save();
+    // Left symmetrical oviduct & small left ovary (gives anatomical context)
+    ctx.beginPath();
+    ctx.moveTo(utX - 74 * sc, utY - 68 * sc);
+    ctx.bezierCurveTo(utX - 130 * sc, utY - 98 * sc, utX - 168 * sc, utY - 70 * sc, utX - 166 * sc, utY - 26 * sc);
+    ctx.strokeStyle = '#e89ba8';
+    ctx.lineWidth = 18 * sc;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#fff5f7';
+    ctx.lineWidth = 8 * sc;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(utX - 150 * sc, utY - 6 * sc, 22 * sc, 16 * sc, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4d060'; ctx.fill();
+    ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Right ovarian ligament anchoring ovary to uterus
+    ctx.beginPath();
+    ctx.moveTo(utX + 68 * sc, utY - 12 * sc);
+    ctx.quadraticCurveTo(utX + 115 * sc, utY - 4 * sc, ovX - 66 * sc, ovY + 6 * sc);
+    ctx.strokeStyle = '#d4a3a8';
+    ctx.lineWidth = 7 * sc;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    // Right main oviduct (Fallopian tube) arching from uterus to cup the right ovary
+    ctx.beginPath();
+    ctx.moveTo(utX + 68 * sc, utY - 68 * sc);
+    ctx.bezierCurveTo(utX + 135 * sc, utY - 132 * sc, ovX - 24 * sc, ovY - 124 * sc, ovX - 10 * sc, ovY - 66 * sc);
+    ctx.strokeStyle = '#a84858';
+    ctx.lineWidth = 24 * sc;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#e89ba8';
+    ctx.lineWidth = 20 * sc;
+    ctx.stroke();
+    ctx.strokeStyle = '#fff5f7';
+    ctx.lineWidth = 10 * sc;
+    ctx.stroke();
+
+    // Fimbriae (finger-like funnel) cupping top of right ovary
+    ctx.fillStyle = '#e89ba8';
+    ctx.strokeStyle = '#a84858';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(ovX - 26 * sc, ovY - 68 * sc);
+    ctx.lineTo(ovX - 38 * sc, ovY - 50 * sc);
+    ctx.lineTo(ovX - 22 * sc, ovY - 56 * sc);
+    ctx.lineTo(ovX - 12 * sc, ovY - 46 * sc);
+    ctx.lineTo(ovX - 2 * sc, ovY - 56 * sc);
+    ctx.lineTo(ovX + 14 * sc, ovY - 52 * sc);
+    ctx.lineTo(ovX + 6 * sc, ovY - 68 * sc);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    text(ctx, 'Oviduct 輸卵管', utX + 140 * sc, utY - 138 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
 
     // 1. LEFT: Anatomical Uterus cross-section showing lining thickness & menstrual shedding!
     const liningThick = d <= 5 ? (1.0 - (d - 1) / 4) * 0.7 + 0.15 : (d <= 14 ? 0.18 + ((d - 5) / 9) * 0.55 : (d <= 25 ? 0.73 + ((d - 14) / 11) * 0.27 : 1.0 - ((d - 25) / 3) * 0.25));
@@ -3718,39 +3778,49 @@
     ctx.restore();
     text(ctx, 'Uterine lining 子宮內膜', utX, utY + 144 * sc, { align: 'center', size: 12, weight: '700', color: '#9c4858' });
 
-    // 2. RIGHT: Synchronized Ovary (follicle growth -> Day 14 ovulation -> Corpus luteum!)
+    // 2. RIGHT: Synchronized Ovary (follicle growth -> Day 14 ovulation into oviduct -> Corpus luteum!)
     ctx.save();
     ctx.translate(ovX, ovY);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 88 * sc, 66 * sc, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, 74 * sc, 54 * sc, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#f4d060';
     ctx.fill();
     ctx.strokeStyle = '#c48a14';
     ctx.lineWidth = 2.2;
     ctx.stroke();
     if (d < 13.5) {
-      const fr = (10 + (d / 13.5) * 26) * sc;
-      ctx.beginPath(); ctx.arc(-18 * sc, 6 * sc, fr, 0, Math.PI * 2);
+      const fr = (9 + (d / 13.5) * 22) * sc;
+      ctx.beginPath(); ctx.arc(-10 * sc, -12 * sc, fr, 0, Math.PI * 2);
       ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(-18 * sc, 6 * sc, fr * 0.42, 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(-10 * sc, -12 * sc, fr * 0.42, 0, Math.PI * 2);
       ctx.fillStyle = '#f472b6'; ctx.fill();
-    } else if (d <= 16) {
-      // Ovulation burst!
-      const ej = (d - 13.5) / 2.5;
-      ctx.beginPath(); ctx.arc((-46 - ej * 55) * sc, (-18 - ej * 18) * sc, 13 * sc, 0, Math.PI * 2);
-      ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.4; ctx.stroke();
-      text(ctx, 'Ovum released 排卵!', -75 * sc, -48 * sc, { align: 'center', size: 12, weight: '700', color: BLUE });
+    } else if (d <= 17) {
+      // Ovulation: ovum travels up into fimbriae and along the oviduct toward uterus!
+      const ej = clamp((d - 13.5) / 3.5, 0, 1);
+      // Cubic bezier along right oviduct from ovary top toward uterus
+      const p0x = ovX - 10 * sc, p0y = ovY - 56 * sc;
+      const p1x = ovX - 24 * sc, p1y = ovY - 118 * sc;
+      const p2x = utX + 135 * sc, p2y = utY - 126 * sc;
+      const p3x = utX + 68 * sc, p3y = utY - 68 * sc;
+      const u = 1 - ej;
+      const ex = u * u * u * p0x + 3 * u * u * ej * p1x + 3 * u * ej * ej * p2x + ej * ej * ej * p3x;
+      const ey = u * u * u * p0y + 3 * u * u * ej * p1y + 3 * u * ej * ej * p2y + ej * ej * ej * p3y;
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ex, ey, 9 * sc, 0, Math.PI * 2);
+      ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2; ctx.stroke();
+      text(ctx, 'Ovum released 排卵!', ex, ey - 18 * sc, { align: 'center', size: 11, weight: '700', color: BLUE });
     } else {
       // Corpus luteum
-      const clR = (d < 25 ? 28 : 28 - ((d - 25) / 3) * 14) * sc;
-      ctx.beginPath(); ctx.arc(10 * sc, -6 * sc, clR, 0, Math.PI * 2);
+      const clR = (d < 25 ? 24 : 24 - ((d - 25) / 3) * 12) * sc;
+      ctx.beginPath(); ctx.arc(6 * sc, -4 * sc, clR, 0, Math.PI * 2);
       ctx.fillStyle = '#eab308'; ctx.fill(); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.2; ctx.stroke();
-      text(ctx, 'Corpus luteum 黃體', 10 * sc, 42 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+      text(ctx, 'Corpus luteum 黃體', 6 * sc, 36 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
     }
     ctx.restore();
-    text(ctx, 'Ovary 卵巢', ovX, ovY + 84 * sc, { align: 'center', size: 12, weight: '700', color: '#854d0e' });
+    text(ctx, 'Ovary 卵巢', ovX, ovY + 72 * sc, { align: 'center', size: 12, weight: '700', color: '#854d0e' });
 
-    // 3. Bottom 28-day timeline bar
+    // 3. Bottom 28-day timeline bar (interactive drag/click!)
     const bx = 36, bw = w - 72, by = h - 30;
     roundRect(ctx, bx, by, bw, 10, 5);
     ctx.fillStyle = '#e2e8f0'; ctx.fill();
@@ -3759,6 +3829,7 @@
     text(ctx, 'Day 1', bx, by - 8, { align: 'left', size: 11, weight: '600', color: MUTED });
     text(ctx, 'Day 14 (Ovulation 排卵)', bx + bw * 0.5, by - 8, { align: 'center', size: 11, weight: '700', color: BLUE });
     text(ctx, 'Day 28', bx + bw, by - 8, { align: 'right', size: 11, weight: '600', color: MUTED });
+    hits.push({ id: 'plot', x: bx - 10, y: by - 16, w: bw + 20, h: 36, dayAt: function (xPos) { return clamp((xPos - bx) / bw, 0, 1); } });
   }
 
   const CYCLE_NOTE = { en: 'Drawn for a 28-day cycle. Day 1 is the first day of menstruation. Ovulation is about day 14, but cycles vary. The heights are relative, not measured units.', zh: '圖示一個 28 日的週期。第 1 日是月經的第一天。排卵約在第 14 日，但週期長短會不同。高度是相對水平，不是實測單位。' };
@@ -4205,7 +4276,25 @@
     if (panel) panel.scrollTop = reset ? 0 : sc;
     shownId = act ? act.id : '';
     syncPlay();
+    fitPanels();
+    requestAnimationFrame(fitPanels);
   }
+  function fitPanels() {
+    function fitBox(panelId, innerId) {
+      const p = $(panelId), inner = $(innerId);
+      if (!p || !inner || p.hidden || p.clientHeight < 60) return;
+      inner.style.zoom = '';
+      if (p.scrollHeight <= p.clientHeight + 1) return;
+      let z = 0.96;
+      while (z >= 0.55 && p.scrollHeight > p.clientHeight + 1) {
+        inner.style.zoom = String(z.toFixed(2));
+        z -= 0.04;
+      }
+    }
+    fitBox('textPanel', 'lessonText');
+    fitBox('tablePanel', 'tableText');
+  }
+  window.addEventListener('resize', fitPanels);
   function syncPlay() {
     const btn = $('playBtn');
     if (btn) {
