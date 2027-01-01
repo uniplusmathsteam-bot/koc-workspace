@@ -9,7 +9,7 @@ KOC.manifest([
   'content/maths/eric/works.js?v=20261231-jm06v4',
   'content/maths/hugo/works.js?v=20261012a',
   'content/maths/rachel/works.js?v=20261001',
-  'content/maths/tracy/works.js?v=20270101-jm22-jm23',
+  'content/maths/tracy/works.js?v=20270101-jm24',
   'content/maths/bobby/works.js?v=20261012a',
 
   'content/chem/keith/works.js?v=20261001c',

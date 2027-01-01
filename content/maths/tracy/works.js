@@ -235,6 +235,19 @@ KOC.works('maths', 'tracy', [
     notes: 'Solution ebook for JM23 (A), (B) and (C).'
   },
   {
+    id: 's3-jm24-laws-of-indices-ebook',
+    title: 'JM24 · Laws of Indices (A/B/C)',
+    type: 'interactive',
+    chapter: 'S3 JM24',
+    submitted: '2027-01-01',
+    status: 'pending',
+    tags: ['Interactive', 'Ebook', 'Solutions', 'S3'],
+    elements: ['gold'],
+    cover: 'content/maths/tracy/covers/jm24.svg',
+    src: 'https://unikoc5.github.io/maths-ebook-local/jm24.html',
+    notes: 'Solution ebook for JM24 (A), (B) and (C).'
+  },
+  {
     id: 'jm24-law-of-indices-rules',
     title: 'JM24 · Rules',
     type: 'interactive',
