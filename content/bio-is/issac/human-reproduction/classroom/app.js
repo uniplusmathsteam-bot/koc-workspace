@@ -3886,8 +3886,8 @@
     ctx.restore();
     text(ctx, 'Ovary 卵巢', rOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
     if (ovEn) {
-      text(ctx, ovEn, rOvX + ovRX + 10 * sc, ovY - 4 * sc, { align: 'left', size: 10, weight: '700', color: '#92400e' });
-      text(ctx, ovZh, rOvX + ovRX + 10 * sc, ovY + 11 * sc, { align: 'left', size: 10, weight: '700', color: '#92400e' });
+      text(ctx, ovEn, rOvX + ovRX + 10, ovY - 8, { align: 'left', size: 10, weight: '700', color: '#92400e' });
+      text(ctx, ovZh, rOvX + ovRX + 10, ovY + 10, { align: 'left', size: 10, weight: '700', color: '#92400e' });
     }
 
     // 4. Bottom 28-day timeline bar (interactive drag/click!)
