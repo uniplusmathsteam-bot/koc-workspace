@@ -31,6 +31,7 @@
     <button type="button" data-panel="model" aria-pressed="true">Model 模型</button>
     <button type="button" data-panel="text" aria-pressed="true">Text 解說</button>
     <button type="button" data-panel="table" aria-pressed="true" hidden>Table 表</button>
+    <button type="button" data-panel="graph" aria-pressed="false" hidden>Cycle graph 週期圖</button>
   </section>
   <main id="workspace">
     <section class="panel" id="modelPanel">
@@ -68,12 +69,16 @@
       <div class="panel-label">TABLE · 表</div>
       <div id="tableText"></div>
     </section>
+    <section class="panel" id="graphPanel" hidden>
+      <div class="panel-label">CYCLE GRAPH · 週期圖</div>
+      <div id="graphStage" style="flex:1 1 0;min-height:160px;position:relative;border-radius:10px;overflow:hidden;"><canvas id="graphCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas></div>
+    </section>
   </main>
   <footer>‹ › one step · Play continues through the journey · ‹ › 走一步，Play 連續播放</footer>
   <script>window.HUMAN_PART = 'process';</script>
   <script src="../classroom/three.min.js"></script>
   <script src="../classroom/organs3d.js?v=39"></script>
-  <script src="../classroom/app.js?v=73"></script>
+  <script src="../classroom/app.js?v=74"></script>
 </body>
 
 </html>

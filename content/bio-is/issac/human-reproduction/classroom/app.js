@@ -3653,84 +3653,82 @@
     const d = clamp(day || 1, 1, 28);
     const stageObj = stageFromDay(d) || STAGES[0];
     banner(ctx, w, 'Day ' + Math.round(d) + ' · ' + stageObj.en, '第 ' + Math.round(d) + ' 日 · ' + stageObj.zh);
-    const pad = 16, topY = 50, botH = 44, mainH = h - topY - botH - pad;
-    const utX = w * 0.36, utY = topY + mainH * 0.52;
-    const sc = Math.min(w / 720, mainH / 340);
-    const ovX = utX + 210 * sc, ovY = utY - 8 * sc;
+    const pad = 16, topY = 48, botH = 44, mainH = h - topY - botH - pad;
+    const utX = w * 0.50, utY = topY + mainH * 0.52;
+    const sc = Math.min(w / 620, mainH / 320);
+    const ovDX = 168 * sc, ovY = utY - 6 * sc;
+    const ovRX = 40 * sc, ovRY = 29 * sc;
+    const lOvX = utX - ovDX, rOvX = utX + ovDX;
 
-    // 0. Connected Oviducts (Fallopian tubes) & Ovarian Ligament so Uterus + Ovary are ONE unified system!
+    // 0. Symmetrical Oviducts (Fallopian tubes) & Ovarian Ligaments connecting BOTH equal-sized ovaries
     ctx.save();
-    // Left symmetrical oviduct & small left ovary (gives anatomical context)
-    ctx.beginPath();
-    ctx.moveTo(utX - 74 * sc, utY - 68 * sc);
-    ctx.bezierCurveTo(utX - 130 * sc, utY - 98 * sc, utX - 168 * sc, utY - 70 * sc, utX - 166 * sc, utY - 26 * sc);
-    ctx.strokeStyle = '#e89ba8';
-    ctx.lineWidth = 18 * sc;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.strokeStyle = '#fff5f7';
-    ctx.lineWidth = 8 * sc;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(utX - 150 * sc, utY - 6 * sc, 22 * sc, 16 * sc, -0.2, 0, Math.PI * 2);
-    ctx.fillStyle = '#f4d060'; ctx.fill();
-    ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 1.6; ctx.stroke();
+    [-1, 1].forEach(side => {
+      const ox = utX + side * ovDX;
+      // Ovarian ligament
+      ctx.beginPath();
+      ctx.moveTo(utX + side * 64 * sc, utY - 8 * sc);
+      ctx.quadraticCurveTo(utX + side * 102 * sc, utY, ox - side * (ovRX - 4 * sc), ovY + 4 * sc);
+      ctx.strokeStyle = '#d4a3a8';
+      ctx.lineWidth = 6 * sc;
+      ctx.lineCap = 'round';
+      ctx.stroke();
 
-    // Right ovarian ligament anchoring ovary to uterus
-    ctx.beginPath();
-    ctx.moveTo(utX + 68 * sc, utY - 12 * sc);
-    ctx.quadraticCurveTo(utX + 115 * sc, utY - 4 * sc, ovX - 66 * sc, ovY + 6 * sc);
-    ctx.strokeStyle = '#d4a3a8';
-    ctx.lineWidth = 7 * sc;
-    ctx.lineCap = 'round';
-    ctx.stroke();
+      // Arched oviduct tube
+      ctx.beginPath();
+      ctx.moveTo(utX + side * 64 * sc, utY - 64 * sc);
+      ctx.bezierCurveTo(utX + side * 118 * sc, utY - 122 * sc, ox - side * 14 * sc, ovY - 108 * sc, ox - side * 4 * sc, ovY - ovRY - 14 * sc);
+      ctx.strokeStyle = '#a84858';
+      ctx.lineWidth = 20 * sc;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.strokeStyle = '#e89ba8';
+      ctx.lineWidth = 16 * sc;
+      ctx.stroke();
+      ctx.strokeStyle = '#fff5f7';
+      ctx.lineWidth = 8 * sc;
+      ctx.stroke();
 
-    // Right main oviduct (Fallopian tube) arching from uterus to cup the right ovary
-    ctx.beginPath();
-    ctx.moveTo(utX + 68 * sc, utY - 68 * sc);
-    ctx.bezierCurveTo(utX + 135 * sc, utY - 132 * sc, ovX - 24 * sc, ovY - 124 * sc, ovX - 10 * sc, ovY - 66 * sc);
-    ctx.strokeStyle = '#a84858';
-    ctx.lineWidth = 24 * sc;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.strokeStyle = '#e89ba8';
-    ctx.lineWidth = 20 * sc;
-    ctx.stroke();
-    ctx.strokeStyle = '#fff5f7';
-    ctx.lineWidth = 10 * sc;
-    ctx.stroke();
-
-    // Fimbriae (finger-like funnel) cupping top of right ovary
-    ctx.fillStyle = '#e89ba8';
-    ctx.strokeStyle = '#a84858';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(ovX - 26 * sc, ovY - 68 * sc);
-    ctx.lineTo(ovX - 38 * sc, ovY - 50 * sc);
-    ctx.lineTo(ovX - 22 * sc, ovY - 56 * sc);
-    ctx.lineTo(ovX - 12 * sc, ovY - 46 * sc);
-    ctx.lineTo(ovX - 2 * sc, ovY - 56 * sc);
-    ctx.lineTo(ovX + 14 * sc, ovY - 52 * sc);
-    ctx.lineTo(ovX + 6 * sc, ovY - 68 * sc);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+      // Fimbriae cupping ovary
+      ctx.fillStyle = '#e89ba8';
+      ctx.strokeStyle = '#a84858';
+      ctx.lineWidth = 1.6;
+      const fy = ovY - ovRY - 14 * sc;
+      ctx.beginPath();
+      ctx.moveTo(ox - side * 18 * sc, fy);
+      ctx.lineTo(ox - side * 26 * sc, fy + 16 * sc);
+      ctx.lineTo(ox - side * 12 * sc, fy + 10 * sc);
+      ctx.lineTo(ox - side * 2 * sc, fy + 18 * sc);
+      ctx.lineTo(ox + side * 8 * sc, fy + 10 * sc);
+      ctx.lineTo(ox + side * 18 * sc, fy + 15 * sc);
+      ctx.lineTo(ox + side * 12 * sc, fy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
     ctx.restore();
-    text(ctx, 'Oviduct 輸卵管', utX + 140 * sc, utY - 138 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
+    text(ctx, 'Oviduct 輸卵管', utX + 108 * sc, utY - 124 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
 
-    // 1. LEFT: Anatomical Uterus cross-section showing lining thickness & menstrual shedding!
-    const liningThick = d <= 5 ? (1.0 - (d - 1) / 4) * 0.7 + 0.15 : (d <= 14 ? 0.18 + ((d - 5) / 9) * 0.55 : (d <= 25 ? 0.73 + ((d - 14) / 11) * 0.27 : 1.0 - ((d - 25) / 3) * 0.25));
+    // 1. CENTER: Anatomical Uterus showing CLEAR uterine lining thickness increase & menstrual shedding
+    // liningFrac: 0.08 (thin at Day 5) -> 1.0 (thick & spongy at Days 22–25) -> shedding Days 1–5
+    const liningFrac = d <= 5
+      ? clamp(0.85 * (1 - (d - 1) / 4.2) + 0.10, 0.10, 0.95)
+      : d <= 14
+        ? 0.10 + ((d - 5) / 9) * 0.55
+        : d <= 24
+          ? 0.65 + ((d - 14) / 10) * 0.35
+          : 1.0 - ((d - 24) / 4) * 0.15;
+
     ctx.save();
     ctx.translate(utX, utY);
-    // Outer muscular uterine wall
+    // Outer muscular uterine wall (myometrium)
     ctx.beginPath();
-    ctx.moveTo(-88 * sc, -78 * sc);
-    ctx.quadraticCurveTo(0, -118 * sc, 88 * sc, -78 * sc);
-    ctx.quadraticCurveTo(96 * sc, 10 * sc, 32 * sc, 74 * sc);
-    ctx.lineTo(28 * sc, 128 * sc);
-    ctx.lineTo(-28 * sc, 128 * sc);
-    ctx.lineTo(-32 * sc, 74 * sc);
-    ctx.quadraticCurveTo(-96 * sc, 10 * sc, -88 * sc, -78 * sc);
+    ctx.moveTo(-78 * sc, -72 * sc);
+    ctx.quadraticCurveTo(0, -108 * sc, 78 * sc, -72 * sc);
+    ctx.quadraticCurveTo(86 * sc, 8 * sc, 28 * sc, 68 * sc);
+    ctx.lineTo(24 * sc, 118 * sc);
+    ctx.lineTo(-24 * sc, 118 * sc);
+    ctx.lineTo(-28 * sc, 68 * sc);
+    ctx.quadraticCurveTo(-86 * sc, 8 * sc, -78 * sc, -72 * sc);
     ctx.closePath();
     ctx.fillStyle = '#e89ba8';
     ctx.fill();
@@ -3738,89 +3736,158 @@
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Inner uterine lining (thickens from Day 6..25, sheds Days 1..5!)
-    const padIn = (38 - liningThick * 22) * sc;
+    // Uterine lining (endometrium) — outer edge fixed inside myometrium, inner cavity shrinks as lining thickens!
     ctx.beginPath();
-    ctx.moveTo(-88 * sc + padIn, -72 * sc + padIn * 0.5);
-    ctx.quadraticCurveTo(0, -104 * sc + padIn * 0.7, 88 * sc - padIn, -72 * sc + padIn * 0.5);
-    ctx.quadraticCurveTo(84 * sc - padIn, 6 * sc, 20 * sc, 64 * sc);
-    ctx.lineTo(-20 * sc, 64 * sc);
-    ctx.quadraticCurveTo(-84 * sc + padIn, 6 * sc, -88 * sc + padIn, -72 * sc + padIn * 0.5);
+    ctx.moveTo(-62 * sc, -58 * sc);
+    ctx.quadraticCurveTo(0, -86 * sc, 62 * sc, -58 * sc);
+    ctx.quadraticCurveTo(64 * sc, 6 * sc, 18 * sc, 58 * sc);
+    ctx.lineTo(-18 * sc, 58 * sc);
+    ctx.quadraticCurveTo(-64 * sc, 6 * sc, -62 * sc, -58 * sc);
     ctx.closePath();
-    ctx.fillStyle = d <= 5 ? '#b91c1c' : '#d65a6e';
+    ctx.fillStyle = d <= 5 ? '#b91c1c' : '#d64560';
     ctx.fill();
 
-    // Inner cavity
+    // Spiral blood vessels visible inside the thickened lining (Days 10–28)
+    if (liningFrac > 0.35) {
+      ctx.strokeStyle = 'rgba(153, 27, 27, ' + clamp((liningFrac - 0.3) * 0.9, 0, 0.7) + ')';
+      ctx.lineWidth = 1.6 * sc;
+      [-1, 1].forEach(side => {
+        for (let i = 0; i < 4; i++) {
+          const vy = (-40 + i * 24) * sc;
+          const vx = side * (50 - i * 5) * sc;
+          ctx.beginPath();
+          ctx.moveTo(vx, vy);
+          ctx.quadraticCurveTo(vx - side * 8 * sc * liningFrac, vy - 5 * sc, vx - side * 14 * sc * liningFrac, vy + 3 * sc);
+          ctx.stroke();
+        }
+      });
+    }
+
+    // Inner cavity — shrinks inward as liningFrac increases so thickness growth is unmistakable!
+    const thickPx = (4 + liningFrac * 24) * sc;
+    const cavW = Math.max(12 * sc, 56 * sc - thickPx);
+    const cavTop = -54 * sc + thickPx * 0.65;
     ctx.beginPath();
-    ctx.moveTo(-42 * sc, -52 * sc);
-    ctx.quadraticCurveTo(0, -68 * sc, 42 * sc, -52 * sc);
-    ctx.quadraticCurveTo(36 * sc, 4 * sc, 10 * sc, 62 * sc);
-    ctx.lineTo(10 * sc, 126 * sc);
-    ctx.lineTo(-10 * sc, 126 * sc);
-    ctx.lineTo(-10 * sc, 62 * sc);
-    ctx.quadraticCurveTo(-36 * sc, 4 * sc, -42 * sc, -52 * sc);
+    ctx.moveTo(-cavW, cavTop);
+    ctx.quadraticCurveTo(0, cavTop - 18 * sc * (1 - liningFrac * 0.4), cavW, cavTop);
+    ctx.quadraticCurveTo(cavW * 0.9, 8 * sc, 9 * sc, 58 * sc);
+    ctx.lineTo(9 * sc, 117 * sc);
+    ctx.lineTo(-9 * sc, 117 * sc);
+    ctx.lineTo(-9 * sc, 58 * sc);
+    ctx.quadraticCurveTo(-cavW * 0.9, 8 * sc, -cavW, cavTop);
     ctx.closePath();
     ctx.fillStyle = '#fff5f7';
     ctx.fill();
 
-    // Animated menstrual blood droplets shedding out during Days 1–5!
+    // Animated menstrual blood droplets shedding out during Days 1–5
     if (d <= 5.5) {
       for (let i = 0; i < 6; i++) {
-        const dropY = (20 + ((time * 65 + i * 22) % 105)) * sc;
-        const dropX = ((i % 3) - 1) * 7 * sc;
+        const dropY = (14 + ((time * 65 + i * 20) % 100)) * sc;
+        const dropX = ((i % 3) - 1) * 5.5 * sc;
         ctx.beginPath();
-        ctx.arc(dropX, dropY, 4.5 * sc, 0, Math.PI * 2);
+        ctx.arc(dropX, dropY, 4 * sc, 0, Math.PI * 2);
         ctx.fillStyle = '#dc2626';
         ctx.fill();
       }
     }
     ctx.restore();
-    text(ctx, 'Uterine lining 子宮內膜', utX, utY + 144 * sc, { align: 'center', size: 12, weight: '700', color: '#9c4858' });
 
-    // 2. RIGHT: Synchronized Ovary (follicle growth -> Day 14 ovulation into oviduct -> Corpus luteum!)
+    const liningStatus = d <= 5 ? 'Shedding 脫落' : d <= 13 ? 'Thickening 增厚中' : d <= 24 ? 'Thick & vascular 厚且富含血管' : 'Preparing to shed 準備脫落';
+    text(ctx, 'Uterine lining 子宮內膜: ' + liningStatus, utX, utY + 132 * sc, { align: 'center', size: 11, weight: '700', color: '#9c4858' });
+
+    // 2. LEFT OVARY (same size as right ovary!)
     ctx.save();
-    ctx.translate(ovX, ovY);
+    ctx.translate(lOvX, ovY);
     ctx.beginPath();
-    ctx.ellipse(0, 0, 74 * sc, 54 * sc, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#f4d060';
-    ctx.fill();
-    ctx.strokeStyle = '#c48a14';
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    if (d < 13.5) {
-      const fr = (9 + (d / 13.5) * 22) * sc;
-      ctx.beginPath(); ctx.arc(-10 * sc, -12 * sc, fr, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(-10 * sc, -12 * sc, fr * 0.42, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, ovRX, ovRY, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4d060'; ctx.fill();
+    ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.restore();
+    text(ctx, 'Ovary 卵巢', lOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+
+    // 3. RIGHT OVARY (same size as left: follicle growth -> ovulation -> yellow body forming -> degenerating!)
+    ctx.save();
+    ctx.translate(rOvX, ovY);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ovRX, ovRY, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#f4d060'; ctx.fill();
+    ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 2; ctx.stroke();
+
+    let ovStatus = '';
+    if (d <= 5) {
+      // Previous cycle's corpus luteum finishing degeneration + tiny new follicle starting
+      const deg = 1 - (d - 1) / 4;
+      ctx.beginPath(); ctx.arc(10 * sc, 4 * sc, (5 + deg * 9) * sc, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(202, 138, 4, ' + (0.25 + deg * 0.45) + ')'; ctx.fill();
+      ctx.strokeStyle = 'rgba(133, 77, 14, 0.5)'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-14 * sc, -4 * sc, 5.5 * sc, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.stroke();
+      ovStatus = 'Yellow body degenerated 黃體退化';
+    } else if (d < 13.5) {
+      // Follicle grows and moves toward top edge
+      const prog = (d - 5) / 8.5;
+      const fr = (6 + prog * 11) * sc;
+      const fx = (-12 + prog * 6) * sc, fy = (-2 - prog * 8) * sc;
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx, fy, fr * 0.42, 0, Math.PI * 2);
       ctx.fillStyle = '#f472b6'; ctx.fill();
-    } else if (d <= 17) {
-      // Ovulation: ovum travels up into fimbriae and along the oviduct toward uterus!
-      const ej = clamp((d - 13.5) / 3.5, 0, 1);
-      // Cubic bezier along right oviduct from ovary top toward uterus
-      const p0x = ovX - 10 * sc, p0y = ovY - 56 * sc;
-      const p1x = ovX - 24 * sc, p1y = ovY - 118 * sc;
-      const p2x = utX + 135 * sc, p2y = utY - 126 * sc;
-      const p3x = utX + 68 * sc, p3y = utY - 68 * sc;
+      ovStatus = 'Follicle growing 卵泡發育';
+    } else if (d <= 16.5) {
+      // Ovulation: ruptured follicle remains in ovary, ovum travels along right oviduct!
+      ctx.beginPath(); ctx.arc(-4 * sc, -8 * sc, 11 * sc, 0.4, Math.PI * 2 - 0.6);
+      ctx.fillStyle = '#fde68a'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.8; ctx.stroke();
+      const ej = clamp((d - 13.5) / 3.0, 0, 1);
+      const p0x = rOvX - 4 * sc, p0y = ovY - ovRY - 8 * sc;
+      const p1x = rOvX - 14 * sc, p1y = ovY - 106 * sc;
+      const p2x = utX + 118 * sc, p2y = utY - 118 * sc;
+      const p3x = utX + 64 * sc, p3y = utY - 64 * sc;
       const u = 1 - ej;
       const ex = u * u * u * p0x + 3 * u * u * ej * p1x + 3 * u * ej * ej * p2x + ej * ej * ej * p3x;
       const ey = u * u * u * p0y + 3 * u * u * ej * p1y + 3 * u * ej * ej * p2y + ej * ej * ej * p3y;
       ctx.restore();
       ctx.save();
-      ctx.beginPath(); ctx.arc(ex, ey, 9 * sc, 0, Math.PI * 2);
-      ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2.2; ctx.stroke();
-      text(ctx, 'Ovum released 排卵!', ex, ey - 18 * sc, { align: 'center', size: 11, weight: '700', color: BLUE });
+      ctx.beginPath(); ctx.arc(ex, ey, 7.5 * sc, 0, Math.PI * 2);
+      ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke();
+      text(ctx, 'Ovum 卵', ex, ey - 14 * sc, { align: 'center', size: 10.5, weight: '700', color: BLUE });
+      ovStatus = 'Ovulation 排卵';
+    } else if (d <= 23) {
+      // Ruptured follicle transforms into bright golden Yellow body (Corpus luteum)!
+      const form = clamp((d - 16.5) / 4.5, 0, 1);
+      const clR = (10 + form * 7) * sc;
+      ctx.beginPath();
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const rr = clR * (a % 2 === 0 ? 1.05 : 0.88);
+        const px = 2 * sc + Math.cos(ang) * rr, py = -2 * sc + Math.sin(ang) * rr;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#eab308'; ctx.fill();
+      ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
+      ovStatus = form < 0.7 ? 'Forming yellow body 形成黃體' : 'Yellow body 黃體';
     } else {
-      // Corpus luteum
-      const clR = (d < 25 ? 24 : 24 - ((d - 25) / 3) * 12) * sc;
-      ctx.beginPath(); ctx.arc(6 * sc, -4 * sc, clR, 0, Math.PI * 2);
-      ctx.fillStyle = '#eab308'; ctx.fill(); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2.2; ctx.stroke();
-      text(ctx, 'Corpus luteum 黃體', 6 * sc, 36 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+      // Days 23–28: Yellow body visibly DEGENERATING (shrinking + fading to pale scar)!
+      const deg = clamp((d - 23) / 5, 0, 1);
+      const clR = (17 - deg * 10) * sc;
+      ctx.beginPath();
+      for (let a = 0; a < 10; a++) {
+        const ang = (a / 10) * Math.PI * 2;
+        const rr = clR * (a % 2 === 0 ? 1.0 : 0.78);
+        const px = 2 * sc + Math.cos(ang) * rr, py = -2 * sc + Math.sin(ang) * rr;
+        if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(234, 179, 8, ' + (0.95 - deg * 0.65) + ')'; ctx.fill();
+      ctx.strokeStyle = 'rgba(146, 64, 14, ' + (0.9 - deg * 0.5) + ')'; ctx.lineWidth = 1.8; ctx.stroke();
+      ovStatus = 'Yellow body degenerating 黃體退化';
     }
     ctx.restore();
-    text(ctx, 'Ovary 卵巢', ovX, ovY + 72 * sc, { align: 'center', size: 12, weight: '700', color: '#854d0e' });
+    text(ctx, 'Ovary 卵巢', rOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
+    if (ovStatus) text(ctx, ovStatus, rOvX, ovY + ovRY + 32 * sc, { align: 'center', size: 10.5, weight: '700', color: '#92400e' });
 
-    // 3. Bottom 28-day timeline bar (interactive drag/click!)
-    const bx = 36, bw = w - 72, by = h - 30;
+    // 4. Bottom 28-day timeline bar (interactive drag/click!)
+    const bx = 36, bw = w - 72, by = h - 28;
     roundRect(ctx, bx, by, bw, 10, 5);
     ctx.fillStyle = '#e2e8f0'; ctx.fill();
     const px = bx + ((d - 1) / 27) * bw;
@@ -3852,7 +3919,6 @@
     ] },
     { id: 'journey', label: 'Journey 過程', title: 'From the cycle to birth 由週期到分娩', tags: [
       { id: 'menstrual_anim', label: 'Menstrual cycle 月經週期', video: true, duration: 20, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play or scrub to watch the 28-day uterus & ovary animation · 播放或拖動進度觀看 28 日子宮與卵巢動畫', draw: function (ctx, w, h, api) { drawMenstrualAnim(ctx, w, h, 1 + (api.t || 0) * 27, api.time || 0); } },
-      { id: 'cycle', label: 'Cycle graph 週期圖', video: true, duration: 24, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play, drag, or click the graph · 播放、拖動，或點圖', draw: function (ctx, w, h, api) { drawCycle(ctx, w, h, { day: (api.t || 0) * 28, hormone: null, pick: false }); } },
       { id: 'ovulation', label: 'Ovulation 排卵', video: true, videoUrl: 'videos/vid_1113.mp4', steps: OVU_PROC, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
       { id: 'fert', label: 'Fertilisation 受精', video: true, videoUrl: 'videos/vid_1110.mp4', steps: FERT, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
       { id: 'implant', label: 'Implantation 著床', video: true, duration: 12, steps: IMPLANT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'implant', api.step, api.time, api.t); } },
@@ -4044,6 +4110,19 @@
     const act = activeItem();
     tg.draw(ctx, w, h, { focus: act && act.id, t: state.playT || 0, time: animTime, step: stepIndex(), view: state.view, item: act });
     finishCallout(ctx, w, h);
+    if (panelShown('graph') && $('graphCanvas') && $('graphStage')) {
+      const gc = $('graphCanvas'), gs = $('graphStage');
+      const gw = gs.clientWidth || 400, gh = gs.clientHeight || 260;
+      if (gw > 8 && gh > 8) {
+        const gbw = Math.floor(gw * dpr), gbh = Math.floor(gh * dpr);
+        if (gc.width !== gbw || gc.height !== gbh) { gc.width = gbw; gc.height = gbh; }
+        const gctx = gc.getContext('2d');
+        gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        gctx.clearRect(0, 0, gw, gh);
+        gctx.lineJoin = 'round'; gctx.lineCap = 'round';
+        drawCycle(gctx, gw, gh, { day: 1 + (state.playT || 0) * 27, hormone: null, pick: false });
+      }
+    }
   }
 
   function points(list) {
@@ -4345,24 +4424,30 @@
   }
   function tableAvailable() { return !!(currentTag() && currentTag().table && $('tablePanel')); }
   function photoAvailable() { return !!(currentTopic() && currentTopic().id === 'contra' && $('photoPanel')); }
+  function graphAvailable() { return !!(currentTag() && currentTag().id === 'menstrual_anim' && $('graphPanel')); }
   function panelShown(id) {
     if (id === 'table') return tableAvailable() && !!state.panels.table;
     if (id === 'photo') return photoAvailable() && !!state.panels.photo;
+    if (id === 'graph') return graphAvailable() && !!state.panels.graph;
     return !!state.panels[id];
   }
   function renderLayout() {
     const showTable = panelShown('table');
     const showPhoto = panelShown('photo');
+    const showGraph = panelShown('graph');
     $('modelPanel').hidden = !state.panels.model;
     $('textPanel').hidden = !state.panels.text;
     if ($('tablePanel')) $('tablePanel').hidden = !showTable;
     if ($('photoPanel')) $('photoPanel').hidden = !showPhoto;
+    if ($('graphPanel')) $('graphPanel').hidden = !showGraph;
     const tableBtn = document.querySelector('[data-panel="table"]');
     if (tableBtn) tableBtn.hidden = !tableAvailable();
     const photoBtn = document.querySelector('[data-panel="photo"]');
     if (photoBtn) photoBtn.hidden = !photoAvailable();
+    const graphBtn = document.querySelector('[data-panel="graph"]');
+    if (graphBtn) graphBtn.hidden = !graphAvailable();
     document.querySelectorAll('.toolbar [data-panel]').forEach(btn => btn.setAttribute('aria-pressed', String(!!state.panels[btn.dataset.panel])));
-    const n = [state.panels.model, state.panels.text, showTable, showPhoto].filter(Boolean).length;
+    const n = [state.panels.model, state.panels.text, showTable, showPhoto, showGraph].filter(Boolean).length;
     $('workspace').style.gridTemplateColumns = n <= 1 ? '1fr' : n === 2 ? '1.12fr 0.88fr' : n === 3 ? '1.05fr 0.78fr 0.95fr' : '1fr 0.75fr 0.85fr 0.85fr';
   }
   function render() {
