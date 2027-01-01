@@ -2634,28 +2634,13 @@
         ctx.lineWidth = 4.5 * sc;
         ctx.stroke();
       } else {
-        // AFTER CHOP: upper cord retracts with placenta/afterbirth; ONLY a short clamped stump remains on baby's tummy!
+        // AFTER CHOP: upper cord retracts with placenta/afterbirth; NO cord attached to baby (only navel dot on tummy)!
         const sep = clamp((local - 0.45) / 0.25, 0, 1) * 14 * sc;
         ctx.beginPath();
         ctx.moveTo(cx, cordStartY);
         ctx.quadraticCurveTo(cx + 4 * sc, (cordStartY + cutY) * 0.5, cutX - sep, cutY - sep * 0.3);
         ctx.strokeStyle = '#c4687a';
         ctx.lineWidth = 4.5 * sc;
-        ctx.stroke();
-
-        // Short tummy stump attached to baby's navel
-        ctx.beginPath();
-        ctx.moveTo(navelX - 16 * sc, navelY - 4 * sc);
-        ctx.lineTo(navelX, navelY);
-        ctx.strokeStyle = '#c4687a';
-        ctx.lineWidth = 4.5 * sc;
-        ctx.stroke();
-        // Blue clamp on baby's tummy stump
-        ctx.strokeStyle = '#1d4ed8';
-        ctx.lineWidth = 3.5 * sc;
-        ctx.beginPath();
-        ctx.moveTo(navelX - 16 * sc, navelY - 11 * sc);
-        ctx.lineTo(navelX - 16 * sc, navelY + 5 * sc);
         ctx.stroke();
       }
 
