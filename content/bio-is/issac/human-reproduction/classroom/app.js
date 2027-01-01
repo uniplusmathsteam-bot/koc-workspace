@@ -3813,7 +3813,7 @@
     ctx.fillStyle = '#f4d060'; ctx.fill();
     ctx.strokeStyle = '#c48a14'; ctx.lineWidth = 2; ctx.stroke();
 
-    let ovStatus = '';
+    let ovEn = '', ovZh = '';
     if (d <= 5) {
       // Previous cycle's corpus luteum finishing degeneration + tiny new follicle starting
       const deg = 1 - (d - 1) / 4;
@@ -3822,7 +3822,7 @@
       ctx.strokeStyle = 'rgba(133, 77, 14, 0.5)'; ctx.lineWidth = 1.3; ctx.stroke();
       ctx.beginPath(); ctx.arc(-14 * sc, -4 * sc, 5.5 * sc, 0, Math.PI * 2);
       ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.stroke();
-      ovStatus = 'Yellow body degenerated 黃體退化';
+      ovEn = 'Yellow body degenerated'; ovZh = '黃體退化';
     } else if (d < 13.5) {
       // Follicle grows and moves toward top edge
       const prog = (d - 5) / 8.5;
@@ -3832,16 +3832,16 @@
       ctx.fillStyle = '#fff6f0'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.arc(fx, fy, fr * 0.42, 0, Math.PI * 2);
       ctx.fillStyle = '#f472b6'; ctx.fill();
-      ovStatus = 'Follicle growing 卵泡發育';
+      ovEn = 'Follicle growing'; ovZh = '卵泡發育';
     } else if (d <= 16.5) {
       // Ovulation: ruptured follicle remains in ovary, ovum travels along right oviduct!
       ctx.beginPath(); ctx.arc(-4 * sc, -8 * sc, 11 * sc, 0.4, Math.PI * 2 - 0.6);
       ctx.fillStyle = '#fde68a'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.8; ctx.stroke();
       const ej = clamp((d - 13.5) / 3.0, 0, 1);
       const p0x = rOvX - 4 * sc, p0y = ovY - ovRY - 8 * sc;
-      const p1x = rOvX - 14 * sc, p1y = ovY - 106 * sc;
-      const p2x = utX + 118 * sc, p2y = utY - 118 * sc;
-      const p3x = utX + 64 * sc, p3y = utY - 64 * sc;
+      const p1x = rOvX - 14 * sc, p1y = ovY - 94 * sc;
+      const p2x = utX + 114 * sc, p2y = utY - 102 * sc;
+      const p3x = utX + 64 * sc, p3y = utY - 60 * sc;
       const u = 1 - ej;
       const ex = u * u * u * p0x + 3 * u * u * ej * p1x + 3 * u * ej * ej * p2x + ej * ej * ej * p3x;
       const ey = u * u * u * p0y + 3 * u * u * ej * p1y + 3 * u * ej * ej * p2y + ej * ej * ej * p3y;
@@ -3850,7 +3850,7 @@
       ctx.beginPath(); ctx.arc(ex, ey, 7.5 * sc, 0, Math.PI * 2);
       ctx.fillStyle = '#f472b6'; ctx.fill(); ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke();
       text(ctx, 'Ovum 卵', ex, ey - 14 * sc, { align: 'center', size: 10.5, weight: '700', color: BLUE });
-      ovStatus = 'Ovulation 排卵';
+      ovEn = 'Ovulation'; ovZh = '排卵';
     } else if (d <= 23) {
       // Ruptured follicle transforms into bright golden Yellow body (Corpus luteum)!
       const form = clamp((d - 16.5) / 4.5, 0, 1);
@@ -3865,7 +3865,8 @@
       ctx.closePath();
       ctx.fillStyle = '#eab308'; ctx.fill();
       ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.stroke();
-      ovStatus = form < 0.7 ? 'Forming yellow body 形成黃體' : 'Yellow body 黃體';
+      ovEn = form < 0.7 ? 'Forming yellow body' : 'Yellow body';
+      ovZh = form < 0.7 ? '形成黃體' : '黃體';
     } else {
       // Days 23–28: Yellow body visibly DEGENERATING (shrinking + fading to pale scar)!
       const deg = clamp((d - 23) / 5, 0, 1);
@@ -3880,11 +3881,14 @@
       ctx.closePath();
       ctx.fillStyle = 'rgba(234, 179, 8, ' + (0.95 - deg * 0.65) + ')'; ctx.fill();
       ctx.strokeStyle = 'rgba(146, 64, 14, ' + (0.9 - deg * 0.5) + ')'; ctx.lineWidth = 1.8; ctx.stroke();
-      ovStatus = 'Yellow body degenerating 黃體退化';
+      ovEn = 'Yellow body degenerating'; ovZh = '黃體退化';
     }
     ctx.restore();
     text(ctx, 'Ovary 卵巢', rOvX, ovY + ovRY + 16 * sc, { align: 'center', size: 11, weight: '700', color: '#854d0e' });
-    if (ovStatus) text(ctx, ovStatus, rOvX, ovY + ovRY + 32 * sc, { align: 'center', size: 10.5, weight: '700', color: '#92400e' });
+    if (ovEn) {
+      text(ctx, ovEn, rOvX + ovRX + 10 * sc, ovY - 4 * sc, { align: 'left', size: 10, weight: '700', color: '#92400e' });
+      text(ctx, ovZh, rOvX + ovRX + 10 * sc, ovY + 11 * sc, { align: 'left', size: 10, weight: '700', color: '#92400e' });
+    }
 
     // 4. Bottom 28-day timeline bar (interactive drag/click!)
     const bx = 36, bw = w - 72, by = h - 28;
