@@ -68,6 +68,8 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
   table.notes { font-size:11.5px; }
   table.notes th, table.notes td { padding:4px 5px; }
   table.notes .zh { font-size:11px; }
+  #modelStage { min-height:220px; flex:1 1 220px; }
+  #modelPanel, #textPanel, #tablePanel { overflow-y:auto; }
   footer { padding:4px 10px 6px; font-size:10px; }
 }
 @media (max-width:900px) {

@@ -114,6 +114,8 @@ footer { text-align:center; font-size:11px; line-height:1.5; padding:8px 14px 12
   .model-label { font-size:14px; margin-top:4px; }
   .model-label .sub { font-size:12px; }
   .hint { font-size:11px; margin-top:4px; }
+  body.part-classroom #modelStage { min-height:220px; flex:1 1 220px; }
+  #modelPanel, #textPanel, #tablePanel { overflow-y:auto; }
   footer { padding:4px 10px 6px; font-size:10px; }
 }
 @media (max-width:900px) {
