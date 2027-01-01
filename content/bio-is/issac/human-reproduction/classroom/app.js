@@ -580,10 +580,10 @@
     { id: 'lube', en: 'During birth', zh: '分娩時', fn: 'During birth, amniotic fluid lubricates the birth canal.', fnZh: '分娩時，羊水潤滑產道。', adapt: [P('Lubricates the birth canal', '潤滑產道')] }
   ];
   const BIRTH = [
-    { id: 'ready', t: 0, en: '1 · Head down', zh: '頭向下', fn: 'The fetus is usually head down. The cervix is still narrow.', fnZh: '胎兒通常頭向下。子宮頸仍然窄。' },
-    { id: 'contract', t: 0.25, en: '2 · Contractions', zh: '收縮', fn: 'The muscular wall of the uterus contracts. The cervix dilates. The amnion breaks.', fnZh: '子宮的肌肉壁收縮。子宮頸擴張。羊膜破裂。', rows: [P('Amniotic fluid passes out', '羊水流出')] },
-    { id: 'deliver', t: 0.5, en: '3 · Through the vagina', zh: '經陰道', fn: 'Contractions push the baby out through the cervix and the vagina.', fnZh: '收縮把嬰兒經子宮頸和陰道推出。', rows: [P('The vagina is the birth canal', '陰道是產道')] },
-    { id: 'after', t: 0.75, en: '4 · Afterbirth', zh: '胞衣', fn: 'The placenta and the rest of the cord are pushed out. This is the afterbirth.', fnZh: '胎盤和餘下的臍帶被推出。這就是胞衣。' }
+    { id: 'ready', t: 0, en: '1 · Head down', zh: '頭向下', fn: 'Before labour, the full-term foetus turns head down in the uterus. The cervix is still narrow.', fnZh: '分娩前，足月胎兒在子宮內轉為頭向下。子宮頸仍然窄。' },
+    { id: 'contract', t: 0.24, en: '2 · Contractions & dilation', zh: '收縮與擴張', fn: 'Strong, regular contractions of the uterine wall thin and dilate the cervix. The amnion breaks and amniotic fluid flows out.', fnZh: '子宮肌肉壁強烈而有規律地收縮，使子宮頸變薄及擴張。羊膜破裂，羊水流出。', rows: [P('Amniotic fluid passes out (water breaks)', '羊水流出（穿羊水）'), P('Cervix dilates wide enough for the baby\'s head', '子宮頸擴張至足夠讓嬰兒頭部通過')] },
+    { id: 'deliver', t: 0.58, en: '3 · Through the vagina', zh: '經陰道分娩', fn: 'Strong contractions push the baby head-first out through the dilated cervix and the vagina.', fnZh: '強烈收縮把嬰兒頭部先經擴張的子宮頸和陰道推出。', rows: [P('The vagina is the birth canal', '陰道是產道')] },
+    { id: 'after', t: 0.86, en: '4 · Cutting cord & afterbirth', zh: '剪斷臍帶與胞衣', fn: 'The umbilical cord is clamped and cut. Further contractions push out the placenta and the rest of the cord (the afterbirth).', fnZh: '臍帶被夾緊並剪斷。其後的收縮把胎盤和餘下的臍帶推出（即胞衣）。' }
   ];
 
   const STAGES = [
@@ -4099,8 +4099,16 @@
   function currentTag() { return currentTopic().tags[state.tag]; }
   function stepIndex() {
     const steps = currentTag().steps;
-    if (!steps) return 0;
-    return Math.min(steps.length - 1, Math.floor((state.playT || 0) * steps.length + 1e-6));
+    if (!steps || !steps.length) return 0;
+    const t = state.playT || 0;
+    if (steps.every(s => typeof s.t === 'number')) {
+      let idx = 0;
+      for (let i = 0; i < steps.length; i++) {
+        if (t + 1e-6 >= steps[i].t) idx = i;
+      }
+      return idx;
+    }
+    return Math.min(steps.length - 1, Math.floor(t * steps.length + 1e-6));
   }
   function activeItem() {
     const tg = currentTag();
