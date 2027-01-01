@@ -126,3 +126,12 @@ footer { text-align:center; font-size:11px; padding:8px 12px 10px; color:var(--m
 /* Dynamic no-scroll auto-fit for narrow/platform frames */
 #modelPanel, #textPanel, #tablePanel { overflow:hidden !important; }
 #modelStage, #model2dStage { flex:1 1 0 !important; min-height:140px !important; }
+
+@media (max-width:1180px) {
+  #modelPanel button, #modelPanel select { padding:4px 7px !important; font-size:11.5px !important; border-radius:6px !important; }
+  #modelPanel .tag-row, #modelPanel .view-row, #modelPanel .label-row { gap:4px !important; margin:3px 0 !important; }
+  #modelPanel .video-bar { gap:4px !important; margin-top:3px !important; font-size:11px !important; }
+  #modelPanel .label-head { margin:3px 0 2px !important; font-size:9px !important; }
+  #modelPanel .hint { margin:2px 0 0 !important; font-size:10.5px !important; line-height:1.25 !important; }
+  #modelPanel h2 { font-size:15px !important; margin:2px 0 4px !important; }
+}
