@@ -3924,8 +3924,7 @@
     { id: 'journey', label: 'Journey 過程', title: 'From the cycle to birth 由週期到分娩', tags: [
       { id: 'menstrual_anim', label: 'Menstrual cycle 月經週期', video: true, duration: 20, steps: STAGES, table: 'cycle', note: CYCLE_NOTE, region: function (t) { return stageFromDay((t || 0) * 28); }, head: 'STAGE · 階段', hint: 'Play or scrub to watch the 28-day uterus & ovary animation · 播放或拖動進度觀看 28 日子宮與卵巢動畫', draw: function (ctx, w, h, api) { drawMenstrualAnim(ctx, w, h, 1 + (api.t || 0) * 27, api.time || 0); } },
       { id: 'ovulation', label: 'Ovulation 排卵', video: true, videoUrl: 'videos/vid_1113.mp4', steps: OVU_PROC, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
-      { id: 'fert', label: 'Fertilisation 受精', video: true, videoUrl: 'videos/vid_1110.mp4', steps: FERT, hint: 'Play, scrub, or click a stage below (4× speed, muted) · 播放、拖動或點選下方階段（4倍速靜音）', draw: function () {} },
-      { id: 'implant', label: 'Implantation 著床', video: true, duration: 12, steps: IMPLANT, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'implant', api.step, api.time, api.t); } },
+      { id: 'fert', label: 'Fertilisation & Implantation 受精與著床', video: true, videoUrl: 'videos/vid_1110.mp4', steps: FERT.concat(IMPLANT), hint: 'Play, scrub, or click a stage below · 播放、拖動或點選下方階段', draw: function () {} },
       { id: 'birth', label: 'Birth 分娩', video: true, duration: 16, steps: BIRTH, hint: 'One step at a time · 一次一步', draw: function (ctx, w, h, api) { drawJourney(ctx, w, h, 'birth', api.step, api.time, api.t); } }
     ] },
     { id: 'hormones', label: 'Hormones 激素', title: 'Four hormones 四種激素', tags: [
@@ -4022,7 +4021,7 @@
       vid.load();
     }
     vid.muted = true;
-    vid.playbackRate = 4.0;
+    vid.playbackRate = tg.id === 'fert' ? 1.25 : 4.0;
     vid.style.objectFit = tg.id === 'fert' ? 'cover' : 'contain';
     vid.style.transform = tg.id === 'fert' ? 'scale(1.22) translateY(-1.5%)' : '';
     vid.hidden = false;
