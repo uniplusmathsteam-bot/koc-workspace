@@ -158,7 +158,7 @@
     "anchors": {},
     "fixedAnchors": {
       "q7b": [
-        80.0,
+        80,
         93.3
       ],
       "q9b": [
@@ -342,57 +342,57 @@
   "guides": [
     {
       "q": "q8",
-      "scene": "jm11_guides:B8",
+      "scene": "stage/jm11:B8",
       "src": "media/guide-q8.mp4",
       "poster": "media/guide-q8.jpg",
       "stops": [
-        5.8
+        11.5
       ]
     },
     {
       "q": "q9",
-      "scene": "jm11_guides:B9",
+      "scene": "stage/jm11:B9",
       "src": "media/guide-q9.mp4",
       "poster": "media/guide-q9.jpg",
       "stops": [
-        10.07
+        12.04
       ]
     },
     {
       "q": "q10",
-      "scene": "jm11_guides:B10",
+      "scene": "stage/jm11:B10",
       "src": "media/guide-q10.mp4",
       "poster": "media/guide-q10.jpg",
       "stops": [
-        11.03
+        14.01
       ]
     },
     {
       "q": "q11",
-      "scene": "jm11_guides:B11",
+      "scene": "stage/jm11:B11",
       "src": "media/guide-q11.mp4",
       "poster": "media/guide-q11.jpg",
       "stops": [
-        4.4
+        6.4
       ]
     },
     {
       "q": "q15",
-      "scene": "jm11_guides:B15",
+      "scene": "stage/jm11:B15",
       "src": "media/guide-q15.mp4",
       "poster": "media/guide-q15.jpg",
       "stops": [
-        5.6,
-        17.13
+        5.95,
+        19.54
       ]
     },
     {
       "q": "q16",
-      "scene": "jm11_guides:B16",
+      "scene": "stage/jm11:B16",
       "src": "media/guide-q16.mp4",
       "poster": "media/guide-q16.jpg",
       "stops": [
-        14.1
+        22.94
       ]
     }
   ]

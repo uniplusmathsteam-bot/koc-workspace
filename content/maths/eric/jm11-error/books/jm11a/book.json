@@ -218,7 +218,7 @@
       },
       "q3": {
         "region": [
-          270.0,
+          270,
           117.1,
           369.3,
           247.1
@@ -244,7 +244,7 @@
         "region": [
           58.8,
           637.3,
-          555.0,
+          555,
           793.4
         ]
       },
@@ -425,20 +425,20 @@
   "guides": [
     {
       "q": "q22",
-      "scene": "jm11_guides:A22",
+      "scene": "stage/jm11:A22",
       "src": "media/guide-q22.mp4",
       "poster": "media/guide-q22.jpg",
       "stops": [
-        7.3
+        9.4
       ]
     },
     {
       "q": "q23",
-      "scene": "jm11_guides:A23",
+      "scene": "stage/jm11:A23",
       "src": "media/guide-q23.mp4",
       "poster": "media/guide-q23.jpg",
       "stops": [
-        7.0
+        8.45
       ]
     }
   ]
