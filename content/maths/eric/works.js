@@ -1,6 +1,19 @@
 /* Eric · Maths KOC — submissions. */
 KOC.works('maths', 'eric', [
   {
+    id: 'jm11-error',
+    title: 'JM11 Error — solution ebook',
+    type: 'interactive',
+    chapter: 'S2 JM11',
+    submitted: '2027-01-02',
+    status: 'pending',
+    tags: ['Interactive', 'Error', 'S2'],
+    elements: ['gold', 'wood'],
+    cover: 'content/maths/eric/covers/jm11.svg',
+    src: 'content/maths/eric/jm11-error/index.html',
+    notes: 'Form 2 notes for Error, papers A and B. Step solutions, a tools page, an interactive graphic for every diamond question, and animated walkthroughs for eight harder questions.'
+  },
+  {
     id: 'jm06-statistics',
     title: 'JM06 Statistics I — solution ebook',
     type: 'interactive',
