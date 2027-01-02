@@ -5,7 +5,7 @@
   "title": "Error",
   "topic": "Error",
   "year": 2026,
-  "status": "draft",
+  "status": "live",
   "storage": "jm11a",
   "source": {
     "que": "source/S2 JM11 (A) - Error[QUE made].pdf",
@@ -234,9 +234,9 @@
       },
       "q5": {
         "region": [
-          468,
+          466,
           402,
-          541,
+          546,
           483
         ]
       },

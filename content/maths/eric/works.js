@@ -5,7 +5,7 @@ KOC.works('maths', 'eric', [
     title: 'JM11 Error — solution ebook',
     type: 'interactive',
     chapter: 'S2 JM11',
-    submitted: '2027-01-02',
+    submitted: '2026-12-31',
     status: 'pending',
     tags: ['Interactive', 'Error', 'S2'],
     elements: ['gold', 'wood'],
